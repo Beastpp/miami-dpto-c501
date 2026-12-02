@@ -332,13 +332,24 @@
             </button>
           </div>
           <div class="towers-info-body">
-            <p class="towers-unit-mini" id="towersCardDesc">Selecciona tu criterio de búsqueda para resaltar opciones en el 3D o compara 2 departamentos lado a lado.</p>
-            <div class="towers-quick-dock-slot" id="towersQuickDockSlot"></div>
+            <p class="towers-unit-mini" id="towersCardDesc">Selecciona una torre o utiliza el buscador para resaltar opciones en 3D.</p>
             <div class="towers-card-tabs" role="tablist" aria-label="Herramientas de Ubicación Torres">
-              <button type="button" class="towers-card-tab is-active" data-card-tab="search" role="tab" aria-selected="true">Buscador Dpto.</button>
-              <button type="button" class="towers-card-tab" data-card-tab="controls" role="tab" aria-selected="false">Vistas y Capas 3D</button>
+              <button type="button" class="towers-card-tab is-active" data-card-tab="explore" role="tab" aria-selected="true">Torres</button>
+              <button type="button" class="towers-card-tab" data-card-tab="search" role="tab" aria-selected="false">Buscador</button>
+              <button type="button" class="towers-card-tab" data-card-tab="controls" role="tab" aria-selected="false">Capas 3D</button>
             </div>
-            <div class="towers-card-pane is-active" id="towersTabSearch">
+            <div class="towers-card-pane is-active" id="towersTabExplore">
+              <div class="towers-quick-dock-slot" id="towersQuickDockSlot"></div>
+              <div class="towers-pane-label">VISTAS RÁPIDAS</div>
+              <div class="towers-camera-bar" role="group" aria-label="Vistas de cámara 3D">
+                <button type="button" class="cam-pill is-active" data-cam="overview">Vista 4 Torres</button>
+                <button type="button" class="cam-pill" data-cam="facade">Fachada Calle</button>
+                <button type="button" class="cam-pill" data-cam="park">Parque Privado</button>
+                <button type="button" class="cam-pill" data-cam="poolbbq">Piscina y Parrilla</button>
+                <button type="button" class="cam-pill" data-cam="ap1" data-cam-unit="a-p1">P1 Áreas 360°</button>
+              </div>
+            </div>
+            <div class="towers-card-pane" id="towersTabSearch" hidden>
               <div class="finder-grid">
                 <label class="finder-field">
                   <span>Dormitorios</span>
@@ -403,13 +414,6 @@
                 <span class="legend-chip"><i class="dot-lead-idle"></i> Disponible</span>
                 <span class="legend-chip"><i class="dot-match-cyan"></i> Coincide</span>
                 <span class="legend-chip"><i class="dot-silver-hover"></i> Hover</span>
-              </div>
-              <div class="towers-camera-bar" role="group" aria-label="Vistas de cámara y capas 3D">
-                <button type="button" class="cam-pill is-active" data-cam="overview">Vista 4 Torres</button>
-                <button type="button" class="cam-pill" data-cam="facade">Fachada Calle</button>
-                <button type="button" class="cam-pill" data-cam="park">Parque Privado</button>
-                <button type="button" class="cam-pill" data-cam="poolbbq">Piscina y Parrilla</button>
-                <button type="button" class="cam-pill" data-cam="ap1" data-cam-unit="a-p1">P1 Áreas 360°</button>
               </div>
               <div class="towers-layer-toggles">
                 <button type="button" class="cam-pill is-toggle-on" id="btnTogglePerimWall" aria-pressed="true" title="Ocultar o mostrar el Muro Perimetral de 3 niveles para inspeccionar detalles detrás del muro">Muro Perimetral: ON</button>
