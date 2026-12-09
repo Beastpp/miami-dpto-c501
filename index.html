@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Proyecto MIAMI — Recorrido Virtual Interactivo Multi-Dpto | DECAL Espacio Inmobiliario</title>
-  <meta name="description" content="Recorrido virtual fotorrealista interactivo y ubicación 3D en las 4 torres de Proyecto MIAMI (Dptos. C-501 Dúplex y B-204 / B-304 Vista Parque Privado), Surco — DECAL Espacio Inmobiliario." />
+  <meta name="description" content="Recorrido virtual fotorrealista interactivo 3D y 360° de los 66 departamentos en las 4 torres de Proyecto MIAMI + Planta 1 Áreas Comunes y Sótanos 1 y 2, Surco — DECAL Espacio Inmobiliario." />
   <meta property="og:type" content="website" /><meta property="og:title" content="Proyecto MIAMI — Recorrido Virtual 3D & 360° Multi-Dpto (66 Dptos. + Áreas 360°) | DECAL" /><meta property="og:description" content="Recorrido virtual privado autorizado · 66 departamentos en Torres A, B, C y D + Planta 1 Áreas Comunes 360° y Sótanos 1 y 2 360° · Surco · DECAL Properties S.A.C." /><meta property="og:image" content="https://beastpp.github.io/miami-dpto-c501/brochure-fachada.jpg" /><meta property="og:url" content="https://beastpp.github.io/miami-dpto-c501/" /><meta name="twitter:card" content="summary_large_image" /><meta name="robots" content="noindex, nofollow" /><link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.min.css?v=29" />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Titillium+Web:wght@300;400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="styles.min.css?v=30" />
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script defer src="bundle.min.js?v=60"></script>
+  <script defer src="bundle.min.js?v=80"></script>
 </head>
 <body class="mode-plan sec-locked" data-unit-layout="duplex">
   <div class="sec-access-gate" id="secAccessGate" hidden>
@@ -44,78 +44,7 @@
           <span class="brand-sub" id="brandSub">Torre C · Dpto. C-501 · 138.59 m² · Surco · BBVA</span>
         </div>
       </div>
-      <div class="unit-switcher" id="unitSwitcher" role="tablist" aria-label="Seleccionar departamento de Proyecto MIAMI">
-        <button type="button" class="unit-pill is-active" data-unit="c-501" role="tab" aria-selected="true" title="Dpto. C-501 · Torre C Dúplex 138.59 m²"><i class="u-dot dot-c501"></i>C-501</button>
-        <button type="button" class="unit-pill" data-unit="c-101" role="tab" aria-selected="false" title="Dpto. C-101 · Torre C Piso 1 + Terraza 98.65 m²"><i class="u-dot dot-c101"></i>C-101</button>
-        <button type="button" class="unit-pill" data-unit="c-103" role="tab" aria-selected="false" title="Dpto. C-103 · Torre C Piso 1 + Gran Terraza Parque 150.16 m²"><i class="u-dot dot-c103"></i>C-103</button>
-        <button type="button" class="unit-pill" data-unit="c-105" role="tab" aria-selected="false" title="Dpto. C-105 · Torre C Piso 1 + Terraza 94.62 m²"><i class="u-dot dot-c105"></i>C-105</button>
-        <button type="button" class="unit-pill" data-unit="c-201" role="tab" aria-selected="false" title="Dpto. C-201 · Torre C Piso 2 · 69.49 m²"><i class="u-dot dot-c201"></i>C-201</button>
-        <button type="button" class="unit-pill" data-unit="c-301" role="tab" aria-selected="false" title="Dpto. C-301 · Torre C Piso 3 · 69.49 m²"><i class="u-dot dot-c301"></i>C-301</button>
-        <button type="button" class="unit-pill" data-unit="c-401" role="tab" aria-selected="false" title="Dpto. C-401 · Torre C Piso 4 · 69.49 m²"><i class="u-dot dot-c401"></i>C-401</button>
-        <button type="button" class="unit-pill" data-unit="c-202" role="tab" aria-selected="false" title="Dpto. C-202 · Torre C Piso 2 · 81.52 m²"><i class="u-dot dot-c202"></i>C-202</button>
-        <button type="button" class="unit-pill" data-unit="c-302" role="tab" aria-selected="false" title="Dpto. C-302 · Torre C Piso 3 · 81.52 m²"><i class="u-dot dot-c302"></i>C-302</button>
-        <button type="button" class="unit-pill" data-unit="c-402" role="tab" aria-selected="false" title="Dpto. C-402 · Torre C Piso 4 · 81.52 m²"><i class="u-dot dot-c402"></i>C-402</button>
-        <button type="button" class="unit-pill" data-unit="c-203" role="tab" aria-selected="false" title="Dpto. C-203 · Torre C Piso 2 Vista Parque 100% · 88.65 m²"><i class="u-dot dot-c203"></i>C-203</button>
-        <button type="button" class="unit-pill" data-unit="c-303" role="tab" aria-selected="false" title="Dpto. C-303 · Torre C Piso 3 Vista Parque 100% · 88.65 m²"><i class="u-dot dot-c303"></i>C-303</button>
-        <button type="button" class="unit-pill" data-unit="c-403" role="tab" aria-selected="false" title="Dpto. C-403 · Torre C Piso 4 Vista Parque 100% · 88.65 m²"><i class="u-dot dot-c403"></i>C-403</button>
-        <button type="button" class="unit-pill" data-unit="c-204" role="tab" aria-selected="false" title="Dpto. C-204 · Torre C Piso 2 · 53.12 m²"><i class="u-dot dot-c204"></i>C-204</button>
-        <button type="button" class="unit-pill" data-unit="c-304" role="tab" aria-selected="false" title="Dpto. C-304 · Torre C Piso 3 · 53.12 m²"><i class="u-dot dot-c304"></i>C-304</button>
-        <button type="button" class="unit-pill" data-unit="c-404" role="tab" aria-selected="false" title="Dpto. C-404 · Torre C Piso 4 · 53.12 m²"><i class="u-dot dot-c404"></i>C-404</button>
-        <button type="button" class="unit-pill" data-unit="c-205" role="tab" aria-selected="false" title="Dpto. C-205 · Torre C Piso 2 · 44.58 m²"><i class="u-dot dot-c205"></i>C-205</button>
-        <button type="button" class="unit-pill" data-unit="c-305" role="tab" aria-selected="false" title="Dpto. C-305 · Torre C Piso 3 · 44.58 m²"><i class="u-dot dot-c305"></i>C-305</button>
-        <button type="button" class="unit-pill" data-unit="c-405" role="tab" aria-selected="false" title="Dpto. C-405 · Torre C Piso 4 · 44.58 m²"><i class="u-dot dot-c405"></i>C-405</button>
-        <button type="button" class="unit-pill" data-unit="c-206" role="tab" aria-selected="false" title="Dpto. C-206 · Torre C Piso 2 · 42.81 m²"><i class="u-dot dot-c206"></i>C-206</button>
-        <button type="button" class="unit-pill" data-unit="c-306" role="tab" aria-selected="false" title="Dpto. C-306 · Torre C Piso 3 · 42.81 m²"><i class="u-dot dot-c306"></i>C-306</button>
-        <button type="button" class="unit-pill" data-unit="c-406" role="tab" aria-selected="false" title="Dpto. C-406 · Torre C Piso 4 · 42.81 m²"><i class="u-dot dot-c406"></i>C-406</button>
-        <button type="button" class="unit-pill" data-unit="c-502" role="tab" aria-selected="false" title="Dpto. C-502 · Torre C Dúplex 158.85 m²"><i class="u-dot dot-c502"></i>C-502</button>
-        <button type="button" class="unit-pill" data-unit="c-503" role="tab" aria-selected="false" title="Dpto. C-503 · Torre C Dúplex Vista Parque 100% · 197.28 m²"><i class="u-dot dot-c503"></i>C-503</button>
-        <button type="button" class="unit-pill" data-unit="c-504" role="tab" aria-selected="false" title="Dpto. C-504 · Torre C Dúplex 155.68 m²"><i class="u-dot dot-c504"></i>C-504</button>
-        <button type="button" class="unit-pill" data-unit="c-505" role="tab" aria-selected="false" title="Dpto. C-505 · Torre C Dúplex 131.61 m²"><i class="u-dot dot-c505"></i>C-505</button>
-        <span class="unit-sep" aria-hidden="true"></span>
-        <button type="button" class="unit-pill" data-unit="b-101" role="tab" aria-selected="false" title="Dpto. B-101 · Torre B Piso 1 + Terraza 92.12 m² · 1 Dorm."><i class="u-dot dot-b101"></i>B-101</button>
-        <button type="button" class="unit-pill" data-unit="b-102" role="tab" aria-selected="false" title="Dpto. B-102 · Torre B Piso 1 + Terraza 98.15 m² · 2 Dorm."><i class="u-dot dot-b102"></i>B-102</button>
-        <button type="button" class="unit-pill" data-unit="b-104" role="tab" aria-selected="false" title="Dpto. B-104 · Torre B Piso 1 + Gran Terraza 126.16 m² · Vista Parque"><i class="u-dot dot-b104"></i>B-104</button>
-        <button type="button" class="unit-pill" data-unit="b-201" role="tab" aria-selected="false" title="Dpto. B-201 · Torre B Piso 2 · 64.36 m² · 1 Dorm."><i class="u-dot dot-b201"></i>B-201</button>
-        <button type="button" class="unit-pill" data-unit="b-301" role="tab" aria-selected="false" title="Dpto. B-301 · Torre B Piso 3 · 64.36 m² · 1 Dorm."><i class="u-dot dot-b301"></i>B-301</button>
-        <button type="button" class="unit-pill" data-unit="b-401" role="tab" aria-selected="false" title="Dpto. B-401 · Torre B Piso 4 · 64.36 m² · 1 Dorm."><i class="u-dot dot-b401"></i>B-401</button>
-        <button type="button" class="unit-pill" data-unit="b-202" role="tab" aria-selected="false" title="Dpto. B-202 · Torre B Piso 2 · 69.50 m² · 2 Dorm."><i class="u-dot dot-b202"></i>B-202</button>
-        <button type="button" class="unit-pill" data-unit="b-302" role="tab" aria-selected="false" title="Dpto. B-302 · Torre B Piso 3 · 69.50 m² · 2 Dorm."><i class="u-dot dot-b302"></i>B-302</button>
-        <button type="button" class="unit-pill" data-unit="b-402" role="tab" aria-selected="false" title="Dpto. B-402 · Torre B Piso 4 · 69.50 m² · 2 Dorm."><i class="u-dot dot-b402"></i>B-402</button>
-        <button type="button" class="unit-pill" data-unit="b-203" role="tab" aria-selected="false" title="Dpto. B-203 · Torre B Piso 2 · 82.60 m² · 2 Dorm. · Vista Parque 100%"><i class="u-dot dot-b203"></i>B-203</button>
-        <button type="button" class="unit-pill" data-unit="b-303" role="tab" aria-selected="false" title="Dpto. B-303 · Torre B Piso 3 · 82.60 m² · 2 Dorm. · Vista Parque 100%"><i class="u-dot dot-b303"></i>B-303</button>
-        <button type="button" class="unit-pill" data-unit="b-204" role="tab" aria-selected="false" title="Dpto. B-204 · Torre B Piso 2 · 88.49 m² Vista Parque"><i class="u-dot dot-b204"></i>B-204</button>
-        <button type="button" class="unit-pill" data-unit="b-304" role="tab" aria-selected="false" title="Dpto. B-304 · Torre B Piso 3 · 88.49 m² Vista Parque"><i class="u-dot dot-b304"></i>B-304</button>
-        <button type="button" class="unit-pill" data-unit="b-205" role="tab" aria-selected="false" title="Dpto. B-205 · Torre B Piso 2 · 80.93 m² · 2 Dorm. · Vista Parque 100%"><i class="u-dot dot-b205"></i>B-205</button>
-        <button type="button" class="unit-pill" data-unit="b-305" role="tab" aria-selected="false" title="Dpto. B-305 · Torre B Piso 3 · 80.93 m² · 2 Dorm. · Vista Parque 100%"><i class="u-dot dot-b305"></i>B-305</button>
-        <button type="button" class="unit-pill" data-unit="b-405" role="tab" aria-selected="false" title="Dpto. B-405 · Torre B Piso 4 · 80.93 m² · 2 Dorm. · Vista Parque 100%"><i class="u-dot dot-b405"></i>B-405</button>
-        <button type="button" class="unit-pill" data-unit="b-501" role="tab" aria-selected="false" title="Dpto. B-501 · Torre B Dúplex 123.37 m² · 1 Dorm. + Estar · 2.5 Baños"><i class="u-dot dot-b501"></i>B-501</button>
-        <button type="button" class="unit-pill" data-unit="b-502" role="tab" aria-selected="false" title="Dpto. B-502 · Torre B Dúplex 126.58 m² · 1 Dorm. + Estudio/2D + Estar · 3 Baños"><i class="u-dot dot-b502"></i>B-502</button>
-        <button type="button" class="unit-pill" data-unit="b-503" role="tab" aria-selected="false" title="Dpto. B-503 · Torre B Dúplex 164.21 m² · 2 Dorm. + Estar · Vista Parque 100%"><i class="u-dot dot-b503"></i>B-503</button>
-        <button type="button" class="unit-pill" data-unit="b-504" role="tab" aria-selected="false" title="Dpto. B-504 · Torre B Dúplex 195.53 m² · 3 Dorm. + Estar · Vista Parque 100%"><i class="u-dot dot-b504"></i>B-504</button>
-        <button type="button" class="unit-pill" data-unit="b-505" role="tab" aria-selected="false" title="Dpto. B-505 · Torre B Dúplex 162.58 m² · 2 Dorm. + Estar · Vista Parque 100%"><i class="u-dot dot-b505"></i>B-505</button>
-        <span class="unit-sep" aria-hidden="true"></span>
-        <button type="button" class="unit-pill" data-unit="a-p1" role="tab" aria-selected="false" title="Planta 1 Torre A · Áreas Comunes 360° (Lobby, Gym, Pet Spa, SUM, Piscina Techada y Parrillas)"><i class="u-dot dot-ap1"></i>P1 Áreas 360°</button>
-        <button type="button" class="unit-pill" data-unit="a-201" role="tab" aria-selected="false" title="Dpto. A-201 · Torre A Piso 2 · 87.82 m² Vista Calle"><i class="u-dot dot-a201"></i>A-201</button>
-        <button type="button" class="unit-pill" data-unit="a-202" role="tab" aria-selected="false" title="Dpto. A-202 · Torre A Piso 2 · 57.80 m² · 1 Dorm. · Vista Parcial Parque"><i class="u-dot dot-a202"></i>A-202</button>
-        <button type="button" class="unit-pill" data-unit="a-203" role="tab" aria-selected="false" title="Dpto. A-203 · Torre A Piso 2 · 76.74 m² · 2 Dorm. · Vista Parque 100%"><i class="u-dot dot-a203"></i>A-203</button>
-        <button type="button" class="unit-pill" data-unit="a-204" role="tab" aria-selected="false" title="Dpto. A-204 · Torre A Piso 2 · 54.91 m² · 1 Dorm. · Vista Parcial Parque"><i class="u-dot dot-a204"></i>A-204</button>
-        <button type="button" class="unit-pill" data-unit="a-205" role="tab" aria-selected="false" title="Dpto. A-205 · Torre A Piso 2 · 91.81 m² · 3 Dorm. · 3 Balcones Calle"><i class="u-dot dot-a205"></i>A-205</button>
-        <button type="button" class="unit-pill" data-unit="a-305" role="tab" aria-selected="false" title="Dpto. A-305 · Torre A Piso 3 · 91.81 m² · 3 Dorm. · 3 Balcones Calle"><i class="u-dot dot-a305"></i>A-305</button>
-        <button type="button" class="unit-pill" data-unit="a-405" role="tab" aria-selected="false" title="Dpto. A-405 · Torre A Piso 4 · 91.81 m² · 3 Dorm. · 3 Balcones Calle"><i class="u-dot dot-a405"></i>A-405</button>
-        <button type="button" class="unit-pill" data-unit="a-501" role="tab" aria-selected="false" title="Dpto. A-501 · Torre A Dúplex 190.21 m² · 3 Dorm. + Estar · 3.5 Baños"><i class="u-dot dot-a501"></i>A-501</button>
-        <button type="button" class="unit-pill" data-unit="a-502" role="tab" aria-selected="false" title="Dpto. A-502 · Torre A Dúplex 104.62 m² · 1 Dorm. + Estar · 2.5 Baños"><i class="u-dot dot-a502"></i>A-502</button>
-        <button type="button" class="unit-pill" data-unit="a-503" role="tab" aria-selected="false" title="Dpto. A-503 · Torre A Dúplex 159.11 m² · 2 Dorm. + Estar · Vista Parque 100%"><i class="u-dot dot-a503"></i>A-503</button>
-        <button type="button" class="unit-pill" data-unit="a-504" role="tab" aria-selected="false" title="Dpto. A-504 · Torre A Dúplex 100.17 m² · 1 Dorm. + Estar · Parcial Parque"><i class="u-dot dot-a504"></i>A-504</button>
-        <span class="unit-sep" aria-hidden="true"></span>
-        <button type="button" class="unit-pill" data-unit="d-101" role="tab" aria-selected="false" title="Dpto. D-101 · Torre D Piso 1 + Gran Terraza 118.98 m² Vista Parque"><i class="u-dot dot-d101"></i>D-101</button>
-        <button type="button" class="unit-pill" data-unit="d-102" role="tab" aria-selected="false" title="Dpto. D-102 · Torre D Piso 1 + Gran Terraza 123.06 m² · Ascensor Directo"><i class="u-dot dot-d102"></i>D-102</button>
-        <button type="button" class="unit-pill" data-unit="d-301" role="tab" aria-selected="false" title="Dpto. D-301 · Torre D Piso 3 · 105.22 m² · Ascensor Directo"><i class="u-dot dot-d301"></i>D-301</button>
-        <button type="button" class="unit-pill" data-unit="d-401" role="tab" aria-selected="false" title="Dpto. D-401 · Torre D Piso 4 · 105.22 m² · Ascensor Directo"><i class="u-dot dot-d401"></i>D-401</button>
-        <button type="button" class="unit-pill" data-unit="d-202" role="tab" aria-selected="false" title="Dpto. D-202 · Torre D Piso 2 · 92.48 m² · Ascensor Directo"><i class="u-dot dot-d202"></i>D-202</button>
-        <button type="button" class="unit-pill" data-unit="d-302" role="tab" aria-selected="false" title="Dpto. D-302 · Torre D Piso 3 · 92.48 m² · Ascensor Directo"><i class="u-dot dot-d302"></i>D-302</button>
-        <button type="button" class="unit-pill" data-unit="d-402" role="tab" aria-selected="false" title="Dpto. D-402 · Torre D Piso 4 · 92.48 m² · Ascensor Directo"><i class="u-dot dot-d402"></i>D-402</button>
-        <button type="button" class="unit-pill" data-unit="d-502" role="tab" aria-selected="false" title="Dpto. D-502 · Torre D Dúplex Piso 5 + Azotea 179.97 m² · Ascensor Directo"><i class="u-dot dot-d502"></i>D-502</button>
-      </div>
+      <div class="unit-switcher" id="unitSwitcher" hidden></div>
       <button type="button" class="btn-dir-toggle" id="btnMobileDirToggle" aria-expanded="false" aria-controls="unitDirectoryCard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
@@ -439,7 +368,7 @@
                 <span class="plan-tag-red">Destacado en rojo</span>
               </div>
               <div class="plan-card-media light-bg">
-                <img id="masterFootprintImg" data-sec-src="ubicacion-torre-c501.webp" alt="Ubicación exacta en rojo del departamento seleccionado" />
+                <img id="masterFootprintImg" data-sec-src="ubicacion-torre-c501.webp?v=80" alt="Ubicación exacta en rojo del departamento seleccionado" />
               </div>
               <p class="plan-card-foot" id="masterFootprintFoot">Acceso peatonal por Ca. Batallón Concepción 211 (izq.) → Parque Central → Torre C (fondo derecho, máxima privacidad).</p>
             </article>
@@ -535,7 +464,7 @@
               </figcaption>
             </figure>
             <figure class="brochure-card">
-              <img data-sec-src="vista-parque-torre-a.webp?v=47" loading="lazy" decoding="async" alt="Vista desde el Parque Privado hacia Torre A Kendall" />
+              <img data-sec-src="vista-parque-torre-a.webp?v=80" loading="lazy" decoding="async" alt="Vista desde el Parque Privado hacia Torre A Kendall" />
               <figcaption>
                 <strong>Vista Parque Privado → Torre A (Kendall)</strong>
                 <span>Fachada interior en bandas negras mate, madera horizontal, ingreso en cristal templado y cerco vivo.</span>
@@ -556,7 +485,7 @@
               </figcaption>
             </figure>
             <figure class="brochure-card">
-              <img data-sec-src="vista-parque-torre-d.webp?v=47" loading="lazy" decoding="async" alt="Vista desde el Parque Privado hacia Torre D Wynwood" />
+              <img data-sec-src="vista-parque-torre-d.webp?v=80" loading="lazy" decoding="async" alt="Vista desde el Parque Privado hacia Torre D Wynwood" />
               <figcaption>
                 <strong>Vista Parque Privado → Torre D (Wynwood)</strong>
                 <span>100% vista directa al Parque Privado con palmeras, jardines y gran terraza privada en Piso 1 (D-101).</span>
