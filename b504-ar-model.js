@@ -677,9 +677,11 @@ export function createB504DuplexModel(THREE) {
   addBox(level1Group, 0.15, 0.58, 0.00, WALL_H, 2.45, 3.13, mats.wallBody);
   addBox(level1Group, 0.15, 0.58, WALL_H - 0.035, WALL_H, 2.45, 3.13, mats.wallCap);
 
-  // Puerta acceso privado suite Dorm 1 (confirmada por JL) en pasillo norte
+  // Puerta acceso privado suite Dorm 1 (vano 0.90 m exacto z=1.55..2.45 con jamba norte 1.45..1.55)
+  addWall(level1Group, 3.95, 4.07, 1.45, 1.55); // Jamba norte puerta Dorm 1 (cierra 100% contra marco)
   addWall(level1Group, 3.95, 4.07, 2.45, 7.05); // Muro divisor Dorm 1 / Dorm 2 + Baño 2
-  addDoor(level1Group, 3.95, 1.45, 0.90, -Math.PI / 2, -Math.PI * 0.48); // Abre hacia el Oeste (suite Dorm 1)
+  // Bisagra en (3.95, 1.55), cerrada hacia +Z (-PI/2), abierta 90° hacia Oeste (PI) pegada al pasillo/muro norte
+  addDoor(level1Group, 3.95, 1.55, 0.90, -Math.PI / 2, -Math.PI / 2);
 
   // 2) Baño 2 + Ducto 2 (SW de Baño 2; muro Este en x=5.75..5.87 dejando 0.86 m libre exacto para puerta Dorm 2)
   addWall(level1Group, 4.07, 4.98, 2.45, 2.57); // Norte Baño 2 (tramo oeste)
@@ -692,8 +694,10 @@ export function createB504DuplexModel(THREE) {
 
   // 3) Tabique central Dorm 2 / Dorm 3 + puertas gemelas simétricas (0.86 m libres cada lado = 1.72 m CAD)
   addWall(level1Group, 6.73, 6.85, 4.10, 7.05);
-  addDoor(level1Group, 6.73, 4.10, 0.82, Math.PI / 2, Math.PI * 0.46);  // Puerta Dorm 2 (vano x=5.87..6.73)
-  addDoor(level1Group, 6.85, 4.10, 0.82, Math.PI / 2, -Math.PI * 0.46); // Puerta Dorm 3 (vano x=6.85..7.71)
+  // Puerta Dorm 2: vano x=5.87..6.73 (0.86 m), bisagra en (6.71, 4.10), abierta 90° hacia +Z (-PI/2) pegada al muro central
+  addDoor(level1Group, 6.71, 4.10, 0.84, -Math.PI / 2, 0);
+  // Puerta Dorm 3: vano x=6.85..7.71 (0.86 m), bisagra en (6.87, 4.10), abierta 90° hacia +Z (-PI/2) pegada al muro central
+  addDoor(level1Group, 6.87, 4.10, 0.84, -Math.PI / 2, 0);
 
   // 4) Baño Visita N1 (1.78 m interior CAD: x=7.83..9.61) + Ducto 3
   addWall(level1Group, 7.71, 7.83, 2.45, 4.10); // Oeste Baño Visita (deja 0.86 m libre exacto para Dorm 3)
@@ -876,13 +880,13 @@ export function createB504DuplexModel(THREE) {
   addWall(level2Group, 4.18, 8.45, 2.91, 3.03, 0.26);
   addWall(level2Group, 8.33, 8.45, 0.15, 3.03, 0.26);
 
-  // Muros perimetrales N2 (H = 2.50 m en Norte, Oeste y Este; Alfeizar H=0.60 + Baranda cristal H=1.20 en Sur)
+  // Muros perimetrales N2 (H = 2.50 m 100% SÓLIDO en Norte, Oeste y Este; Alfeizar H=0.60 + Baranda cristal H=1.20 en Sur)
   addWall(level2Group, 0.00, 0.15, 0.00, 7.17, WALL_H);    // Muro Oeste H=2.50
   addWall(level2Group, 15.23, 15.38, 0.00, 7.17, WALL_H);  // Muro Este H=2.50
-  // Muro Norte H=2.50 con puerta exterior N2 en x: 12.34..13.24
-  addWall(level2Group, 0.00, 12.34, 0.00, 0.15, WALL_H);
-  addWall(level2Group, 13.24, 15.38, 0.00, 0.15, WALL_H);
-  addDoor(level2Group, 12.34, 0.15, 0.90, 0, -Math.PI * 0.48);
+  addWall(level2Group, 0.00, 15.38, 0.00, 0.15, WALL_H);   // Muro Norte 100% SÓLIDO (NO hay puerta de ingreso exterior en N2)
+
+  // Puerta interior de paso desde Escalera hacia Lavandería (vano vertical 0.90 m en x=12.34, z=0.15..1.05, abre 90° pegada al muro norte)
+  addDoor(level2Group, 12.38, 0.17, 0.88, 0, 0);
 
   // Fachada Sur Azotea: muro bajo jardinera + baranda cristal templado con pasamanos inox (H=1.20 m)
   addWall(level2Group, 0.00, 15.38, 7.05, 7.17, 0.60); // Borde sur jardinera
