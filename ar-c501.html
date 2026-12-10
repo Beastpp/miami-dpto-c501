@@ -37,8 +37,9 @@
     #arViewport, #previewViewport {
       position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden;
     }
-    #arViewport { z-index: 1; background: #000; }
-    #arViewport video, #arViewport canvas { z-index: 1 !important; }
+    #arViewport { z-index: 1; background: #000; isolation: isolate; }
+    #arViewport video { z-index: 1 !important; pointer-events: none !important; }
+    #arViewport canvas { z-index: 2 !important; pointer-events: none !important; }
     #previewViewport {
       z-index: 2;
       background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%);
@@ -777,11 +778,11 @@
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
           container: arViewport,
-          imageTargetSrc: './c501-target.mind?v=3',
-          filterMinCF: 0.0005,
-          filterBeta: 0.01,
-          warmupTolerance: 3,
-          missTolerance: 6,
+          imageTargetSrc: './c501-target.mind?v=4',
+          filterMinCF: 0.0001,
+          filterBeta: 0.001,
+          warmupTolerance: 2,
+          missTolerance: 10,
           uiScanning: 'no',
           uiLoading: 'no',
         });
