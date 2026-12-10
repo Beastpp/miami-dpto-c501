@@ -683,8 +683,8 @@ export function createC501DuplexModel(THREE) {
     return g;
   }
 
-  // Ducha completa: doble mampara cristal templado con perfil cromado + regadera cromada + desagüe
-  function addDetailedShower(parent, xGlass, z0, z1, showerWallX, showerWallZ) {
+  // Ducha completa: doble mampara cristal templado con perfil cromado + regadera cromada en muro sólido + desagüe
+  function addDetailedShower(parent, xGlass, z0, z1, showerWallX, showerWallZ, wallSide = "east") {
     // Hoja fija + hoja batiente (doble mampara)
     const midZ = (z0 + z1) * 0.5;
     addBox(parent, xGlass - 0.012, xGlass + 0.012, 0.02, 2.02, z0 + 0.01, midZ - 0.01, mats.glass);
@@ -693,11 +693,19 @@ export function createC501DuplexModel(THREE) {
     addBox(parent, xGlass - 0.02, xGlass + 0.02, 2.00, 2.04, z0, z1, mats.chrome);
     addBox(parent, xGlass - 0.02, xGlass + 0.02, 0.02, 2.02, midZ - 0.015, midZ + 0.015, mats.chrome);
     addBox(parent, xGlass - 0.04, xGlass + 0.04, 0.96, 1.18, midZ + 0.12, midZ + 0.15, mats.chrome);
-    // Regadera cromada en muro + rejilla piso
+    // Regadera cromada montada 100% en muro sólido (nunca desde vidrio/ventana) + rejilla piso
     const sg = placeGroup(parent, showerWallX, 0.02, showerWallZ, 0);
-    addPart(sg, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 8), mats.chrome, -0.14, 2.02, 0, 0, 0, Math.PI / 2);
-    addPart(sg, new THREE.CylinderGeometry(0.11, 0.11, 0.02, 14), mats.chrome, -0.28, 1.98, 0);
-    addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, -0.26, 0.01, 0);
+    if (wallSide === "south") {
+      // Muro sólido sur (z = z1): brazo sale hacia el Norte (-Z)
+      addPart(sg, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 8), mats.chrome, 0, 2.02, -0.15, Math.PI / 2, 0, 0);
+      addPart(sg, new THREE.CylinderGeometry(0.11, 0.11, 0.02, 14), mats.chrome, 0, 1.98, -0.29);
+      addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, 0, 0.01, -0.35);
+    } else {
+      // Muro sólido este (x = showerWallX): brazo sale hacia el Oeste (-X)
+      addPart(sg, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 8), mats.chrome, -0.15, 2.02, 0, 0, 0, Math.PI / 2);
+      addPart(sg, new THREE.CylinderGeometry(0.11, 0.11, 0.02, 14), mats.chrome, -0.29, 1.98, 0);
+      addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, -0.26, 0.01, 0);
+    }
   }
 
   // Planta tropical / palmera en maceta cerámica (múltiples hojas arqueadas 3D, cero bloques/bolas)
@@ -812,8 +820,8 @@ export function createC501DuplexModel(THREE) {
   addBox(level1Group, 0.78, 2.42, 0.015, 0.88, 1.78, 2.25, mats.oakWood);
   addBox(level1Group, 0.78, 2.44, 0.88, 0.93, 1.76, 2.34, mats.quartz);
   addBox(level1Group, 0.82, 2.40, 0.85, 0.875, 2.26, 2.30, mats.warmLed);
-  addDetailedBarstool(level1Group, 1.32, 2.52, 0);
-  addDetailedBarstool(level1Group, 1.92, 2.52, 0);
+  addDetailedBarstool(level1Group, 1.32, 2.44, 0);
+  addDetailedBarstool(level1Group, 1.92, 2.44, 0);
   addDetailedPlant(level1Group, 0.96, 2.02, 0.42, 0.93);
 
   // Alacena: estantería en U con repisas horizontales
@@ -824,17 +832,19 @@ export function createC501DuplexModel(THREE) {
     addBox(level1Group, 5.42, 5.82, sy - 0.03, sy, 1.28, 2.20, mats.oakWood);
   }
 
-  // Sala-Comedor: mesa redonda + centro de mesa + 4 sillas detalladas + mueble TV + alfombra + sofá 3 cuerpos + mesa centro ovalada + mesita auxiliar
-  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.045, 28), mats.oakWood);
-  tbl.position.set(px(2.05), 0.76, pz(3.55));
+  // Sala-Comedor: mesa redonda centrada y holgada + 4 sillas pegadas a la mesa + mueble TV + alfombra + sofá 3 cuerpos + mesa centro ovalada + mesita auxiliar
+  const diningX = 1.86;
+  const diningZ = 4.02;
+  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.045, 28), mats.oakWood);
+  tbl.position.set(px(diningX), 0.76, pz(diningZ));
   level1Group.add(tbl);
   const tblLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 0.74, 16), mats.walnutWood);
-  tblLeg.position.set(px(2.05), 0.37, pz(3.55));
+  tblLeg.position.set(px(diningX), 0.37, pz(diningZ));
   level1Group.add(tblLeg);
-  addDetailedPlant(level1Group, 2.05, 3.55, 0.36, 0.785);
+  addDetailedPlant(level1Group, diningX, diningZ, 0.34, 0.785);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    addDetailedDiningChair(level1Group, 2.05 + Math.cos(a) * 0.78, 3.55 + Math.sin(a) * 0.78, Math.atan2(Math.cos(a), Math.sin(a)));
+    addDetailedDiningChair(level1Group, diningX + Math.cos(a) * 0.58, diningZ + Math.sin(a) * 0.58, Math.atan2(Math.cos(a), Math.sin(a)));
   }
   addDetailedTVConsole(level1Group, 4.10, 2.58, 1.44, 0);
   addBox(level1Group, 2.95, 4.92, 0.015, 0.03, 3.15, 5.20, mats.rug); // Alfombra Sala
@@ -861,20 +871,18 @@ export function createC501DuplexModel(THREE) {
   addDetailedToilet(level1Group, 3.28, 8.44, Math.PI);
   addDetailedShower(level1Group, 3.66, 7.48, 8.76, 4.44, 8.12);
 
-  // Baño 1: vanitorio detallado + inodoro realista + ducha 1.00 m con doble mampara y regadera
+  // Baño 1: vanitorio detallado + inodoro realista + ducha 1.00 m con doble mampara y regadera en muro sólido sur
   addDetailedVanity(level1Group, 2.62, 9.16, 0.84, 0);
   addDetailedToilet(level1Group, 3.38, 9.22, 0);
-  addDetailedShower(level1Group, 4.02, 8.93, 10.19, 5.02, 9.56);
+  addDetailedShower(level1Group, 4.02, 8.93, 10.19, 4.54, 10.20, "south");
 
-  // Dormitorio Principal: clósets con puertas ranuradas + alfombra + cama Queen acolchada + veladores + lámparas
+  // Dormitorio Principal: clóset oeste grande + clóset este pequeño respetando 100% la ventana (z >= 12.12)
   addBox(level1Group, 0.16, 0.75, 0.015, 2.22, 8.99, 13.26, mats.closetWood);
   for (let d = 1; d <= 5; d++) {
     addBox(level1Group, 0.745, 0.76, 0.06, 2.18, 8.99 + d * 0.71, 9.01 + d * 0.71, mats.darkWood);
   }
-  addBox(level1Group, 4.45, 5.04, 0.015, 2.22, 11.15, 13.26, mats.closetWood);
-  for (let d = 1; d <= 2; d++) {
-    addBox(level1Group, 4.44, 4.455, 0.06, 2.18, 11.15 + d * 0.70, 11.17 + d * 0.70, mats.darkWood);
-  }
+  addBox(level1Group, 4.45, 5.04, 0.015, 2.22, 12.12, 13.26, mats.closetWood);
+  addBox(level1Group, 4.44, 4.455, 0.06, 2.18, 12.68, 12.70, mats.darkWood);
   addBox(level1Group, 1.45, 3.75, 0.015, 0.03, 10.78, 13.12, mats.rug);
   addDetailedBed(level1Group, 2.60, 12.16, 1.66, 2.02);
 
@@ -997,10 +1005,10 @@ export function createC501DuplexModel(THREE) {
   addSideTableWithLamp(level2Group, 4.58, 6.32, 0.52);                // Mesita auxiliar + lámpara
   addDetailedTVConsole(level2Group, 3.24, 8.54, 1.48, Math.PI);       // Consola TV muro sur
 
-  // Baño Vis N2: vanitorio detallado + inodoro realista + ducha con doble mampara y regadera
+  // Baño Vis N2: vanitorio detallado + inodoro realista + ducha con doble mampara y regadera en muro sólido sur
   addDetailedVanity(level2Group, 2.62, 9.16, 0.84, 0);
   addDetailedToilet(level2Group, 3.38, 9.22, 0);
-  addDetailedShower(level2Group, 4.02, 8.93, 10.19, 5.02, 9.56);
+  addDetailedShower(level2Group, 4.02, 8.93, 10.19, 4.54, 10.20, "south");
 
   // Lavandería N2: Lavarropa Trébol Amazonas 2.0 + Lavadora carga frontal + Secadora/Mueble
   // 1) Lavarropa blanco con poza y tablero acanalado + grifería cromada
