@@ -112,24 +112,39 @@ function buildTextures(THREE) {
     }
   }, 3, 3);
 
-  // Césped Natural Área Verde
+  // Césped Natural Área Verde (tono oliva-esmeralda aterciopelado estilo C-501)
   const grassSpec = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#487633";
+    ctx.fillStyle = "#3f5d24";
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 1800; i++) {
+    for (let i = 0; i < 3200; i++) {
       const gx = (i * 73) % w;
       const gy = (i * 137) % h;
-      const v = (i % 5);
-      ctx.fillStyle = v === 0 ? "#5a8e41" : v === 1 ? "#3b6528" : v === 2 ? "#659b49" : "#4d7f36";
-      ctx.fillRect(gx, gy, 3, 4);
+      const v = (i % 6);
+      ctx.fillStyle = v === 0 ? "#4c6d2c" : v === 1 ? "#314c1b" : v === 2 ? "#597c36" : v === 3 ? "#395520" : v === 4 ? "#2b4217" : "#62863d";
+      ctx.fillRect(gx, gy, 2, 4);
     }
   }, 4, 4);
+
+  // Alfombra tejida greige estilo C-501
+  const rugSpec = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#c8c4bd";
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 3) {
+      ctx.fillStyle = (y % 6 === 0) ? "rgba(92,86,80,0.12)" : "rgba(255,254,250,0.12)";
+      ctx.fillRect(0, y, w, 1.5);
+    }
+    for (let x = 0; x < w; x += 4) {
+      ctx.fillStyle = (x % 8 === 0) ? "rgba(84,78,72,0.09)" : "rgba(255,254,250,0.09)";
+      ctx.fillRect(x, 0, 1.5, h);
+    }
+  }, 2, 2);
 
   return {
     woodMap: toTex(woodSpec),
     greyTileMap: toTex(greyTileSpec),
     ivoryTileMap: toTex(ivoryTileSpec),
     grassMap: toTex(grassSpec),
+    rugMap: toTex(rugSpec),
   };
 }
 
@@ -142,12 +157,19 @@ function makeMaterials(THREE, texs) {
     greyTile: new THREE.MeshStandardMaterial({ map: texs.greyTileMap, roughness: 0.52, metalness: 0.05 }),
     ivoryTile: new THREE.MeshStandardMaterial({ map: texs.ivoryTileMap, roughness: 0.48, metalness: 0.04 }),
     grass: new THREE.MeshStandardMaterial({ map: texs.grassMap, roughness: 0.94, metalness: 0.0 }),
-    oakWood: new THREE.MeshStandardMaterial({ color: 0xb78452, roughness: 0.56, metalness: 0.04 }),
-    darkWood: new THREE.MeshStandardMaterial({ color: 0x5c422c, roughness: 0.62, metalness: 0.05 }),
-    closetWhite: new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.55, metalness: 0.03 }),
-    quartz: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.25, metalness: 0.08 }),
-    darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.42, metalness: 0.55 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xc2c7ce, roughness: 0.28, metalness: 0.82 }),
+    oakWood: new THREE.MeshStandardMaterial({ color: 0xb78452, roughness: 0.52, metalness: 0.04 }),
+    walnutWood: new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.48, metalness: 0.05 }),
+    darkWood: new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.56, metalness: 0.05 }),
+    closetWood: new THREE.MeshStandardMaterial({ color: 0xcdbca7, roughness: 0.54, metalness: 0.03 }),
+    closetWhite: new THREE.MeshStandardMaterial({ color: 0xf5f3ef, roughness: 0.42, metalness: 0.03 }),
+    porcelain: new THREE.MeshStandardMaterial({ color: 0xfcfcfa, roughness: 0.16, metalness: 0.06 }),
+    quartz: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.22, metalness: 0.08 }),
+    darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
+    blackGlass: new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.12, metalness: 0.35 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xc8cdd4, roughness: 0.24, metalness: 0.84 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.12, metalness: 0.92 }),
+    warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
+    mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xdce6f2, roughness: 0.08, metalness: 0.88 }),
     glass: new THREE.MeshPhysicalMaterial({
       color: 0xaad4eb,
       transparent: true,
@@ -156,11 +178,17 @@ function makeMaterials(THREE, texs) {
       metalness: 0.1,
       side: THREE.DoubleSide,
     }),
-    fabricLight: new THREE.MeshStandardMaterial({ color: 0xd8d4cd, roughness: 0.88, metalness: 0.0 }),
+    fabricLight: new THREE.MeshStandardMaterial({ color: 0xdcd7cf, roughness: 0.88, metalness: 0.0 }),
+    fabricCream: new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.86, metalness: 0.0 }),
     fabricWarm: new THREE.MeshStandardMaterial({ color: 0x9b8e7e, roughness: 0.86, metalness: 0.0 }),
-    bedSheet: new THREE.MeshStandardMaterial({ color: 0xf7f5f0, roughness: 0.82, metalness: 0.0 }),
-    rug: new THREE.MeshStandardMaterial({ color: 0xc8c2b7, roughness: 0.95, metalness: 0.0 }),
-    plantLeaf: new THREE.MeshStandardMaterial({ color: 0x3b6e2f, roughness: 0.78, metalness: 0.0 }),
+    fabricCharcoal: new THREE.MeshStandardMaterial({ color: 0x56524d, roughness: 0.88, metalness: 0.0 }),
+    bedSheet: new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.82, metalness: 0.0 }),
+    duvetGrey: new THREE.MeshStandardMaterial({ color: 0xb9b4ac, roughness: 0.86, metalness: 0.0 }),
+    rug: new THREE.MeshStandardMaterial({ map: texs.rugMap, roughness: 0.95, metalness: 0.0 }),
+    plantLeaf: new THREE.MeshStandardMaterial({ color: 0x3b6e2f, roughness: 0.72, metalness: 0.0, side: THREE.DoubleSide }),
+    plantLeafLight: new THREE.MeshStandardMaterial({ color: 0x52883f, roughness: 0.70, metalness: 0.0, side: THREE.DoubleSide }),
+    soil: new THREE.MeshStandardMaterial({ color: 0x3b2c20, roughness: 0.96, metalness: 0.0 }),
+    terracotta: new THREE.MeshStandardMaterial({ color: 0xc2b8ac, roughness: 0.65, metalness: 0.02 }),
     roofGlass: new THREE.MeshStandardMaterial({
       color: 0xe2e8f0,
       transparent: true,
@@ -405,73 +433,450 @@ export function createC501DuplexModel(THREE) {
   rail.rotation.x = -Math.atan2(FLOOR_H, 3.50);
   level1Group.add(rail);
 
-  // Mobiliario Nivel 1
-  // Cocina: muebles en U + encimera de cuarzo + cocina 4 hornillas + lavadero + refrigeradora + isla con 2 banquetas
+  // =========================================================================
+  // CONSTRUCTORES DE MOBILIARIO 3D DETALLADO (ESTILO PLANO COMERCIAL C-501)
+  // =========================================================================
+  function placeGroup(parent, x, y, z, rotY = 0) {
+    const g = new THREE.Group();
+    g.position.set(px(x), y, pz(z));
+    g.rotation.y = rotY;
+    parent.add(g);
+    return g;
+  }
+
+  function addPart(parent, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+    parent.add(m);
+    return m;
+  }
+
+  // Cojín mullido redondeado (esfera achatada o cilindro biselado)
+  function addPlushCushion(parent, w, h, d, mat, x, y, z, rx = 0, ry = 0, rz = 0) {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    g.rotation.set(rx, ry, rz);
+    const core = new THREE.Mesh(new THREE.BoxGeometry(w * 0.88, h * 0.92, d * 0.88), mat);
+    g.add(core);
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), mat);
+    sph.scale.set(w, h, d);
+    g.add(sph);
+    parent.add(g);
+    return g;
+  }
+
+  // Sofá moderno 3 cuerpos con patas, brazos, cojines de asiento, respaldos y cojines decorativos
+  // Orientación local: mira hacia -Z (respaldo en +Z)
+  function addDetailedSofa(parent, cx, cz, width, depth, rotY, seatMat = mats.fabricLight, accentMat = mats.fabricWarm) {
+    const g = placeGroup(parent, cx, 0.025, cz, rotY);
+    const legH = 0.11;
+    const armW = 0.14;
+    const innerW = width - armW * 2;
+    const legGeo = new THREE.CylinderGeometry(0.02, 0.015, legH, 8);
+    for (const lx of [-width * 0.44, width * 0.44]) {
+      for (const lz of [-depth * 0.38, depth * 0.38]) {
+        addPart(g, legGeo, mats.darkWood, lx, legH * 0.5, lz);
+      }
+    }
+    // Base tapizada
+    addPart(g, new THREE.BoxGeometry(width, 0.13, depth), seatMat, 0, legH + 0.065, 0);
+    // Brazos laterales redondeados
+    for (const side of [-1, 1]) {
+      const ax = side * (width * 0.5 - armW * 0.5);
+      addPart(g, new THREE.BoxGeometry(armW, 0.36, depth), seatMat, ax, legH + 0.28, 0);
+      addPart(g, new THREE.CylinderGeometry(armW * 0.5, armW * 0.5, depth, 10), seatMat, ax, legH + 0.46, 0, Math.PI / 2, 0, 0);
+    }
+    // Respaldo estructural
+    addPart(g, new THREE.BoxGeometry(innerW + 0.04, 0.46, 0.16), seatMat, 0, legH + 0.36, depth * 0.5 - 0.09);
+    // 2 cojines de asiento mullidos
+    const nSeats = width > 1.55 ? 2 : 1;
+    const sw = (innerW - 0.04) / nSeats;
+    for (let i = 0; i < nSeats; i++) {
+      const sx = -innerW * 0.5 + sw * (i + 0.5) + 0.02;
+      addPlushCushion(g, sw - 0.02, 0.16, depth - 0.20, mats.fabricCream, sx, legH + 0.21, -0.06);
+      addPlushCushion(g, sw - 0.05, 0.36, 0.17, seatMat, sx, legH + 0.44, depth * 0.5 - 0.22, -0.18, 0, 0);
+    }
+    // Cojines decorativos en los extremos
+    if (width >= 1.45) {
+      addPlushCushion(g, 0.32, 0.28, 0.11, accentMat, -innerW * 0.36, legH + 0.40, depth * 0.5 - 0.33, -0.22, 0.38, 0.08);
+      addPlushCushion(g, 0.32, 0.28, 0.11, accentMat,  innerW * 0.36, legH + 0.40, depth * 0.5 - 0.33, -0.22, -0.38, -0.08);
+    }
+    return g;
+  }
+
+  // Poltrona curva giratoria / lounge interior
+  function addDetailedArmchair(parent, cx, cz, rotY, fabricMat = mats.fabricCream) {
+    const g = placeGroup(parent, cx, 0.025, cz, rotY);
+    addPart(g, new THREE.CylinderGeometry(0.24, 0.28, 0.05, 16), mats.darkWood, 0, 0.025, 0);
+    addPart(g, new THREE.CylinderGeometry(0.05, 0.06, 0.14, 10), mats.darkWood, 0, 0.11, 0);
+    addPlushCushion(g, 0.62, 0.18, 0.60, fabricMat, 0, 0.27, -0.02);
+    // Respaldo envolvente curvo (3 segmentos)
+    addPlushCushion(g, 0.56, 0.38, 0.14, fabricMat, 0, 0.50, 0.23, -0.14, 0, 0);
+    addPlushCushion(g, 0.14, 0.28, 0.44, fabricMat, -0.28, 0.44, 0.02);
+    addPlushCushion(g, 0.14, 0.28, 0.44, fabricMat,  0.28, 0.44, 0.02);
+    return g;
+  }
+
+  // Silla de comedor moderna (4 patas cónicas madera + asiento tapizado + respaldo curvo)
+  function addDetailedDiningChair(parent, cx, cz, rotY) {
+    const g = placeGroup(parent, cx, 0.015, cz, rotY);
+    const legGeo = new THREE.CylinderGeometry(0.016, 0.012, 0.44, 8);
+    addPart(g, legGeo, mats.oakWood, -0.16, 0.22, -0.16,  0.07, 0,  0.07);
+    addPart(g, legGeo, mats.oakWood,  0.16, 0.22, -0.16,  0.07, 0, -0.07);
+    addPart(g, legGeo, mats.oakWood, -0.16, 0.22,  0.16, -0.07, 0,  0.07);
+    addPart(g, legGeo, mats.oakWood,  0.16, 0.22,  0.16, -0.07, 0, -0.07);
+    addPlushCushion(g, 0.42, 0.07, 0.40, mats.fabricLight, 0, 0.45, 0);
+    // Parantes traseros y respaldo curvo
+    const postGeo = new THREE.CylinderGeometry(0.014, 0.015, 0.34, 8);
+    addPart(g, postGeo, mats.oakWood, -0.16, 0.62, 0.18, -0.12, 0, 0);
+    addPart(g, postGeo, mats.oakWood,  0.16, 0.62, 0.18, -0.12, 0, 0);
+    addPlushCushion(g, 0.42, 0.22, 0.07, mats.fabricWarm, 0, 0.72, 0.19, -0.12, 0, 0);
+    return g;
+  }
+
+  // Banqueta de barra cocina (4 patas altas + apoyapiés + asiento + respaldo bajo)
+  function addDetailedBarstool(parent, cx, cz, rotY) {
+    const g = placeGroup(parent, cx, 0.015, cz, rotY);
+    const legGeo = new THREE.CylinderGeometry(0.015, 0.012, 0.62, 8);
+    for (const lx of [-0.14, 0.14]) {
+      for (const lz of [-0.14, 0.14]) {
+        addPart(g, legGeo, mats.oakWood, lx, 0.31, lz);
+      }
+    }
+    // Travesaños apoyapiés
+    addPart(g, new THREE.BoxGeometry(0.28, 0.02, 0.02), mats.darkFrame, 0, 0.22, -0.14);
+    addPart(g, new THREE.BoxGeometry(0.28, 0.02, 0.02), mats.darkFrame, 0, 0.22,  0.14);
+    addPart(g, new THREE.BoxGeometry(0.02, 0.02, 0.28), mats.darkFrame, -0.14, 0.22, 0);
+    addPart(g, new THREE.BoxGeometry(0.02, 0.02, 0.28), mats.darkFrame,  0.14, 0.22, 0);
+    addPlushCushion(g, 0.35, 0.065, 0.34, mats.fabricLight, 0, 0.64, 0);
+    addPlushCushion(g, 0.35, 0.16, 0.06, mats.fabricWarm, 0, 0.76, 0.15, -0.14, 0, 0);
+    return g;
+  }
+
+  // Mesa de centro ovalada/orgánica madera nogal + bandeja/libro decorativo
+  function addDetailedCoffeeTable(parent, cx, cz, rx = 0.42, rz = 0.26, h = 0.36) {
+    const g = placeGroup(parent, cx, 0.025, cz, 0);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.04, 24), mats.walnutWood);
+    top.scale.set(rx, 1, rz);
+    top.position.set(0, h, 0);
+    g.add(top);
+    const legGeo = new THREE.CylinderGeometry(0.018, 0.014, h, 8);
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        addPart(g, legGeo, mats.darkWood, sx * rx * 0.56, h * 0.5, sz * rz * 0.54);
+      }
+    }
+    // Libro + tacita decorativa sobre la mesa
+    addPart(g, new THREE.BoxGeometry(0.22, 0.024, 0.16), mats.closetWhite, -0.07, h + 0.032, 0.02, 0, 0.22, 0);
+    addPart(g, new THREE.CylinderGeometry(0.045, 0.035, 0.07, 10), mats.terracotta, 0.14, h + 0.055, -0.04);
+    return g;
+  }
+
+  // Mesita auxiliar redonda con lámpara de mesa
+  function addSideTableWithLamp(parent, cx, cz, h = 0.52) {
+    const g = placeGroup(parent, cx, 0.025, cz, 0);
+    addPart(g, new THREE.CylinderGeometry(0.20, 0.20, 0.03, 18), mats.walnutWood, 0, h, 0);
+    addPart(g, new THREE.CylinderGeometry(0.025, 0.05, h, 10), mats.darkWood, 0, h * 0.5, 0);
+    addPart(g, new THREE.CylinderGeometry(0.14, 0.16, 0.02, 14), mats.darkWood, 0, 0.01, 0);
+    // Lámpara
+    addPart(g, new THREE.CylinderGeometry(0.045, 0.06, 0.16, 12), mats.terracotta, 0, h + 0.09, 0);
+    addPart(g, new THREE.CylinderGeometry(0.08, 0.13, 0.16, 14), mats.bedSheet, 0, h + 0.23, 0);
+    return g;
+  }
+
+  // Mueble TV flotante + LED cálido + pantalla plana negra
+  function addDetailedTVConsole(parent, cx, cz, width, rotY = 0) {
+    const g = placeGroup(parent, cx, 0.015, cz, rotY);
+    addPart(g, new THREE.BoxGeometry(width, 0.30, 0.34), mats.walnutWood, 0, 0.28, 0);
+    // Divisiones de cajones frontales
+    for (let i = -1; i <= 1; i++) {
+      addPart(g, new THREE.BoxGeometry(width * 0.31, 0.24, 0.015), mats.oakWood, i * width * 0.325, 0.28, 0.175);
+    }
+    // Tira LED cálida inferior
+    addPart(g, new THREE.BoxGeometry(width * 0.94, 0.018, 0.04), mats.warmLed, 0, 0.125, 0.10);
+    // TV pantalla plana con base
+    addPart(g, new THREE.BoxGeometry(0.26, 0.02, 0.14), mats.darkFrame, 0, 0.44, -0.02);
+    addPart(g, new THREE.BoxGeometry(0.04, 0.14, 0.04), mats.darkFrame, 0, 0.51, -0.04);
+    addPart(g, new THREE.BoxGeometry(Math.min(1.18, width * 0.82), 0.64, 0.035), mats.blackGlass, 0, 0.86, -0.05);
+    return g;
+  }
+
+  // Cama Queen 3D acolchada realista (cabecera acanalada + edredón + manta carbón + 4 almohadas + 2 veladores con lámpara)
+  // Orientación: cabecera en +Z (hacia muro Sur), pies en -Z
+  function addDetailedBed(parent, cx, cz, width = 1.68, length = 2.04) {
+    const g = placeGroup(parent, cx, 0.025, cz, 0);
+    // Base tapizada con patas cortas
+    addPart(g, new THREE.BoxGeometry(width + 0.06, 0.24, length + 0.06), mats.fabricCharcoal, 0, 0.16, 0);
+    // Cabecera acanalada (7 paneles verticales mullidos contra +Z)
+    const headZ = length * 0.5 + 0.05;
+    addPart(g, new THREE.BoxGeometry(width + 0.12, 1.06, 0.08), mats.fabricCharcoal, 0, 0.55, headZ);
+    const panels = 7;
+    const pw = (width + 0.06) / panels;
+    for (let i = 0; i < panels; i++) {
+      const px0 = -(width + 0.06) * 0.5 + pw * (i + 0.5);
+      addPart(g, new THREE.CylinderGeometry(pw * 0.46, pw * 0.46, 1.02, 10), mats.fabricWarm, px0, 0.56, headZ - 0.035);
+    }
+    // Colchón blanco con bordes suaves
+    addPlushCushion(g, width, 0.22, length - 0.04, mats.bedSheet, 0, 0.36, -0.02);
+    // Edredón mullido gris-taupe cubriendo 75% de la cama
+    addPlushCushion(g, width + 0.06, 0.14, length * 0.72, mats.duvetGrey, 0, 0.45, -length * 0.15);
+    // Manta/pie de cama drapeada en tono carbón oscuro (estilo C-501)
+    addPlushCushion(g, width + 0.09, 0.11, length * 0.28, mats.fabricCharcoal, 0, 0.49, -length * 0.32);
+    // 2 almohadas grandes blancas atrás + 2 almohadas taupe delante
+    addPlushCushion(g, 0.66, 0.16, 0.38, mats.bedSheet, -0.40, 0.53, length * 0.34, 0.24, 0, 0);
+    addPlushCushion(g, 0.66, 0.16, 0.38, mats.bedSheet,  0.40, 0.53, length * 0.34, 0.24, 0, 0);
+    addPlushCushion(g, 0.52, 0.15, 0.28, mats.fabricWarm, -0.36, 0.52, length * 0.19, 0.34, 0.08, 0);
+    addPlushCushion(g, 0.52, 0.15, 0.28, mats.fabricWarm,  0.36, 0.52, length * 0.19, 0.34, -0.08, 0);
+    // 2 Mesas de noche (veladores) con cajón + lámpara
+    for (const side of [-1, 1]) {
+      const nx = side * (width * 0.5 + 0.34);
+      const nz = length * 0.5 - 0.22;
+      addPart(g, new THREE.BoxGeometry(0.46, 0.44, 0.40), mats.darkWood, nx, 0.24, nz);
+      addPart(g, new THREE.BoxGeometry(0.40, 0.16, 0.02), mats.walnutWood, nx, 0.34, nz - 0.205);
+      addPart(g, new THREE.BoxGeometry(0.10, 0.018, 0.025), mats.chrome, nx, 0.34, nz - 0.22);
+      // Lámpara de velador
+      addPart(g, new THREE.CylinderGeometry(0.05, 0.07, 0.16, 12), mats.darkFrame, nx, 0.54, nz);
+      addPart(g, new THREE.CylinderGeometry(0.09, 0.13, 0.16, 14), mats.bedSheet, nx, 0.67, nz);
+    }
+    return g;
+  }
+
+  // Inodoro 3D realista (tanque pegado a muro en -Z local, taza ovalada hacia +Z local)
+  function addDetailedToilet(parent, cx, cz, rotY = 0) {
+    const g = placeGroup(parent, cx, 0.016, cz, rotY);
+    // Tanque trasero
+    addPart(g, new THREE.BoxGeometry(0.38, 0.40, 0.17), mats.porcelain, 0, 0.58, -0.22);
+    addPart(g, new THREE.BoxGeometry(0.40, 0.035, 0.19), mats.porcelain, 0, 0.79, -0.22);
+    addPart(g, new THREE.CylinderGeometry(0.026, 0.026, 0.016, 10), mats.chrome, 0, 0.815, -0.22);
+    // Pedestal y taza ovalada
+    addPart(g, new THREE.CylinderGeometry(0.14, 0.11, 0.36, 14), mats.porcelain, 0, 0.18, 0.02);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.16, 16), mats.porcelain);
+    bowl.scale.set(0.95, 1, 1.24);
+    bowl.position.set(0, 0.34, 0.06);
+    g.add(bowl);
+    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 8, 18), mats.porcelain);
+    seat.scale.set(0.95, 1.22, 1);
+    seat.rotation.x = Math.PI / 2;
+    seat.position.set(0, 0.43, 0.06);
+    g.add(seat);
+    return g;
+  }
+
+  // Vanitorio de baño: mueble bajo madera + tablero cuarzo + ovalín blanco + grifería cromada + espejo LED
+  // Orientación: respaldado contra muro en -Z local, frente hacia +Z local
+  function addDetailedVanity(parent, cx, cz, width, rotY = 0) {
+    const g = placeGroup(parent, cx, 0.016, cz, rotY);
+    addPart(g, new THREE.BoxGeometry(width, 0.56, 0.44), mats.oakWood, 0, 0.48, 0);
+    addPart(g, new THREE.BoxGeometry(width + 0.02, 0.04, 0.46), mats.quartz, 0, 0.78, 0);
+    // Ovalín cerámico redondo
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.11, 16), mats.porcelain);
+    basin.scale.set(1.15, 1, 0.92);
+    basin.position.set(0, 0.84, 0.02);
+    g.add(basin);
+    // Grifería cromada
+    addPart(g, new THREE.CylinderGeometry(0.015, 0.018, 0.15, 8), mats.chrome, 0, 0.87, -0.15);
+    addPart(g, new THREE.BoxGeometry(0.022, 0.02, 0.11), mats.chrome, 0, 0.94, -0.10);
+    // Espejo con halo LED en la pared
+    addPart(g, new THREE.BoxGeometry(width * 0.86, 0.78, 0.025), mats.warmLed, 0, 1.48, -0.215);
+    addPart(g, new THREE.BoxGeometry(width * 0.82, 0.74, 0.03), mats.mirrorGlass, 0, 1.48, -0.205);
+    return g;
+  }
+
+  // Ducha completa: doble mampara cristal templado con perfil cromado + regadera cromada + desagüe
+  function addDetailedShower(parent, xGlass, z0, z1, showerWallX, showerWallZ) {
+    // Hoja fija + hoja batiente (doble mampara)
+    const midZ = (z0 + z1) * 0.5;
+    addBox(parent, xGlass - 0.012, xGlass + 0.012, 0.02, 2.02, z0 + 0.01, midZ - 0.01, mats.glass);
+    addBox(parent, xGlass - 0.012, xGlass + 0.012, 0.02, 2.02, midZ + 0.01, z1 - 0.01, mats.glass);
+    // Perfiles cromados superior, vertical y tirador
+    addBox(parent, xGlass - 0.02, xGlass + 0.02, 2.00, 2.04, z0, z1, mats.chrome);
+    addBox(parent, xGlass - 0.02, xGlass + 0.02, 0.02, 2.02, midZ - 0.015, midZ + 0.015, mats.chrome);
+    addBox(parent, xGlass - 0.04, xGlass + 0.04, 0.96, 1.18, midZ + 0.12, midZ + 0.15, mats.chrome);
+    // Regadera cromada en muro + rejilla piso
+    const sg = placeGroup(parent, showerWallX, 0.02, showerWallZ, 0);
+    addPart(sg, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 8), mats.chrome, -0.14, 2.02, 0, 0, 0, Math.PI / 2);
+    addPart(sg, new THREE.CylinderGeometry(0.11, 0.11, 0.02, 14), mats.chrome, -0.28, 1.98, 0);
+    addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, -0.26, 0.01, 0);
+  }
+
+  // Planta tropical / palmera en maceta cerámica (múltiples hojas arqueadas 3D, cero bloques/bolas)
+  function addDetailedPlant(parent, cx, cz, scale = 1.0, yBase = 0.02) {
+    const g = placeGroup(parent, cx, yBase, cz, 0);
+    g.scale.setScalar(scale);
+    addPart(g, new THREE.CylinderGeometry(0.18, 0.14, 0.34, 14), mats.terracotta, 0, 0.17, 0);
+    addPart(g, new THREE.CylinderGeometry(0.16, 0.16, 0.02, 12), mats.soil, 0, 0.33, 0);
+    const leafGeo = new THREE.BoxGeometry(0.09, 0.012, 0.44);
+    const frondCount = 11;
+    for (let i = 0; i < frondCount; i++) {
+      const a = (i / frondCount) * Math.PI * 2 + (i % 2) * 0.2;
+      const tier = i % 2;
+      const pivot = new THREE.Group();
+      pivot.position.set(0, 0.34 + tier * 0.08, 0);
+      pivot.rotation.y = a;
+      const tilt = tier === 0 ? 0.55 : 0.92;
+      const mat = tier === 0 ? mats.plantLeaf : mats.plantLeafLight;
+      // Tallo + hoja arqueada en 2 tramos
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.28, 6), mats.plantLeaf);
+      stem.position.set(0, 0.12, 0.06);
+      stem.rotation.x = 0.4;
+      pivot.add(stem);
+      const blade = new THREE.Mesh(leafGeo, mat);
+      blade.position.set(0, 0.28, 0.24);
+      blade.rotation.x = tilt;
+      pivot.add(blade);
+      g.add(pivot);
+    }
+    return g;
+  }
+
+  // Sillón lounge exterior moderno (estructura madera/metal + cojín beige + respaldo inclinado)
+  function addDetailedOutdoorLounge(parent, cx, cz, rotY = 0) {
+    const g = placeGroup(parent, cx, 0.02, cz, rotY);
+    const legGeo = new THREE.CylinderGeometry(0.018, 0.015, 0.34, 8);
+    for (const lx of [-0.30, 0.30]) {
+      for (const lz of [-0.30, 0.30]) {
+        addPart(g, legGeo, mats.walnutWood, lx, 0.17, lz);
+      }
+      // Apoyabrazos de madera laterales
+      addPart(g, new THREE.BoxGeometry(0.045, 0.04, 0.66), mats.walnutWood, lx, 0.52, 0);
+      addPart(g, new THREE.BoxGeometry(0.035, 0.20, 0.035), mats.walnutWood, lx, 0.42, -0.29);
+      addPart(g, new THREE.BoxGeometry(0.035, 0.20, 0.035), mats.walnutWood, lx, 0.42,  0.29);
+    }
+    addPart(g, new THREE.BoxGeometry(0.64, 0.05, 0.64), mats.walnutWood, 0, 0.30, 0);
+    addPlushCushion(g, 0.58, 0.12, 0.58, mats.fabricCream, 0, 0.38, -0.02);
+    addPlushCushion(g, 0.56, 0.34, 0.12, mats.fabricLight, 0, 0.58, 0.22, -0.24, 0, 0);
+    return g;
+  }
+
+  // Parrilla Kamado Cerámica 3D con carro metálico, tapa abovedada, termómetro y mesas laterales
+  function addDetailedKamadoBBQ(parent, cx, cz) {
+    const g = placeGroup(parent, cx, 0.015, cz, 0);
+    // Carro metálico con patas
+    const legGeo = new THREE.CylinderGeometry(0.016, 0.016, 0.54, 8);
+    for (const lx of [-0.22, 0.22]) {
+      for (const lz of [-0.22, 0.22]) {
+        addPart(g, legGeo, mats.darkFrame, lx, 0.27, lz);
+      }
+    }
+    addPart(g, new THREE.BoxGeometry(0.46, 0.02, 0.46), mats.darkFrame, 0, 0.18, 0);
+    // Cuerpo huevo Kamado + domo superior
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), mats.blackGlass);
+    body.scale.set(1, 1.15, 1);
+    body.position.set(0, 0.72, 0);
+    g.add(body);
+    // Banda metálica central + chimenea + manija madera
+    addPart(g, new THREE.CylinderGeometry(0.285, 0.285, 0.04, 16), mats.chrome, 0, 0.72, 0);
+    addPart(g, new THREE.CylinderGeometry(0.055, 0.065, 0.08, 12), mats.darkFrame, 0, 1.05, 0);
+    addPart(g, new THREE.BoxGeometry(0.20, 0.035, 0.04), mats.oakWood, 0, 0.74, 0.31);
+    // 2 Mesas laterales abatibles de madera
+    addPart(g, new THREE.BoxGeometry(0.24, 0.03, 0.32), mats.oakWood, -0.39, 0.72, 0);
+    addPart(g, new THREE.BoxGeometry(0.24, 0.03, 0.32), mats.oakWood,  0.39, 0.72, 0);
+    return g;
+  }
+
+  // Mobiliario Nivel 1 (100% detallado igual a plano comercial C-501)
+  // COCINA: muebles bajos madera + cuarzo + LED 3000K + muebles altos blancos (NO sobre refrigerador)
   addBox(level1Group, 0.16, 0.78, 0.015, 0.88, 0.18, 2.18, mats.oakWood);
   addBox(level1Group, 0.16, 0.80, 0.88, 0.92, 0.18, 2.18, mats.quartz);
   addBox(level1Group, 0.78, 2.38, 0.015, 0.88, 0.18, 0.78, mats.oakWood);
   addBox(level1Group, 0.78, 2.40, 0.88, 0.92, 0.18, 0.80, mats.quartz);
-  // Encimera / barra desayuno sur de cocina
+  // Muebles altos blancos sobre encimera norte (0.18..2.38) + LED cálido inferior (jamás sobre refrigeradora)
+  addBox(level1Group, 0.16, 2.38, 1.54, 2.18, 0.18, 0.54, mats.closetWhite);
+  addBox(level1Group, 0.22, 2.34, 1.52, 1.54, 0.24, 0.34, mats.warmLed);
+  // Campana extractora inox centrada sobre encimera
+  addBox(level1Group, 1.24, 1.96, 1.48, 1.56, 0.22, 0.64, mats.steel);
+  // Encimera vitrocerámica negra 4 hornillas
+  addBox(level1Group, 1.25, 1.95, 0.92, 0.94, 0.24, 0.72, mats.blackGlass);
+  const burnerGeo = new THREE.TorusGeometry(0.075, 0.01, 6, 14);
+  for (const [bx, bz] of [[1.42, 0.38], [1.78, 0.38], [1.42, 0.60], [1.78, 0.60]]) {
+    const b = new THREE.Mesh(burnerGeo, mats.steel);
+    b.rotation.x = Math.PI / 2;
+    b.position.set(px(bx), 0.945, pz(bz));
+    level1Group.add(b);
+  }
+  // Lavadero inox 3D + grifería cuello de cisne
+  addBox(level1Group, 0.26, 0.68, 0.915, 0.93, 0.92, 1.46, mats.steel);
+  addBox(level1Group, 0.30, 0.64, 0.92, 0.935, 0.96, 1.42, mats.darkFrame);
+  const kFaucet = placeGroup(level1Group, 0.24, 0.93, 1.19, 0);
+  addPart(kFaucet, new THREE.CylinderGeometry(0.014, 0.016, 0.26, 8), mats.chrome, 0, 0.13, 0);
+  addPart(kFaucet, new THREE.BoxGeometry(0.14, 0.02, 0.02), mats.chrome, 0.07, 0.26, 0);
+  // Refrigeradora 2 puertas inox con manijas y dispensador
+  const fridgeG = placeGroup(level1Group, 2.86, 0.015, 0.51, 0);
+  addPart(fridgeG, new THREE.BoxGeometry(0.76, 1.80, 0.62), mats.steel, 0, 0.90, 0);
+  addPart(fridgeG, new THREE.BoxGeometry(0.015, 1.76, 0.02), mats.darkFrame, 0, 0.90, 0.31);
+  addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome, -0.05, 1.02, 0.325);
+  addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome,  0.05, 1.02, 0.325);
+  addPart(fridgeG, new THREE.BoxGeometry(0.16, 0.24, 0.02), mats.blackGlass, -0.19, 1.12, 0.31);
+  // Barra desayuno sur de cocina + tira LED + 2 banquetas detalladas + plantita
   addBox(level1Group, 0.78, 2.42, 0.015, 0.88, 1.78, 2.25, mats.oakWood);
-  addBox(level1Group, 0.78, 2.44, 0.88, 0.93, 1.76, 2.32, mats.quartz);
-  // Estufa negra 4 quemadores y lavadero
-  addBox(level1Group, 1.25, 1.95, 0.92, 0.95, 0.24, 0.74, mats.darkFrame);
-  addBox(level1Group, 0.25, 0.68, 0.92, 0.94, 0.92, 1.48, mats.steel);
-  // Refrigeradora
-  addBox(level1Group, 2.48, 3.24, 0.015, 1.78, 0.20, 0.82, mats.steel);
-  // 2 Banquetas barra
-  addBox(level1Group, 1.18, 1.50, 0.015, 0.65, 2.36, 2.66, mats.darkWood);
-  addBox(level1Group, 1.78, 2.10, 0.015, 0.65, 2.36, 2.66, mats.darkWood);
+  addBox(level1Group, 0.78, 2.44, 0.88, 0.93, 1.76, 2.34, mats.quartz);
+  addBox(level1Group, 0.82, 2.40, 0.85, 0.875, 2.26, 2.30, mats.warmLed);
+  addDetailedBarstool(level1Group, 1.32, 2.52, 0);
+  addDetailedBarstool(level1Group, 1.92, 2.52, 0);
+  addDetailedPlant(level1Group, 0.96, 2.02, 0.42, 0.93);
 
-  // Alacena estantería en U
-  addBox(level1Group, 3.55, 5.82, 0.015, 2.00, 0.88, 1.28, mats.oakWood);
-  addBox(level1Group, 5.42, 5.82, 0.015, 2.00, 1.28, 2.20, mats.oakWood);
+  // Alacena: estantería en U con repisas horizontales
+  addBox(level1Group, 3.55, 5.82, 0.015, 2.00, 0.88, 0.93, mats.oakWood);
+  addBox(level1Group, 5.77, 5.82, 0.015, 2.00, 0.93, 2.20, mats.oakWood);
+  for (const sy of [0.42, 0.86, 1.30, 1.74, 2.00]) {
+    addBox(level1Group, 3.55, 5.82, sy - 0.03, sy, 0.88, 1.28, mats.oakWood);
+    addBox(level1Group, 5.42, 5.82, sy - 0.03, sy, 1.28, 2.20, mats.oakWood);
+  }
 
-  // Sala-Comedor: mesa redonda + 4 sillas, mueble TV bajo, sofá 3 cuerpos + mesa centro + alfombra
-  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.05, 24), mats.oakWood);
+  // Sala-Comedor: mesa redonda + centro de mesa + 4 sillas detalladas + mueble TV + alfombra + sofá 3 cuerpos + mesa centro ovalada + mesita auxiliar
+  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.045, 28), mats.oakWood);
   tbl.position.set(px(2.05), 0.76, pz(3.55));
   level1Group.add(tbl);
-  const tblLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.74, 14), mats.darkWood);
+  const tblLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 0.74, 16), mats.walnutWood);
   tblLeg.position.set(px(2.05), 0.37, pz(3.55));
   level1Group.add(tblLeg);
+  addDetailedPlant(level1Group, 2.05, 3.55, 0.36, 0.785);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const ch = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.50, 0.40), mats.fabricWarm);
-    ch.position.set(px(2.05 + Math.cos(a) * 0.76), 0.42, pz(3.55 + Math.sin(a) * 0.76));
-    ch.rotation.y = -a;
-    level1Group.add(ch);
+    addDetailedDiningChair(level1Group, 2.05 + Math.cos(a) * 0.78, 3.55 + Math.sin(a) * 0.78, Math.atan2(Math.cos(a), Math.sin(a)));
   }
-  addBox(level1Group, 3.40, 4.78, 0.015, 0.50, 2.38, 2.74, mats.darkWood); // Mueble TV
-  addBox(level1Group, 2.95, 4.92, 0.015, 0.03, 3.15, 5.20, mats.rug);      // Alfombra Sala
-  // Sofá 3 cuerpos + respaldo
-  addBox(level1Group, 3.05, 4.82, 0.03, 0.42, 4.35, 5.18, mats.fabricLight);
-  addBox(level1Group, 3.05, 4.82, 0.42, 0.78, 5.02, 5.20, mats.fabricLight);
-  addBox(level1Group, 3.55, 4.35, 0.03, 0.38, 3.35, 3.92, mats.oakWood);   // Mesa de centro
+  addDetailedTVConsole(level1Group, 4.10, 2.58, 1.44, 0);
+  addBox(level1Group, 2.95, 4.92, 0.015, 0.03, 3.15, 5.20, mats.rug); // Alfombra Sala
+  addDetailedSofa(level1Group, 3.94, 4.78, 1.82, 0.82, 0);            // Sofá 3 cuerpos mirando al Norte (TV)
+  addDetailedCoffeeTable(level1Group, 3.94, 3.68, 0.44, 0.26, 0.36);  // Mesa de centro ovalada
+  addSideTableWithLamp(level1Group, 2.82, 4.86, 0.52);                // Mesita auxiliar + lámpara
 
-  // Estudio: escritorio corrido norte + silla + sofá auxiliar
-  addBox(level1Group, 2.22, 4.98, 0.72, 0.77, 5.52, 6.12, mats.oakWood);
-  addBox(level1Group, 3.45, 3.95, 0.015, 0.65, 6.18, 6.62, mats.darkFrame);
-  addBox(level1Group, 2.65, 4.35, 0.015, 0.48, 6.90, 7.30, mats.fabricLight);
+  // Estudio: escritorio corrido + laptop 3D + libros + silla giratoria + sofá auxiliar con cojines
+  addBox(level1Group, 2.22, 4.98, 0.72, 0.76, 5.52, 6.08, mats.oakWood);
+  addBox(level1Group, 2.24, 2.32, 0.015, 0.72, 5.56, 6.04, mats.darkWood);
+  addBox(level1Group, 4.88, 4.96, 0.015, 0.72, 5.56, 6.04, mats.darkWood);
+  // Estante con libros a la izquierda + laptop abierta
+  for (let b = 0; b < 6; b++) {
+    addBox(level1Group, 2.34 + b * 0.055, 2.38 + b * 0.055, 0.76, 0.98 + (b % 2) * 0.04, 5.56, 5.76, b % 2 === 0 ? mats.darkWood : mats.fabricWarm);
+  }
+  const lapG = placeGroup(level1Group, 3.82, 0.76, 5.82, 0);
+  addPart(lapG, new THREE.BoxGeometry(0.34, 0.016, 0.23), mats.steel, 0, 0.008, 0);
+  addPart(lapG, new THREE.BoxGeometry(0.34, 0.22, 0.014), mats.blackGlass, 0, 0.11, -0.11, -0.18, 0, 0);
+  addDetailedDiningChair(level1Group, 3.82, 6.32, 0);
+  addDetailedSofa(level1Group, 3.55, 7.04, 1.56, 0.56, 0, mats.fabricCream, mats.fabricWarm);
 
-  // Baño 2: vanitorio + inodoro + mampara + ducha
-  addBox(level1Group, 2.20, 2.95, 0.016, 0.80, 8.28, 8.76, mats.quartz);
-  addBox(level1Group, 3.08, 3.50, 0.016, 0.44, 8.15, 8.74, mats.quartz);
-  addBox(level1Group, 3.65, 3.68, 0.016, 2.00, 7.48, 8.76, mats.glass);
+  // Baño 2: vanitorio detallado + inodoro realista + doble mampara cristal templado + regadera
+  addDetailedVanity(level1Group, 2.58, 8.54, 0.76, Math.PI);
+  addDetailedToilet(level1Group, 3.28, 8.44, Math.PI);
+  addDetailedShower(level1Group, 3.66, 7.48, 8.76, 4.44, 8.12);
 
-  // Baño 1: vanitorio + inodoro + ducha 1.00 m con mampara
-  addBox(level1Group, 2.20, 3.02, 0.016, 0.80, 8.93, 9.42, mats.quartz);
-  addBox(level1Group, 3.18, 3.60, 0.016, 0.44, 8.93, 9.52, mats.quartz);
-  addBox(level1Group, 4.02, 4.05, 0.016, 2.00, 8.93, 10.19, mats.glass);
+  // Baño 1: vanitorio detallado + inodoro realista + ducha 1.00 m con doble mampara y regadera
+  addDetailedVanity(level1Group, 2.62, 9.16, 0.84, 0);
+  addDetailedToilet(level1Group, 3.38, 9.22, 0);
+  addDetailedShower(level1Group, 4.02, 8.93, 10.19, 5.02, 9.56);
 
-  // Dormitorio Principal: clóset oeste (.60), clóset este (.60), cama Queen + veladores + alfombra
-  addBox(level1Group, 0.16, 0.75, 0.015, 2.20, 8.99, 13.26, mats.closetWhite);
-  addBox(level1Group, 4.45, 5.04, 0.015, 2.20, 11.15, 13.26, mats.closetWhite);
-  addBox(level1Group, 1.45, 3.75, 0.015, 0.03, 10.80, 13.10, mats.rug);
-  addBox(level1Group, 1.75, 3.45, 0.03, 0.48, 11.10, 13.20, mats.bedSheet);
-  addBox(level1Group, 1.72, 3.48, 0.48, 1.15, 13.10, 13.25, mats.fabricWarm); // Cabecera
-  addBox(level1Group, 1.78, 3.42, 0.48, 0.56, 11.12, 12.10, mats.fabricWarm); // Piecera/edredón
-  addBox(level1Group, 1.15, 1.65, 0.03, 0.48, 12.75, 13.22, mats.darkWood);    // Velador Izq
-  addBox(level1Group, 3.55, 4.05, 0.03, 0.48, 12.75, 13.22, mats.darkWood);    // Velador Der
+  // Dormitorio Principal: clósets con puertas ranuradas + alfombra + cama Queen acolchada + veladores + lámparas
+  addBox(level1Group, 0.16, 0.75, 0.015, 2.22, 8.99, 13.26, mats.closetWood);
+  for (let d = 1; d <= 5; d++) {
+    addBox(level1Group, 0.745, 0.76, 0.06, 2.18, 8.99 + d * 0.71, 9.01 + d * 0.71, mats.darkWood);
+  }
+  addBox(level1Group, 4.45, 5.04, 0.015, 2.22, 11.15, 13.26, mats.closetWood);
+  for (let d = 1; d <= 2; d++) {
+    addBox(level1Group, 4.44, 4.455, 0.06, 2.18, 11.15 + d * 0.70, 11.17 + d * 0.70, mats.darkWood);
+  }
+  addBox(level1Group, 1.45, 3.75, 0.015, 0.03, 10.78, 13.12, mats.rug);
+  addDetailedBed(level1Group, 2.60, 12.16, 1.66, 2.02);
 
   // Etiquetas de cotas Nivel 1
   const n1Labels = [
@@ -563,43 +968,63 @@ export function createC501DuplexModel(THREE) {
   // Techo opcional Sala Estar + Escalera + Baño Vis N2
   addBox(roofGroup, 0.00, 5.17, WALL_H, WALL_H + 0.14, 5.35, 10.33, mats.roofGlass);
 
-  // Mobiliario Nivel 2
-  // Área Verde Norte: sillones lounge + mesita + 4 macetas con plantas
-  for (const [cx0, cz0] of [[1.05, 0.95], [1.95, 0.95], [0.95, 1.95], [4.90, 1.72]]) {
-    addBox(level2Group, cx0 - 0.34, cx0 + 0.34, 0.02, 0.56, cz0 - 0.34, cz0 + 0.34, mats.fabricWarm);
+  // Mobiliario Nivel 2 (100% detallado igual a plano comercial C-501)
+  // Área Verde Norte: 3 sillones lounge exteriores + mesita redonda madera + palmeras/plantas tropicales 3D
+  addDetailedOutdoorLounge(level2Group, 1.12, 0.92, -0.35 + Math.PI);
+  addDetailedOutdoorLounge(level2Group, 2.48, 0.92,  0.35 + Math.PI);
+  addDetailedOutdoorLounge(level2Group, 0.74, 1.88, -Math.PI / 2);
+  addDetailedCoffeeTable(level2Group, 1.80, 0.96, 0.25, 0.25, 0.34);
+  for (const [pxp, pzp, sc] of [[0.46, 0.46, 1.05], [3.38, 0.46, 1.05], [5.46, 1.52, 0.92], [5.46, 2.02, 0.85], [0.48, 2.66, 0.95]]) {
+    addDetailedPlant(level2Group, pxp, pzp, sc, 0.02);
   }
-  for (const [pxp, pzp] of [[0.45, 0.45], [3.45, 0.45], [5.45, 1.45], [0.45, 2.70]]) {
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.13, 0.32, 12), mats.closetWhite);
-    pot.position.set(px(pxp), 0.18, pz(pzp));
-    level2Group.add(pot);
-    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.30, 0), mats.plantLeaf);
-    crown.position.set(px(pxp), 0.52, pz(pzp));
-    level2Group.add(crown);
+  // Jardinera Este de Terraza: follaje frondoso natural
+  for (const jz of [2.70, 3.35, 4.00, 4.65, 5.10]) {
+    addDetailedPlant(level2Group, 4.80, jz, 0.65, 0.02);
   }
-  // Terraza: mesa exterior + sillas + parrilla carbón
-  addBox(level2Group, 0.95, 2.25, 0.015, 0.74, 3.65, 4.55, mats.oakWood);
-  addBox(level2Group, 0.45, 0.85, 0.015, 0.52, 3.70, 4.50, mats.fabricLight);
-  addBox(level2Group, 2.35, 2.75, 0.015, 0.52, 3.70, 4.50, mats.fabricLight);
-  const bbq = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.25, 0.92, 14), mats.darkFrame);
-  bbq.position.set(px(3.85), 0.48, pz(3.55));
-  level2Group.add(bbq);
 
-  // Sala de Estar N2: alfombra, sofá, poltrona, mesa centro, TV console
+  // Terraza: 2 sillones lounge + mesa baja de madera con plantita + parrilla Kamado BBQ 3D
+  addDetailedOutdoorLounge(level2Group, 0.72, 3.68, -Math.PI / 2);
+  addDetailedOutdoorLounge(level2Group, 0.72, 4.52, -Math.PI / 2);
+  addDetailedCoffeeTable(level2Group, 1.56, 4.10, 0.32, 0.46, 0.40);
+  addDetailedPlant(level2Group, 1.56, 4.10, 0.34, 0.44);
+  addDetailedKamadoBBQ(level2Group, 3.72, 3.55);
+
+  // Sala de Estar N2: alfombra tejida, sofá 3 cuerpos, poltrona curva, mesa de centro ovalada, mesita auxiliar + consola TV
   addBox(level2Group, 2.15, 4.45, 0.015, 0.03, 5.95, 8.15, mats.rug);
-  addBox(level2Group, 2.35, 4.15, 0.03, 0.44, 5.90, 6.68, mats.fabricLight);
-  addBox(level2Group, 1.55, 2.18, 0.03, 0.48, 6.85, 7.45, mats.fabricWarm);
-  addBox(level2Group, 2.80, 3.65, 0.03, 0.38, 6.95, 7.52, mats.oakWood);
-  addBox(level2Group, 2.40, 4.05, 0.015, 0.52, 8.32, 8.70, mats.darkWood);
+  addDetailedSofa(level2Group, 3.28, 6.26, 1.76, 0.80, Math.PI);      // Sofá mirando al Sur
+  addDetailedArmchair(level2Group, 2.18, 7.64, -2.35);                // Poltrona curva diagonal
+  addDetailedCoffeeTable(level2Group, 3.26, 7.28, 0.46, 0.28, 0.36);  // Mesa centro ovalada
+  addSideTableWithLamp(level2Group, 4.58, 6.32, 0.52);                // Mesita auxiliar + lámpara
+  addDetailedTVConsole(level2Group, 3.24, 8.54, 1.48, Math.PI);       // Consola TV muro sur
 
-  // Baño Vis N2: vanitorio + inodoro + mampara
-  addBox(level2Group, 2.22, 3.02, 0.016, 0.80, 8.93, 9.42, mats.quartz);
-  addBox(level2Group, 3.18, 3.60, 0.016, 0.44, 8.93, 9.52, mats.quartz);
-  addBox(level2Group, 4.02, 4.05, 0.016, 2.00, 8.93, 10.19, mats.glass);
+  // Baño Vis N2: vanitorio detallado + inodoro realista + ducha con doble mampara y regadera
+  addDetailedVanity(level2Group, 2.62, 9.16, 0.84, 0);
+  addDetailedToilet(level2Group, 3.38, 9.22, 0);
+  addDetailedShower(level2Group, 4.02, 8.93, 10.19, 5.02, 9.56);
 
-  // Lavandería: lavadero + lavadora + secadora en franja oeste 0.65 m
-  addBox(level2Group, 0.18, 0.82, 0.015, 0.88, 10.85, 11.45, mats.quartz);
-  addBox(level2Group, 0.18, 0.82, 0.015, 0.88, 11.58, 12.22, mats.closetWhite);
-  addBox(level2Group, 0.18, 0.82, 0.015, 0.88, 12.35, 12.98, mats.closetWhite);
+  // Lavandería N2: Lavarropa Trébol Amazonas 2.0 + Lavadora carga frontal + Secadora/Mueble
+  // 1) Lavarropa blanco con poza y tablero acanalado + grifería cromada
+  const lavG = placeGroup(level2Group, 0.50, 0.015, 11.15, 0);
+  addPart(lavG, new THREE.BoxGeometry(0.56, 0.84, 0.58), mats.porcelain, 0, 0.42, 0);
+  addPart(lavG, new THREE.BoxGeometry(0.42, 0.04, 0.44), mats.darkFrame, 0.02, 0.83, 0);
+  addPart(lavG, new THREE.CylinderGeometry(0.014, 0.014, 0.18, 8), mats.chrome, -0.22, 0.93, 0);
+  addPart(lavG, new THREE.BoxGeometry(0.14, 0.02, 0.02), mats.chrome, -0.15, 1.01, 0);
+  // 2) Lavadora carga frontal (con ojo de buey vidrio oscuro y panel de control)
+  const washG = placeGroup(level2Group, 0.50, 0.015, 11.90, 0);
+  addPart(washG, new THREE.BoxGeometry(0.60, 0.85, 0.60), mats.closetWhite, 0, 0.425, 0);
+  addPart(washG, new THREE.CylinderGeometry(0.20, 0.20, 0.04, 18), mats.steel, 0.30, 0.44, 0, 0, 0, Math.PI / 2);
+  addPart(washG, new THREE.CylinderGeometry(0.15, 0.15, 0.05, 16), mats.blackGlass, 0.305, 0.44, 0, 0, 0, Math.PI / 2);
+  addPart(washG, new THREE.BoxGeometry(0.02, 0.11, 0.56), mats.darkFrame, 0.30, 0.77, 0);
+  addPart(washG, new THREE.CylinderGeometry(0.028, 0.028, 0.03, 10), mats.chrome, 0.315, 0.77, 0, 0, 0, Math.PI / 2);
+  // 3) Secadora carga frontal
+  const dryG = placeGroup(level2Group, 0.50, 0.015, 12.66, 0);
+  addPart(dryG, new THREE.BoxGeometry(0.60, 0.85, 0.60), mats.closetWhite, 0, 0.425, 0);
+  addPart(dryG, new THREE.CylinderGeometry(0.20, 0.20, 0.04, 18), mats.chrome, 0.30, 0.44, 0, 0, 0, Math.PI / 2);
+  addPart(dryG, new THREE.CylinderGeometry(0.15, 0.15, 0.05, 16), mats.blackGlass, 0.305, 0.44, 0, 0, 0, Math.PI / 2);
+  addPart(dryG, new THREE.BoxGeometry(0.02, 0.11, 0.56), mats.steel, 0.30, 0.77, 0);
+  // Plantas en Jardín Sur
+  addDetailedPlant(level2Group, 4.66, 12.88, 0.92, 0.02);
+  addDetailedPlant(level2Group, 3.24, 12.88, 0.78, 0.02);
 
   const n2Labels = [
     ["ÁREA VERDE N2", "3.65 × 2.97 m", 2.00, 1.45, 1.55],
