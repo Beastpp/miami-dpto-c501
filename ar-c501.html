@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AR Dpto. C-501 Dúplex · Maqueta 3D sobre Hoja Impresa | Proyecto MIAMI</title>
   <meta name="description" content="Visualiza en Realidad Aumentada 3D el Departamento Dúplex C-501 del Proyecto MIAMI apuntando la cámara de tu celular a la hoja impresa o pruébalo en 3D interactivo." />
+  <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.min.js"></script>
   <script type="importmap">
   {
     "imports": {
@@ -17,8 +18,8 @@
   <style>
     :root {
       --bg-dark: #0b1220;
-      --glass: rgba(15, 23, 38, 0.84);
-      --border: rgba(255, 255, 255, 0.14);
+      --glass: rgba(15, 23, 38, 0.88);
+      --border: rgba(255, 255, 255, 0.16);
       --gold: #e2b659;
       --gold-soft: rgba(226, 182, 89, 0.18);
       --teal: #14b8a6;
@@ -31,23 +32,37 @@
       background: var(--bg-dark);
       color: var(--text);
       font-family: 'Montserrat', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overscroll-behavior: none;
     }
     #arViewport, #previewViewport {
       position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden;
     }
     #arViewport { z-index: 1; background: #000; }
+    #arViewport video, #arViewport canvas { z-index: 1 !important; }
     #previewViewport {
       z-index: 2;
       background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%);
     }
+    .mindar-ui-overlay {
+      pointer-events: none !important;
+      z-index: 5 !important;
+    }
     [hidden] { display: none !important; }
+
+    button, a {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      pointer-events: auto;
+    }
 
     /* Top HUD */
     .hud-top {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
       left: 12px; right: 12px;
-      z-index: 20;
+      z-index: 9999;
+      transform: translateZ(0);
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       pointer-events: none;
     }
@@ -84,9 +99,9 @@
       padding: 9px 12px;
       font-size: 12px; font-weight: 700;
       cursor: pointer; text-decoration: none;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
     }
-    .pill-btn:active { transform: scale(0.96); }
+    .pill-btn:active { transform: scale(0.95); }
     .pill-btn.is-gold { border-color: rgba(226,182,89,0.55); color: #fde68a; }
     .pill-btn.is-active { background: var(--gold); color: #0b1220; border-color: var(--gold); }
 
@@ -94,9 +109,9 @@
     .scan-banner {
       position: fixed;
       top: calc(max(12px, env(safe-area-inset-top)) + 64px);
-      left: 50%; transform: translateX(-50%);
-      z-index: 18;
-      background: rgba(15, 23, 38, 0.9);
+      left: 50%; transform: translateX(-50%) translateZ(0);
+      z-index: 9990;
+      background: rgba(15, 23, 38, 0.92);
       border: 1px solid rgba(226, 182, 89, 0.55);
       border-radius: 999px;
       padding: 8px 16px;
@@ -115,6 +130,32 @@
     .scan-banner.is-locked .scan-dot { background: var(--gold); animation: none; }
     @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(0.8)} }
 
+    /* Action Toast */
+    .action-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 118px);
+      transform: translateX(-50%) translateZ(0);
+      z-index: 10005;
+      background: rgba(11, 18, 32, 0.94);
+      border: 1px solid rgba(226, 182, 89, 0.65);
+      color: #fef3c7;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .action-toast.is-show { opacity: 1; }
+
     /* Scan frame corner guide */
     .scan-frame {
       position: fixed; left: 50%; top: 50%;
@@ -129,9 +170,9 @@
     /* Bottom Control Dock */
     .hud-dock {
       position: fixed;
-      left: 50%; transform: translateX(-50%);
+      left: 50%; transform: translateX(-50%) translateZ(0);
       bottom: max(12px, env(safe-area-inset-bottom));
-      z-index: 20;
+      z-index: 9999;
       width: min(680px, calc(100vw - 20px));
       background: var(--glass);
       backdrop-filter: blur(14px);
@@ -141,21 +182,23 @@
       padding: 10px;
       display: flex; flex-direction: column; gap: 8px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      pointer-events: auto;
     }
     .mode-row {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     }
     .mode-btn {
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
       color: #e2e8f0;
       border-radius: 11px;
-      padding: 9px 6px;
+      padding: 10px 6px;
+      min-height: 40px;
       font-size: 12px; font-weight: 700;
       cursor: pointer; text-align: center;
-      transition: transform 0.1s ease;
+      transition: transform 0.1s ease, background 0.12s ease;
     }
-    .mode-btn:active { transform: scale(0.97); }
+    .mode-btn:active { transform: scale(0.95); }
     .mode-btn.is-active {
       background: var(--gold); color: #0b1220; border-color: var(--gold);
       box-shadow: 0 4px 14px rgba(226,182,89,0.35);
@@ -164,15 +207,17 @@
       display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
     .tool-btn {
-      flex: 1 1 auto; min-width: 72px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
+      flex: 1 1 auto; min-width: 72px; min-height: 38px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.14);
       color: #cbd5e1;
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 11.5px; font-weight: 700;
       cursor: pointer; text-align: center;
+      transition: transform 0.1s ease, background 0.12s ease;
     }
+    .tool-btn:active { transform: scale(0.95); }
     .tool-btn.is-on {
       background: rgba(20,184,166,0.22);
       border-color: var(--teal);
@@ -181,13 +226,15 @@
 
     /* Landing Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 40;
+      position: fixed; inset: 0; z-index: 10000;
+      transform: translateZ(0);
       background: rgba(7, 11, 20, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       display: flex; align-items: center; justify-content: center;
       padding: 16px;
       overflow-y: auto;
+      pointer-events: auto;
     }
     .launch-card {
       width: min(500px, 100%);
@@ -205,20 +252,25 @@
     .launch-sub { font-size: 13px; color: #cbd5e1; line-height: 1.48; margin-bottom: 16px; }
     .launch-cta-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
     .cta-primary {
-      width: 100%; border: none; border-radius: 14px; padding: 14px 16px;
+      width: 100%; border: none; border-radius: 14px; padding: 15px 16px;
       background: linear-gradient(135deg, #e2b659 0%, #f59e0b 100%);
       color: #0b1220; font-size: 14.5px; font-weight: 800; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 10px;
       box-shadow: 0 8px 24px rgba(226,182,89,0.3);
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
+    .cta-primary:active { transform: scale(0.97); }
+    .cta-primary:disabled, .cta-secondary:disabled { opacity: 0.65; cursor: wait; }
     .cta-secondary {
-      width: 100%; border-radius: 13px; padding: 12px 14px;
+      width: 100%; border-radius: 13px; padding: 13px 14px;
       background: rgba(255,255,255,0.08);
       border: 1px solid rgba(255,255,255,0.18);
       color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer;
       display: flex; align-items: center; justify-content: center; gap: 8px;
       text-decoration: none;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
+    .cta-secondary:active { transform: scale(0.97); }
     .cta-teal {
       background: rgba(20,184,166,0.16);
       border-color: rgba(20,184,166,0.55);
@@ -229,12 +281,17 @@
       background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45);
       color: #fecaca; font-size: 12.5px; line-height: 1.4;
     }
+    .launch-status {
+      margin-bottom: 14px; padding: 10px 13px; border-radius: 12px;
+      background: rgba(226,182,89,0.14); border: 1px solid rgba(226,182,89,0.45);
+      color: #fde68a; font-size: 12.5px; font-weight: 600; line-height: 1.4;
+    }
     .launch-foot {
       border-top: 1px solid rgba(255,255,255,0.1); padding-top: 13px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       font-size: 12px; color: var(--muted);
     }
-    .launch-foot a { color: #fde68a; font-weight: 700; text-decoration: none; }
+    .launch-foot a { color: #fde68a; font-weight: 700; text-decoration: none; padding: 4px 0; }
 
     /* Model-viewer Tabletop Modal */
     .mv-card {
@@ -254,8 +311,8 @@
       .brand-copy strong { font-size: 12px; }
       .brand-copy span { font-size: 10px; }
       .pill-btn { padding: 8px 10px; font-size: 11px; }
-      .mode-btn { font-size: 11px; padding: 8px 4px; }
-      .tool-btn { font-size: 11px; padding: 7px 6px; min-width: 60px; }
+      .mode-btn { font-size: 11px; padding: 9px 4px; }
+      .tool-btn { font-size: 11px; padding: 8px 6px; min-width: 60px; }
     }
   </style>
 </head>
@@ -263,7 +320,7 @@
   <div id="arViewport" hidden></div>
   <div id="previewViewport"></div>
 
-  <header class="hud-top">
+  <header class="hud-top" id="hudTop">
     <div class="brand-pill">
       <img src="logo-decal-white.webp" alt="DECAL" />
       <div class="brand-copy">
@@ -272,7 +329,7 @@
       </div>
     </div>
     <div class="hud-top-actions">
-      <a href="c501-hoja-ar-a4.pdf" target="_blank" rel="noopener" class="pill-btn is-gold" title="Descargar o imprimir hoja A4">
+      <a href="c501-hoja-ar-a4.pdf?v=3" target="_blank" rel="noopener" class="pill-btn is-gold" title="Descargar o imprimir hoja A4">
         <span>Hoja A4 PDF</span>
       </a>
       <a href="index.html?dpto=c-501" class="pill-btn" id="btnBackTour">
@@ -286,6 +343,7 @@
     <span id="scanBannerText">Apunta la cámara a toda la hoja A4 impresa de C-501...</span>
   </div>
   <div class="scan-frame" id="scanFrame" hidden></div>
+  <div class="action-toast" id="actionToast" role="status" aria-live="polite"></div>
 
   <nav class="hud-dock" id="hudDock" aria-label="Controles de maqueta C-501">
     <div class="mode-row">
@@ -298,7 +356,7 @@
       <button type="button" class="tool-btn is-on" id="btnToggleLabels">Cotas: ON</button>
       <button type="button" class="tool-btn" id="btnToggleRoof">Techo: OFF</button>
       <button type="button" class="tool-btn" id="btnToggleFreeze" hidden>Fijar</button>
-      <button type="button" class="tool-btn" id="btnSwitchMode">Usar Cámara AR</button>
+      <button type="button" class="tool-btn" id="btnSwitchMode">Cámara AR</button>
       <button type="button" class="tool-btn" id="btnOpenTabletop">Mesa AR</button>
     </div>
   </nav>
@@ -308,7 +366,8 @@
     <div class="launch-card">
       <div class="launch-kicker">PROYECTO MIAMI · REALIDAD AUMENTADA C-501</div>
       <h1>Maqueta 3D Apilable sobre Hoja Impresa</h1>
-      <p class="launch-sub">Apunta tu celular a la <strong>Hoja A4 de C-501</strong> (impresa en papel mate) y el dúplex completo se levantará en 3D exacto sobre el plano. Puedes separar los pisos con un toque.</p>
+      <p class="launch-sub">Apunta tu celular a la <strong>Hoja A4 de C-501</strong> (impresa en papel mate, 1 sola página A4) y el dúplex completo se levantará en 3D exacto sobre el plano. Puedes separar los pisos con un toque.</p>
+      <div class="launch-status" id="launchStatus" hidden></div>
       <div class="launch-err" id="launchError" hidden></div>
       <div class="launch-cta-stack">
         <button type="button" class="cta-primary" id="btnStartCameraAR">
@@ -322,8 +381,8 @@
         </button>
       </div>
       <div class="launch-foot">
-        <a href="c501-hoja-ar-a4.pdf" download="c501-hoja-ar-a4.pdf">Descargar Hoja A4 (PDF)</a>
-        <a href="c501-hoja-ar-a4.png" download="c501-hoja-ar-a4.png">Imagen A4 (PNG)</a>
+        <a href="c501-hoja-ar-a4.pdf?v=3" download="c501-hoja-ar-a4.pdf">Descargar Hoja A4 (PDF)</a>
+        <a href="c501-hoja-ar-a4.png?v=3" download="c501-hoja-ar-a4.png">Imagen A4 (PNG)</a>
         <a href="index.html?dpto=c-501">Volver al Tour 3D</a>
       </div>
     </div>
@@ -338,8 +397,8 @@
       </div>
       <model-viewer
         id="mvEl"
-        src="c501-ar-model.glb?v=2"
-        ios-src="c501-ar-model.usdz?v=2"
+        src="c501-ar-model.glb?v=3"
+        ios-src="c501-ar-model.usdz?v=3"
         alt="Maqueta 3D Dúplex C-501 Proyecto MIAMI"
         ar
         ar-modes="webxr scene-viewer quick-look"
@@ -350,13 +409,140 @@
     </div>
   </div>
 
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-    import { createC501DuplexModel } from './c501-ar-model.js?v=2';
+  <!-- Enlace táctil inmediato (funciona incluso antes de terminar de cargar Three.js / MindAR) -->
+  <script>
+    (function () {
+      var launchStatus = document.getElementById('launchStatus');
+      var launchError = document.getElementById('launchError');
+      var actionToast = document.getElementById('actionToast');
+      var toastTimer = null;
 
+      function showToast(msg) {
+        if (!actionToast) return;
+        actionToast.textContent = msg;
+        actionToast.classList.add('is-show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          actionToast.classList.remove('is-show');
+        }, 2000);
+      }
+
+      function showStatus(msg) {
+        if (!launchStatus) return;
+        if (!msg) {
+          launchStatus.hidden = true;
+          launchStatus.textContent = '';
+          return;
+        }
+        launchStatus.hidden = false;
+        launchStatus.textContent = msg;
+      }
+
+      function showError(msg) {
+        if (!launchError) return;
+        if (!msg) {
+          launchError.hidden = true;
+          launchError.textContent = '';
+          return;
+        }
+        launchError.hidden = false;
+        launchError.textContent = msg;
+      }
+
+      // Evitar que el canvas WebGL/AR capture toques destinados al HUD o modales
+      ['hudTop', 'hudDock', 'launchModal', 'mvModal'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+        el.addEventListener('pointerdown', function (e) { e.stopPropagation(); }, { passive: true });
+      });
+
+      // Helper táctil robusto: soporta click + touchend sin doble disparo en iOS/Android
+      function bindTap(el, handler) {
+        if (!el) return;
+        var lastTouchTs = 0;
+        var touchMoved = false;
+        el.addEventListener('touchstart', function () {
+          touchMoved = false;
+        }, { passive: true });
+        el.addEventListener('touchmove', function () {
+          touchMoved = true;
+        }, { passive: true });
+        el.addEventListener('touchend', function (e) {
+          if (touchMoved) return;
+          lastTouchTs = Date.now();
+          e.preventDefault();
+          e.stopPropagation();
+          handler(e);
+        }, { passive: false });
+        el.addEventListener('click', function (e) {
+          if (Date.now() - lastTouchTs < 450) {
+            e.preventDefault();
+            return;
+          }
+          e.stopPropagation();
+          handler(e);
+        });
+      }
+
+      window.__C501_UI__ = {
+        showToast: showToast,
+        showStatus: showStatus,
+        showError: showError,
+        bindTap: bindTap,
+        pendingAction: null,
+        ready: false,
+        handlers: {}
+      };
+
+      function dispatch(name, arg) {
+        var ui = window.__C501_UI__;
+        if (ui.ready && typeof ui.handlers[name] === 'function') {
+          ui.handlers[name](arg);
+        } else {
+          ui.pendingAction = { name: name, arg: arg };
+          showStatus('Cargando motor 3D/AR, un segundo...');
+          showToast('Cargando motor 3D...');
+        }
+      }
+
+      bindTap(document.getElementById('btnStartCameraAR'), function () { dispatch('startCameraAR'); });
+      bindTap(document.getElementById('btnStartPreview3D'), function () { dispatch('startPreview3D'); });
+      bindTap(document.getElementById('btnStartTabletopAR'), function () { dispatch('startTabletopAR'); });
+      bindTap(document.getElementById('btnCloseMv'), function () {
+        document.getElementById('mvModal').hidden = true;
+      });
+      bindTap(document.getElementById('btnToggleLabels'), function () { dispatch('toggleLabels'); });
+      bindTap(document.getElementById('btnToggleRoof'), function () { dispatch('toggleRoof'); });
+      bindTap(document.getElementById('btnToggleFreeze'), function () { dispatch('toggleFreeze'); });
+      bindTap(document.getElementById('btnSwitchMode'), function () { dispatch('switchMode'); });
+      bindTap(document.getElementById('btnOpenTabletop'), function () { dispatch('openTabletop'); });
+
+      document.querySelectorAll('[data-ar-mode]').forEach(function (btn) {
+        bindTap(btn, function () {
+          dispatch('setMode', btn.getAttribute('data-ar-mode'));
+        });
+      });
+
+      // Si tras 10s el módulo no cargó (navegador QR muy antiguo o sin red), avisar claramente
+      setTimeout(function () {
+        if (!window.__C501_UI__.ready) {
+          showError(
+            'El visor tardó en cargar en este navegador. Ábrelo directamente en Chrome o Safari (toca los 3 puntos ⋮ → "Abrir en el navegador") o verifica tu conexión.'
+          );
+        }
+      }, 10000);
+    })();
+  </script>
+
+  <script type="module">
+    const UI = window.__C501_UI__;
     const params = new URLSearchParams(window.location.search);
     const IS_PREVIEW_PARAM = params.get('preview') === '1';
+
+    let THREE = null;
+    let OrbitControls = null;
+    let createC501DuplexModel = null;
 
     let cfg = {
       a4WidthPx: 1654,
@@ -364,20 +550,17 @@
       a4Aspect: 2339 / 1654,
       n1CenterX: -0.013603,
       n1CenterY: 0.045042,
-      metersToArScale: 0.0688792,
+      metersToArScale: 0.0688794,
     };
-    try {
-      const r = await fetch('./c501-ar-config.json?v=2');
-      if (r.ok) cfg = await r.json();
-    } catch (_) {}
 
     const arViewport = document.getElementById('arViewport');
     const previewViewport = document.getElementById('previewViewport');
     const launchModal = document.getElementById('launchModal');
-    const launchError = document.getElementById('launchError');
     const scanBanner = document.getElementById('scanBanner');
     const scanBannerText = document.getElementById('scanBannerText');
     const scanFrame = document.getElementById('scanFrame');
+    const btnStartCameraAR = document.getElementById('btnStartCameraAR');
+    const btnStartPreview3D = document.getElementById('btnStartPreview3D');
     const btnToggleLabels = document.getElementById('btnToggleLabels');
     const btnToggleRoof = document.getElementById('btnToggleRoof');
     const btnToggleFreeze = document.getElementById('btnToggleFreeze');
@@ -389,11 +572,44 @@
     let labelsVisible = true;
     let roofVisible = false;
     let frozen = false;
+    let targetFoundOnce = false;
+    let isStartingAR = false;
+    let arDragBound = false;
 
     // Preview state
     let pRenderer = null, pScene = null, pCamera = null, pControls = null, pModel = null, pRaf = 0;
     // MindAR state
     let mindarThree = null, arModel = null, arHolder = null, arAnchor = null, arFrozenGroup = null;
+
+    const MODE_NAMES = {
+      stacked: 'Apilado',
+      exploded: 'Elevar N2',
+      n1: 'Solo N1',
+      n2: 'Solo N2',
+    };
+
+    async function ensureCoreLoaded() {
+      if (THREE && OrbitControls && createC501DuplexModel) return;
+      try {
+        THREE = await import('three');
+      } catch (_) {
+        THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+      }
+      try {
+        const oc = await import('three/addons/controls/OrbitControls.js');
+        OrbitControls = oc.OrbitControls;
+      } catch (_) {
+        const oc = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
+        OrbitControls = oc.OrbitControls;
+      }
+      const mod = await import('./c501-ar-model.js?v=3');
+      createC501DuplexModel = mod.createC501DuplexModel;
+
+      try {
+        const r = await fetch('./c501-ar-config.json?v=3');
+        if (r.ok) cfg = await r.json();
+      } catch (_) {}
+    }
 
     function applyModelState(m) {
       if (!m) return;
@@ -440,6 +656,7 @@
       scanBanner.hidden = true;
       scanFrame.hidden = true;
       frozen = false;
+      targetFoundOnce = false;
     }
 
     function addStudioLights(scene) {
@@ -453,87 +670,114 @@
       scene.add(fill);
     }
 
-    function startPreviewMode() {
-      stopMindAR();
-      launchModal.hidden = true;
-      previewViewport.hidden = false;
-      activeBackend = 'preview';
-      refreshButtons();
+    async function startPreviewMode() {
+      UI.showError('');
+      UI.showStatus('Cargando maqueta 3D...');
+      btnStartPreview3D.disabled = true;
+      try {
+        await ensureCoreLoaded();
+        await stopMindAR();
+        launchModal.hidden = true;
+        UI.showStatus('');
+        previewViewport.hidden = false;
+        activeBackend = 'preview';
+        refreshButtons();
 
-      if (!pRenderer) {
-        pScene = new THREE.Scene();
-        addStudioLights(pScene);
+        if (!pRenderer) {
+          pScene = new THREE.Scene();
+          addStudioLights(pScene);
 
-        const w = previewViewport.clientWidth || window.innerWidth;
-        const h = previewViewport.clientHeight || window.innerHeight;
-        pCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
-        pCamera.position.set(11.5, 11.2, 12.2);
+          const w = previewViewport.clientWidth || window.innerWidth;
+          const h = previewViewport.clientHeight || window.innerHeight;
+          pCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
+          pCamera.position.set(11.5, 11.2, 12.2);
 
-        pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-        pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        pRenderer.setSize(w, h);
-        if (THREE.SRGBColorSpace) pRenderer.outputColorSpace = THREE.SRGBColorSpace;
-        previewViewport.appendChild(pRenderer.domElement);
+          pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+          pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          pRenderer.setSize(w, h);
+          if (THREE.SRGBColorSpace) pRenderer.outputColorSpace = THREE.SRGBColorSpace;
+          previewViewport.appendChild(pRenderer.domElement);
 
-        pControls = new OrbitControls(pCamera, pRenderer.domElement);
-        pControls.enableDamping = true;
-        pControls.dampingFactor = 0.08;
-        pControls.target.set(0, 1.4, 0);
-        pControls.minDistance = 4;
-        pControls.maxDistance = 36;
-        pControls.maxPolarAngle = Math.PI * 0.48;
+          pControls = new OrbitControls(pCamera, pRenderer.domElement);
+          pControls.enableDamping = true;
+          pControls.dampingFactor = 0.08;
+          pControls.target.set(0, 1.4, 0);
+          pControls.minDistance = 4;
+          pControls.maxDistance = 36;
+          pControls.maxPolarAngle = Math.PI * 0.48;
 
-        // Modelo C-501
-        pModel = createC501DuplexModel(THREE);
-        pScene.add(pModel.root);
+          pModel = createC501DuplexModel(THREE);
+          pScene.add(pModel.root);
 
-        // Hoja A4 impresa virtual debajo del Nivel 1 (misma alineación que MindAR)
-        const sheetW_m = 1.0 / cfg.metersToArScale;
-        const sheetH_m = cfg.a4Aspect / cfg.metersToArScale;
-        const sheetMesh = new THREE.Mesh(
-          new THREE.PlaneGeometry(sheetW_m, sheetH_m),
-          new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92, metalness: 0.0 })
-        );
-        sheetMesh.rotation.x = -Math.PI / 2;
-        sheetMesh.position.set(
-          -cfg.n1CenterX / cfg.metersToArScale,
-          -0.146,
-          cfg.n1CenterY / cfg.metersToArScale
-        );
-        pScene.add(sheetMesh);
+          const sheetW_m = 1.0 / cfg.metersToArScale;
+          const sheetH_m = cfg.a4Aspect / cfg.metersToArScale;
+          const sheetMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(sheetW_m, sheetH_m),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92, metalness: 0.0 })
+          );
+          sheetMesh.rotation.x = -Math.PI / 2;
+          sheetMesh.position.set(
+            -cfg.n1CenterX / cfg.metersToArScale,
+            -0.146,
+            cfg.n1CenterY / cfg.metersToArScale
+          );
+          pScene.add(sheetMesh);
 
-        new THREE.TextureLoader().load('./c501-hoja-ar-a4.png?v=2', (tex) => {
-          if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-          sheetMesh.material.map = tex;
-          sheetMesh.material.needsUpdate = true;
-        });
+          new THREE.TextureLoader().load('./c501-hoja-ar-a4.png?v=3', (tex) => {
+            if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+            sheetMesh.material.map = tex;
+            sheetMesh.material.needsUpdate = true;
+          });
 
-        const clk = new THREE.Clock();
-        const tick = () => {
-          pRaf = requestAnimationFrame(tick);
-          const dt = Math.min(0.05, clk.getDelta());
-          pModel.updateAnimation(dt);
-          pControls.update();
-          pRenderer.render(pScene, pCamera);
-        };
-        tick();
+          const clk = new THREE.Clock();
+          const tick = () => {
+            pRaf = requestAnimationFrame(tick);
+            const dt = Math.min(0.05, clk.getDelta());
+            pModel.updateAnimation(dt);
+            pControls.update();
+            pRenderer.render(pScene, pCamera);
+          };
+          tick();
+        }
+        applyModelState(pModel);
+        UI.showToast('Maqueta 3D lista · Arrastra para rotar');
+      } catch (err) {
+        UI.showStatus('');
+        UI.showError('Error al iniciar visor 3D: ' + (err?.message || String(err)));
+        launchModal.hidden = false;
+      } finally {
+        btnStartPreview3D.disabled = false;
       }
-      applyModelState(pModel);
     }
 
     async function startMindARMode() {
-      stopPreview();
-      launchError.hidden = true;
-      arViewport.hidden = false;
-      activeBackend = 'mindar';
-      frozen = false;
-      refreshButtons();
+      if (isStartingAR) return;
+      isStartingAR = true;
+      UI.showError('');
+      UI.showStatus('⏳ Cargando visor AR y solicitando permiso de cámara...');
+      btnStartCameraAR.disabled = true;
+      btnStartCameraAR.querySelector('span').textContent = '⏳ Iniciando Cámara AR...';
+      UI.showToast('Iniciando Cámara AR...');
 
       try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error(
+            'Este navegador interno del lector QR no permite usar la cámara. Abre el enlace en Chrome o Safari.'
+          );
+        }
+
+        await ensureCoreLoaded();
+        stopPreview();
+        arViewport.hidden = false;
+        activeBackend = 'mindar';
+        frozen = false;
+        targetFoundOnce = false;
+        refreshButtons();
+
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
           container: arViewport,
-          imageTargetSrc: './c501-target.mind?v=2',
+          imageTargetSrc: './c501-target.mind?v=3',
           filterMinCF: 0.0005,
           filterBeta: 0.01,
           warmupTolerance: 3,
@@ -556,7 +800,7 @@
         arHolder.rotation.set(Math.PI / 2, 0, 0);
 
         arModel = createC501DuplexModel(THREE);
-        arModel.root.position.y = 0.145; // Losa apoyada encima de la hoja impresa
+        arModel.root.position.y = 0.145;
         arHolder.add(arModel.root);
         arAnchor.group.add(arHolder);
 
@@ -568,6 +812,7 @@
         scanFrame.hidden = false;
 
         arAnchor.onTargetFound = () => {
+          targetFoundOnce = true;
           if (!frozen) {
             scanBanner.classList.add('is-locked');
             scanBannerText.textContent = 'Hoja C-501 detectada · Toca Fijar si deseas soltar la hoja';
@@ -582,19 +827,25 @@
           }
         };
 
-        // Gesto táctil para girar la maqueta cuando está Fija en AR
-        let dragging = false, lastX = 0;
-        arViewport.addEventListener('pointerdown', (e) => { if (frozen) { dragging = true; lastX = e.clientX; } });
-        window.addEventListener('pointermove', (e) => {
-          if (frozen && dragging && arModel) {
-            arModel.root.rotation.y += (e.clientX - lastX) * 0.008;
-            lastX = e.clientX;
-          }
-        });
-        window.addEventListener('pointerup', () => { dragging = false; });
+        if (!arDragBound) {
+          arDragBound = true;
+          let dragging = false, lastX = 0;
+          arViewport.addEventListener('pointerdown', (e) => {
+            if (frozen) { dragging = true; lastX = e.clientX; }
+          });
+          window.addEventListener('pointermove', (e) => {
+            if (frozen && dragging && arModel) {
+              arModel.root.rotation.y += (e.clientX - lastX) * 0.008;
+              lastX = e.clientX;
+            }
+          });
+          window.addEventListener('pointerup', () => { dragging = false; });
+        }
 
         await mindarThree.start();
         launchModal.hidden = true;
+        UI.showStatus('');
+        UI.showToast('Cámara AR activa · Apunta a la hoja A4');
 
         const clk = new THREE.Clock();
         renderer.setAnimationLoop(() => {
@@ -605,78 +856,90 @@
       } catch (err) {
         await stopMindAR();
         launchModal.hidden = false;
-        launchError.hidden = false;
-        launchError.textContent =
-          'No se pudo iniciar la cámara en este dispositivo/navegador (' +
-          (err?.message || 'permiso denegado o sin webcam') +
-          '). Puedes explorar la maqueta en 3D sin cámara o descargar la hoja A4.';
+        UI.showStatus('');
+        UI.showError(
+          'No se pudo iniciar la cámara AR (' +
+          (err?.message || 'permiso denegado o navegador sin acceso a cámara') +
+          '). Abre este enlace en Chrome/Safari o toca "Probar Maqueta 3D (Sin Cámara)".'
+        );
         refreshButtons();
+      } finally {
+        isStartingAR = false;
+        btnStartCameraAR.disabled = false;
+        btnStartCameraAR.querySelector('span').textContent = 'Activar Cámara AR (Hoja Impresa)';
       }
     }
-
-    // Event bindings
-    document.querySelectorAll('[data-ar-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentMode = btn.getAttribute('data-ar-mode');
-        applyModelState(activeBackend === 'mindar' ? arModel : pModel);
-        refreshButtons();
-      });
-    });
-
-    btnToggleLabels.addEventListener('click', () => {
-      labelsVisible = !labelsVisible;
-      applyModelState(activeBackend === 'mindar' ? arModel : pModel);
-      refreshButtons();
-    });
-
-    btnToggleRoof.addEventListener('click', () => {
-      roofVisible = !roofVisible;
-      applyModelState(activeBackend === 'mindar' ? arModel : pModel);
-      refreshButtons();
-    });
-
-    btnToggleFreeze.addEventListener('click', () => {
-      if (activeBackend !== 'mindar' || !arHolder || !arAnchor) return;
-      frozen = !frozen;
-      if (frozen) {
-        arFrozenGroup.attach(arHolder);
-        scanBanner.hidden = false;
-        scanBanner.classList.add('is-locked');
-        scanBannerText.textContent = 'Maqueta fija en pantalla · Arrastra para rotar';
-        scanFrame.hidden = true;
-      } else {
-        arAnchor.group.add(arHolder);
-        arHolder.position.set(cfg.n1CenterX, cfg.n1CenterY, 0);
-        arHolder.scale.setScalar(cfg.metersToArScale);
-        arHolder.rotation.set(Math.PI / 2, 0, 0);
-        if (arModel) arModel.root.rotation.y = 0;
-        scanBannerText.textContent = 'Siguiendo la hoja impresa C-501...';
-      }
-      refreshButtons();
-    });
-
-    btnSwitchMode.addEventListener('click', () => {
-      if (activeBackend === 'mindar') startPreviewMode();
-      else startMindARMode();
-    });
 
     async function openTabletopAR() {
-      document.getElementById('mvModal').hidden = false;
-      await import('https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js');
+      const mvModal = document.getElementById('mvModal');
+      mvModal.hidden = false;
+      UI.showToast('Cargando visor Mesa AR...');
+      try {
+        await import('https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js');
+      } catch (_) {
+        UI.showToast('No se pudo cargar Mesa AR, usa Modo 3D');
+      }
     }
 
-    document.getElementById('btnOpenTabletop').addEventListener('click', openTabletopAR);
-    document.getElementById('btnStartTabletopAR').addEventListener('click', () => {
-      launchModal.hidden = true;
-      startPreviewMode();
-      openTabletopAR();
-    });
-    document.getElementById('btnCloseMv').addEventListener('click', () => {
-      document.getElementById('mvModal').hidden = true;
-    });
-
-    document.getElementById('btnStartCameraAR').addEventListener('click', startMindARMode);
-    document.getElementById('btnStartPreview3D').addEventListener('click', startPreviewMode);
+    // Registrar handlers en el puente táctil inmediato
+    UI.handlers = {
+      startCameraAR: () => startMindARMode(),
+      startPreview3D: () => startPreviewMode(),
+      startTabletopAR: async () => {
+        launchModal.hidden = true;
+        await startPreviewMode();
+        openTabletopAR();
+      },
+      openTabletop: () => openTabletopAR(),
+      setMode: (nextMode) => {
+        if (!nextMode) return;
+        currentMode = nextMode;
+        applyModelState(activeBackend === 'mindar' ? arModel : pModel);
+        refreshButtons();
+        UI.showToast('Vista: ' + (MODE_NAMES[nextMode] || nextMode));
+      },
+      toggleLabels: () => {
+        labelsVisible = !labelsVisible;
+        applyModelState(activeBackend === 'mindar' ? arModel : pModel);
+        refreshButtons();
+        UI.showToast(labelsVisible ? 'Cotas activadas' : 'Cotas ocultas');
+      },
+      toggleRoof: () => {
+        roofVisible = !roofVisible;
+        applyModelState(activeBackend === 'mindar' ? arModel : pModel);
+        refreshButtons();
+        UI.showToast(roofVisible ? 'Techo visible' : 'Techo oculto');
+      },
+      toggleFreeze: () => {
+        if (activeBackend !== 'mindar' || !arHolder || !arAnchor) return;
+        if (!frozen && !targetFoundOnce) {
+          UI.showToast('Primero apunta a la hoja A4 para fijar la maqueta');
+          return;
+        }
+        frozen = !frozen;
+        if (frozen) {
+          arFrozenGroup.attach(arHolder);
+          scanBanner.hidden = false;
+          scanBanner.classList.add('is-locked');
+          scanBannerText.textContent = 'Maqueta fija en pantalla · Arrastra para rotar';
+          scanFrame.hidden = true;
+          UI.showToast('Maqueta fijada en pantalla');
+        } else {
+          arAnchor.group.add(arHolder);
+          arHolder.position.set(cfg.n1CenterX, cfg.n1CenterY, 0);
+          arHolder.scale.setScalar(cfg.metersToArScale);
+          arHolder.rotation.set(Math.PI / 2, 0, 0);
+          if (arModel) arModel.root.rotation.y = 0;
+          scanBannerText.textContent = 'Siguiendo la hoja impresa C-501...';
+          UI.showToast('Siguiendo hoja impresa');
+        }
+        refreshButtons();
+      },
+      switchMode: () => {
+        if (activeBackend === 'mindar') startPreviewMode();
+        else startMindARMode();
+      },
+    };
 
     window.addEventListener('resize', () => {
       if (pRenderer && pCamera) {
@@ -688,7 +951,6 @@
       }
     });
 
-    // Debug hook para QA visual automático en múltiples ángulos CAD
     window.__C501_AR_DEBUG__ = {
       setView(opts = {}) {
         if (opts.mode) currentMode = opts.mode;
@@ -697,7 +959,6 @@
         refreshButtons();
         if (pModel) {
           applyModelState(pModel);
-          // Forzar animación instantánea para captura limpia
           for (let i = 0; i < 60; i++) pModel.updateAnimation(0.05);
         }
         if (pCamera && pControls && opts.cam && opts.target) {
@@ -712,14 +973,28 @@
         mode: currentMode,
         labelsVisible,
         roofVisible,
+        frozen,
+        ready: UI.ready,
         level2Y: pModel ? pModel.level2Group.position.y : null,
       }),
     };
 
-    if (IS_PREVIEW_PARAM) {
+    // Marcar puente listo de inmediato y ejecutar cualquier toque pendiente
+    UI.ready = true;
+    UI.showStatus('');
+    refreshButtons();
+
+    if (UI.pendingAction) {
+      const act = UI.pendingAction;
+      UI.pendingAction = null;
+      if (typeof UI.handlers[act.name] === 'function') {
+        UI.handlers[act.name](act.arg);
+      }
+    } else if (IS_PREVIEW_PARAM) {
       startPreviewMode();
     } else {
-      refreshButtons();
+      // Precargar motor 3D en segundo plano para respuesta instantánea al primer toque
+      ensureCoreLoaded().catch(() => {});
     }
   </script>
 </body>
