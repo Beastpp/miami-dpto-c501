@@ -950,9 +950,10 @@ export function createB504DuplexModel(THREE) {
   addDetailedCoffeeTable(level2Group, 13.68, 5.10, 0.26, 0.44, 0.36);
   addDetailedArmchair(level2Group, 13.05, 3.92, Math.PI * 0.85);
 
-  // Terraza N2: Zona Lounge Oeste + Parrilla Kamado + Comedor Exterior 4 personas
-  addDetailedSofa(level2Group, 6.08, 4.85, 1.88, 0.82, Math.PI, mats.fabricCream, mats.fabricWarm); // Sofá exterior
-  addDetailedArmchair(level2Group, 6.08, 3.72, 0, mats.fabricCream);
+  // Terraza N2: Zona Lounge Oeste (frente a frente alrededor de mesa de centro) + Parrilla Kamado + Comedor Exterior 4 personas
+  addDetailedSofa(level2Group, 6.08, 5.28, 1.88, 0.82, 0, mats.fabricCream, mats.fabricWarm); // Sofá exterior mirando al Norte (-Z)
+  addDetailedCoffeeTable(level2Group, 6.08, 4.44, 0.44, 0.26, 0.35);                         // Mesa de centro exterior entre ambos
+  addDetailedArmchair(level2Group, 6.08, 3.62, Math.PI, mats.fabricCream);                   // Poltrona mirando al Sur (+Z), frente al sofá
   addDetailedPlant(level2Group, 4.82, 5.65, 0.92, 0.02);
   addDetailedKamadoBBQ(level2Group, 9.22, 3.45); // Kamado 3D junto a muro norte
 
