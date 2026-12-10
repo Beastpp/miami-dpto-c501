@@ -9,6 +9,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Titillium+Web:wght@300;400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" /><noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Titillium+Web:wght@300;400;600;700&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="styles.min.css?v=30" />
+  <style>
+    body.mode-towers #btnOpenArC501,
+    #btnOpenArC501[hidden] { display: none !important; }
+  </style>
   <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script defer src="bundle.min.js?v=82"></script>
 </head>
@@ -77,12 +81,12 @@
       <button type="button" class="subnav-pill" data-towers-tab="amenities" role="tab" aria-selected="false">Áreas Comunes &amp; Entorno</button>
     </div>
     <div class="topbar-right">
-      <a href="ar-c501.html" class="glass-btn" id="btnOpenArC501" title="Ver Dpto. C-501 en Realidad Aumentada (Hoja Impresa)" style="text-decoration:none;">
+      <a href="ar-c501.html" class="glass-btn" id="btnOpenArC501" hidden title="Ver en Realidad Aumentada (Hoja Impresa)" style="text-decoration:none;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
           <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"></path>
         </svg>
-        <span class="btn-label">AR C-501</span>
+        <span class="btn-label" id="btnOpenArLabel">AR C-501</span>
       </a>
       <button type="button" class="glass-btn" id="btnToggleSpecs" aria-expanded="false" aria-controls="specsDrawer">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1063,5 +1067,42 @@
       </div>
     </div>
   </div>
+  <script>
+    (function () {
+      var AR_MAP = {
+        'C-501': { href: 'ar-c501.html', label: 'AR C-501', title: 'Ver Dpto. C-501 en Realidad Aumentada (Hoja Impresa)' },
+        'B-504': { href: 'ar-b504.html', label: 'AR B-504', title: 'Ver Dpto. B-504 en Realidad Aumentada (Hoja Impresa)' }
+      };
+      function syncArButton() {
+        var btn = document.getElementById('btnOpenArC501');
+        var lbl = document.getElementById('btnOpenArLabel');
+        if (!btn) return;
+        var inTowers = document.body.classList.contains('mode-towers');
+        if (inTowers) { btn.hidden = true; return; }
+        var sub = (document.getElementById('brandSub')?.textContent || '') + ' ' + (document.querySelector('.unit-card-title, #unitCardTitle, .specs-unit-title')?.textContent || '');
+        var m = sub.match(/\b([A-D]-\d{3})\b/i);
+        var code = m ? m[1].toUpperCase() : '';
+        var info = AR_MAP[code];
+        if (!info) {
+          btn.hidden = true;
+          return;
+        }
+        btn.href = info.href;
+        btn.title = info.title;
+        if (lbl) lbl.textContent = info.label;
+        btn.hidden = false;
+      }
+      document.addEventListener('DOMContentLoaded', function () {
+        syncArButton();
+        var obs = new MutationObserver(syncArButton);
+        obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        var brandSub = document.getElementById('brandSub');
+        if (brandSub) obs.observe(brandSub, { childList: true, characterData: true, subtree: true });
+        window.addEventListener('hashchange', syncArButton);
+        setTimeout(syncArButton, 400);
+        setTimeout(syncArButton, 1200);
+      });
+    })();
+  </script>
 </body>
 </html>
