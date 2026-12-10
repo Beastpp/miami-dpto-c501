@@ -1065,6 +1065,13 @@ export function createC501DuplexModel(THREE) {
   let mode = "stacked";
   let targetY = FLOOR_H;
   let n2VisibleTarget = true;
+  let labelsEnabled = true;
+
+  function syncLabelsVisibility() {
+    const show = labelsEnabled && mode !== "stacked";
+    labelsGroupN1.visible = show;
+    labelsGroupN2.visible = show;
+  }
 
   function setMode(nextMode) {
     mode = nextMode;
@@ -1092,6 +1099,7 @@ export function createC501DuplexModel(THREE) {
       targetY = 0.0;
       guideLinesGroup.visible = false;
     }
+    syncLabelsVisibility();
   }
 
   function updateAnimation(dt = 0.016) {
@@ -1101,9 +1109,11 @@ export function createC501DuplexModel(THREE) {
   }
 
   function setLabelsVisible(visible) {
-    labelsGroupN1.visible = Boolean(visible);
-    labelsGroupN2.visible = Boolean(visible);
+    labelsEnabled = Boolean(visible);
+    syncLabelsVisibility();
   }
+
+  syncLabelsVisibility();
 
   function setRoofVisible(visible) {
     roofGroup.visible = Boolean(visible);
