@@ -776,9 +776,9 @@ export function createB504DuplexModel(THREE) {
   addBox(level1Group, 6.95, 9.05, 0.015, 0.03, 5.30, 6.88, mats.rug);
   addDetailedBed(level1Group, 7.92, 6.18, 1.05, 1.90, -Math.PI / 2, "left"); // Plaza y media, cabecera al Oeste
 
-  // Baño Visita N1 (SOLO Inodoro + Lavadero, SIN ducha — 1.78 m interior CAD: x=7.83..9.55)
-  addDetailedVanity(level1Group, 8.07, 3.24, 0.68, Math.PI / 2); // Respaldado en muro Oeste (x=7.83)
-  addDetailedToilet(level1Group, 9.24, 3.55, -Math.PI / 2);      // Tanque en muro Este (x=9.55)
+  // Baño Visita N1 (SOLO Inodoro + Lavadero, SIN ducha — Lavadero + espejo en muro adyacente Sur para no chocar con la puerta)
+  addDetailedVanity(level1Group, 8.48, 3.74, 0.72, Math.PI);      // Respaldado en muro Sur (z=3.98), 100% libre del giro de puerta
+  addDetailedToilet(level1Group, 9.24, 3.40, -Math.PI / 2);       // Tanque en muro Este (x=9.55), mirando al Oeste
 
   // Cocina (U con barra desayuno + 3 banquetas hacia Sala-Comedor)
   // Refrigeradora inox al norte (SIN mueble alto encima)

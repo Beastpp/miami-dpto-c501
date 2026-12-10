@@ -603,7 +603,7 @@
         const oc = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
         OrbitControls = oc.OrbitControls;
       }
-      const mod = await import('./b504-ar-model.js?v=3');
+      const mod = await import('./b504-ar-model.js?v=4');
       createB504DuplexModel = mod.createB504DuplexModel;
 
       try {
@@ -724,7 +724,7 @@
           );
           pScene.add(sheetMesh);
 
-          new THREE.TextureLoader().load('./b504-hoja-ar-a4.png?v=1', (tex) => {
+          new THREE.TextureLoader().load('./b504-hoja-ar-a4.png?v=2', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
             sheetMesh.material.map = tex;
             sheetMesh.material.needsUpdate = true;
@@ -778,7 +778,7 @@
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
           container: arViewport,
-          imageTargetSrc: './b504-target.mind?v=1',
+          imageTargetSrc: './b504-target.mind?v=2',
           filterMinCF: 0.0001,
           filterBeta: 0.001,
           warmupTolerance: 2,
