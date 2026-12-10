@@ -643,8 +643,8 @@ export function createB504DuplexModel(THREE) {
   // Acabados de piso Nivel 1
   addBox(level1Group, 0.15, 15.23, 0.00, 0.012, 1.45, 7.05, mats.woodFloor); // SPC general
   addBox(level1Group, 0.15, 2.50, 0.00, 0.016, 1.45, 3.13, mats.greyTile);   // Baño 1
-  addBox(level1Group, 4.07, 6.41, 0.00, 0.016, 2.45, 4.10, mats.greyTile);   // Baño 2
-  addBox(level1Group, 8.13, 9.91, 0.00, 0.016, 2.45, 3.98, mats.greyTile);   // Baño Visita N1
+  addBox(level1Group, 4.07, 5.87, 0.00, 0.016, 2.45, 4.10, mats.greyTile);   // Baño 2 (alineado con clóset Dorm 2)
+  addBox(level1Group, 7.71, 9.61, 0.00, 0.016, 2.45, 3.98, mats.greyTile);   // Baño Visita N1 (1.78 m interior CAD)
   addBox(level1Group, 9.67, 11.97, 0.00, 0.015, 3.60, 7.05, mats.ivoryTile); // Cocina
 
   // Muros perimetrales Nivel 1
@@ -681,29 +681,27 @@ export function createB504DuplexModel(THREE) {
   addWall(level1Group, 3.95, 4.07, 2.45, 7.05); // Muro divisor Dorm 1 / Dorm 2 + Baño 2
   addDoor(level1Group, 3.95, 1.45, 0.90, -Math.PI / 2, -Math.PI * 0.48); // Abre hacia el Oeste (suite Dorm 1)
 
-  // 2) Baño 2 + Ducto 2 (SW de Baño 2, alinea 1:1 con N2)
-  addWall(level1Group, 4.07, 5.55, 2.45, 2.57); // Norte Baño 2 (tramo oeste)
-  addWall(level1Group, 6.29, 6.41, 2.45, 4.10); // Este Baño 2
-  addWall(level1Group, 4.07, 6.41, 3.98, 4.10); // Sur Baño 2
-  addDoor(level1Group, 6.29, 2.57, 0.74, Math.PI, Math.PI * 0.48); // Puerta Baño 2 abre hacia adentro
+  // 2) Baño 2 + Ducto 2 (SW de Baño 2; muro Este en x=5.75..5.87 dejando 0.86 m libre exacto para puerta Dorm 2)
+  addWall(level1Group, 4.07, 4.98, 2.45, 2.57); // Norte Baño 2 (tramo oeste)
+  addWall(level1Group, 5.75, 5.87, 2.45, 4.10); // Este Baño 2 (alineado con fin clóset Dorm 2)
+  addWall(level1Group, 4.07, 5.87, 3.98, 4.10); // Sur Baño 2
+  addDoor(level1Group, 5.75, 2.57, 0.72, Math.PI, Math.PI * 0.48); // Puerta Baño 2 abre hacia adentro
   // Ducto 2 (SW de Baño 2)
-  addBox(level1Group, 4.07, 4.75, 0.00, WALL_H, 3.50, 4.10, mats.wallBody);
-  addBox(level1Group, 4.07, 4.75, WALL_H - 0.035, WALL_H, 3.50, 4.10, mats.wallCap);
+  addBox(level1Group, 4.07, 4.65, 0.00, WALL_H, 3.52, 4.10, mats.wallBody);
+  addBox(level1Group, 4.07, 4.65, WALL_H - 0.035, WALL_H, 3.52, 4.10, mats.wallCap);
 
-  // 3) Tabique central Dorm 2 / Dorm 3 + puertas gemelas
+  // 3) Tabique central Dorm 2 / Dorm 3 + puertas gemelas simétricas (0.86 m libres cada lado = 1.72 m CAD)
   addWall(level1Group, 6.73, 6.85, 4.10, 7.05);
-  addWall(level1Group, 6.29, 6.41, 4.10, 4.65); // Jamba puerta Dorm 2
-  addDoor(level1Group, 6.73, 4.10, 0.86, Math.PI / 2, Math.PI * 0.45);  // Puerta Dorm 2 abre hacia Oeste
-  addDoor(level1Group, 6.85, 4.10, 0.86, Math.PI / 2, -Math.PI * 0.45); // Puerta Dorm 3 abre hacia Este
+  addDoor(level1Group, 6.73, 4.10, 0.82, Math.PI / 2, Math.PI * 0.46);  // Puerta Dorm 2 (vano x=5.87..6.73)
+  addDoor(level1Group, 6.85, 4.10, 0.82, Math.PI / 2, -Math.PI * 0.46); // Puerta Dorm 3 (vano x=6.85..7.71)
 
-  // 4) Baño Visita N1 + Ducto 3 (Norte de Cocina / Este Baño Vis, alinea 1:1 con N2)
-  addWall(level1Group, 8.01, 8.13, 2.45, 4.10); // Oeste Baño Visita
-  addWall(level1Group, 8.01, 8.35, 2.45, 2.57); // Norte Baño Visita (jamba)
-  addWall(level1Group, 9.15, 9.91, 2.45, 2.57); // Norte Baño Visita (tramo este)
-  addWall(level1Group, 8.01, 9.91, 3.98, 4.10); // Sur Baño Visita
-  addWall(level1Group, 9.55, 9.67, 3.98, 7.05); // Divisor Dorm 3 / Cocina
-  addWall(level1Group, 9.79, 9.91, 2.45, 3.98); // Este Baño Visita
-  addDoor(level1Group, 8.35, 2.57, 0.76, 0, -Math.PI * 0.48); // Puerta Baño Visita abre hacia adentro
+  // 4) Baño Visita N1 (1.78 m interior CAD: x=7.83..9.61) + Ducto 3
+  addWall(level1Group, 7.71, 7.83, 2.45, 4.10); // Oeste Baño Visita (deja 0.86 m libre exacto para Dorm 3)
+  addWall(level1Group, 7.71, 8.05, 2.45, 2.57); // Norte Baño Visita (jamba)
+  addWall(level1Group, 8.85, 9.67, 2.45, 2.57); // Norte Baño Visita (tramo este)
+  addWall(level1Group, 7.71, 9.67, 3.98, 4.10); // Sur Baño Visita
+  addWall(level1Group, 9.55, 9.67, 2.45, 7.05); // Divisor Baño Visita & Dorm 3 / Cocina
+  addDoor(level1Group, 8.05, 2.57, 0.74, 0, -Math.PI * 0.48); // Puerta Baño Visita abre hacia adentro
   // Ducto 3 (NE de Baño Visita / Norte de Cocina)
   addBox(level1Group, 9.35, 10.30, 0.00, WALL_H, 2.45, 2.95, mats.wallBody);
   addBox(level1Group, 9.35, 10.30, WALL_H - 0.035, WALL_H, 2.45, 2.95, mats.wallCap);
@@ -754,29 +752,29 @@ export function createB504DuplexModel(THREE) {
   addDetailedVanity(level1Group, 2.08, 2.90, 0.74, Math.PI);
 
   // Baño 2: Ducha izquierda arriba del ducto (regadera en muro sólido Oeste) + Inodoro + Vanitorio
-  addDetailedShower(level1Group, 4.86, 2.59, 3.48, 4.09, 3.04, "west");
-  addDetailedToilet(level1Group, 5.26, 3.68, Math.PI);
-  addDetailedVanity(level1Group, 5.88, 3.74, 0.76, Math.PI);
+  addDetailedShower(level1Group, 4.72, 2.59, 3.50, 4.09, 3.04, "west");
+  addDetailedToilet(level1Group, 5.02, 3.68, Math.PI);
+  addDetailedVanity(level1Group, 5.48, 3.74, 0.54, Math.PI);
 
-  // Dormitorio 2
-  addBox(level1Group, 4.09, 6.08, 0.015, 2.22, 4.12, 4.66, mats.closetWhite);
+  // Dormitorio 2: Clóset alineado con Baño 2 (x=4.09..5.85 -> 0.88 m paso libre) + Cama Plaza y Media (1.05 x 1.90 m)
+  addBox(level1Group, 4.09, 5.85, 0.015, 2.22, 4.12, 4.66, mats.closetWhite);
   for (let d = 1; d <= 2; d++) {
-    addBox(level1Group, 4.09 + d * 0.66, 4.11 + d * 0.66, 0.06, 2.18, 4.655, 4.67, mats.darkWood);
+    addBox(level1Group, 4.09 + d * 0.58, 4.11 + d * 0.58, 0.06, 2.18, 4.655, 4.67, mats.darkWood);
   }
-  addBox(level1Group, 4.55, 6.65, 0.015, 0.03, 5.05, 6.90, mats.rug);
-  addDetailedBed(level1Group, 5.66, 6.04, 1.38, 1.92, Math.PI / 2, "right"); // Cabecera al Este
+  addBox(level1Group, 4.55, 6.65, 0.015, 0.03, 5.30, 6.88, mats.rug);
+  addDetailedBed(level1Group, 5.66, 6.18, 1.05, 1.90, Math.PI / 2, "right"); // Plaza y media, cabecera al Este
 
-  // Dormitorio 3
-  addBox(level1Group, 7.52, 9.53, 0.015, 2.22, 4.12, 4.66, mats.closetWhite);
+  // Dormitorio 3: Clóset alineado con Baño Visita (x=7.73..9.53 -> 0.88 m paso libre) + Cama Plaza y Media (1.05 x 1.90 m)
+  addBox(level1Group, 7.73, 9.53, 0.015, 2.22, 4.12, 4.66, mats.closetWhite);
   for (let d = 1; d <= 2; d++) {
-    addBox(level1Group, 7.52 + d * 0.66, 7.54 + d * 0.66, 0.06, 2.18, 4.655, 4.67, mats.darkWood);
+    addBox(level1Group, 7.73 + d * 0.60, 7.75 + d * 0.60, 0.06, 2.18, 4.655, 4.67, mats.darkWood);
   }
-  addBox(level1Group, 6.95, 9.05, 0.015, 0.03, 5.05, 6.90, mats.rug);
-  addDetailedBed(level1Group, 7.92, 6.04, 1.38, 1.92, -Math.PI / 2, "left"); // Cabecera al Oeste
+  addBox(level1Group, 6.95, 9.05, 0.015, 0.03, 5.30, 6.88, mats.rug);
+  addDetailedBed(level1Group, 7.92, 6.18, 1.05, 1.90, -Math.PI / 2, "left"); // Plaza y media, cabecera al Oeste
 
-  // Baño Visita N1 (SOLO Inodoro + Lavadero, SIN ducha — confirmado por JL)
-  addDetailedVanity(level1Group, 8.37, 3.24, 0.72, Math.PI / 2); // Respaldado en muro Oeste (x=8.13)
-  addDetailedToilet(level1Group, 9.48, 3.55, -Math.PI / 2);      // Tanque en muro Este (x=9.79)
+  // Baño Visita N1 (SOLO Inodoro + Lavadero, SIN ducha — 1.78 m interior CAD: x=7.83..9.55)
+  addDetailedVanity(level1Group, 8.07, 3.24, 0.68, Math.PI / 2); // Respaldado en muro Oeste (x=7.83)
+  addDetailedToilet(level1Group, 9.24, 3.55, -Math.PI / 2);      // Tanque en muro Este (x=9.55)
 
   // Cocina (U con barra desayuno + 3 banquetas hacia Sala-Comedor)
   // Refrigeradora inox al norte (SIN mueble alto encima)
@@ -841,10 +839,10 @@ export function createB504DuplexModel(THREE) {
   const n1Labels = [
     ["BAÑO 1", "2.35 × 1.68 m", 1.45, 1.55, 2.30],
     ["DORM. PRINCIPAL", "3.20 × 3.37 m", 1.75, 1.75, 5.45],
-    ["BAÑO 2", "2.34 × 1.65 m", 5.30, 1.55, 3.25],
+    ["BAÑO 2", "1.68 × 1.65 m", 4.95, 1.55, 3.25],
     ["DORM. 2", "2.66 × 2.95 m", 5.40, 1.75, 5.80],
     ["DORM. 3", "2.70 × 2.95 m", 8.20, 1.75, 5.80],
-    ["BAÑO VISITA", "1.78 × 1.53 m", 8.95, 1.55, 3.25],
+    ["BAÑO VISITA", "1.78 × 1.53 m", 8.70, 1.55, 3.25],
     ["COCINA", "2.30 × 3.45 m", 10.85, 1.65, 5.40],
     ["SALA - COMEDOR", "3.14 × 5.46 m", 13.55, 1.75, 5.30],
   ];
