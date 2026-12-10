@@ -603,7 +603,7 @@
         const oc = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
         OrbitControls = oc.OrbitControls;
       }
-      const mod = await import('./c501-ar-model.js?v=6');
+      const mod = await import('./c501-ar-model.js?v=7');
       createC501DuplexModel = mod.createC501DuplexModel;
 
       try {
@@ -741,6 +741,7 @@
           tick();
         }
         applyModelState(pModel);
+        if (pModel && typeof pModel.playRiseAnimation === 'function') pModel.playRiseAnimation();
         UI.showToast('Maqueta 3D lista · Arrastra para rotar');
       } catch (err) {
         UI.showStatus('');
@@ -779,10 +780,10 @@
         mindarThree = new MindARThree({
           container: arViewport,
           imageTargetSrc: './c501-target.mind?v=4',
-          filterMinCF: 0.0001,
-          filterBeta: 0.001,
-          warmupTolerance: 2,
-          missTolerance: 10,
+          filterMinCF: 0.001,
+          filterBeta: 0.02,
+          warmupTolerance: 5,
+          missTolerance: 35,
           uiScanning: 'no',
           uiLoading: 'no',
         });
@@ -792,6 +793,7 @@
         addStudioLights(scene);
 
         arFrozenGroup = new THREE.Group();
+        arFrozenGroup.visible = false;
         scene.add(arFrozenGroup);
 
         arAnchor = mindarThree.addAnchor(0);
@@ -803,9 +805,18 @@
         arModel = createC501DuplexModel(THREE);
         arModel.root.position.y = 0.145;
         arHolder.add(arModel.root);
-        arAnchor.group.add(arHolder);
+        arFrozenGroup.add(arHolder);
 
         applyModelState(arModel);
+
+        let isTrackingLive = false;
+        let hasSyncedPose = false;
+        let hasPlayedRise = false;
+        let lastSeenMs = 0;
+        const GRACE_HOLD_MS = 1800;
+        const _tPos = new THREE.Vector3();
+        const _tQuat = new THREE.Quaternion();
+        const _tScale = new THREE.Vector3();
 
         scanBanner.hidden = false;
         scanBanner.classList.remove('is-locked');
@@ -814,17 +825,25 @@
 
         arAnchor.onTargetFound = () => {
           targetFoundOnce = true;
+          isTrackingLive = true;
+          lastSeenMs = performance.now();
+          arFrozenGroup.visible = true;
+          if (!hasPlayedRise && arModel && typeof arModel.playRiseAnimation === 'function') {
+            hasPlayedRise = true;
+            arModel.playRiseAnimation();
+          }
           if (!frozen) {
+            arModel.root.rotation.y = 0;
             scanBanner.classList.add('is-locked');
-            scanBannerText.textContent = 'Hoja C-501 detectada · Toca Fijar si deseas soltar la hoja';
+            scanBannerText.textContent = 'Hoja C-501 fijada 1:1 · Gira con suavidad o toca Fijar';
             scanFrame.hidden = true;
           }
         };
         arAnchor.onTargetLost = () => {
+          isTrackingLive = false;
           if (!frozen) {
             scanBanner.classList.remove('is-locked');
-            scanBannerText.textContent = 'Encuadra nuevamente toda la hoja A4 impresa...';
-            scanFrame.hidden = false;
+            scanBannerText.textContent = 'Manteniendo maqueta · Vuelve a encuadrar la hoja A4...';
           }
         };
 
@@ -851,6 +870,32 @@
         const clk = new THREE.Clock();
         renderer.setAnimationLoop(() => {
           const dt = Math.min(0.05, clk.getDelta());
+          if (!frozen && arAnchor && arFrozenGroup) {
+            if (isTrackingLive && arAnchor.group.visible) {
+              arAnchor.group.updateMatrixWorld(true);
+              arAnchor.group.matrixWorld.decompose(_tPos, _tQuat, _tScale);
+              if (Number.isFinite(_tPos.x) && Number.isFinite(_tPos.y) && Number.isFinite(_tPos.z)) {
+                arFrozenGroup.visible = true;
+                lastSeenMs = performance.now();
+                if (!hasSyncedPose) {
+                  arFrozenGroup.position.copy(_tPos);
+                  arFrozenGroup.quaternion.copy(_tQuat);
+                  arFrozenGroup.scale.copy(_tScale);
+                  hasSyncedPose = true;
+                } else {
+                  const smooth = Math.min(1, dt * 22);
+                  arFrozenGroup.position.lerp(_tPos, smooth);
+                  arFrozenGroup.quaternion.slerp(_tQuat, smooth);
+                  arFrozenGroup.scale.lerp(_tScale, smooth);
+                }
+              }
+            } else if (hasSyncedPose && (performance.now() - lastSeenMs) > GRACE_HOLD_MS) {
+              arFrozenGroup.visible = false;
+              hasSyncedPose = false;
+              scanFrame.hidden = false;
+              scanBannerText.textContent = 'Encuadra nuevamente toda la hoja A4 impresa...';
+            }
+          }
           if (arModel) arModel.updateAnimation(dt);
           renderer.render(scene, camera);
         });
@@ -919,14 +964,13 @@
         }
         frozen = !frozen;
         if (frozen) {
-          arFrozenGroup.attach(arHolder);
+          arFrozenGroup.visible = true;
           scanBanner.hidden = false;
           scanBanner.classList.add('is-locked');
           scanBannerText.textContent = 'Maqueta fija en pantalla · Arrastra para rotar';
           scanFrame.hidden = true;
           UI.showToast('Maqueta fijada en pantalla');
         } else {
-          arAnchor.group.add(arHolder);
           arHolder.position.set(cfg.n1CenterX, cfg.n1CenterY, 0);
           arHolder.scale.setScalar(cfg.metersToArScale);
           arHolder.rotation.set(Math.PI / 2, 0, 0);

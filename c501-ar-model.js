@@ -1067,14 +1067,38 @@ export function createC501DuplexModel(THREE) {
   let n2VisibleTarget = true;
   let labelsEnabled = true;
 
+  // Animación única 2D -> 3D al detectar la hoja por primera vez (levanta muros desde el piso)
+  let riseActive = false;
+  let riseElapsed = 0;
+  const RISE_DURATION = 1.45;
+
+  function easeOutCubic(t) {
+    const c = Math.max(0, Math.min(1, t));
+    return 1 - Math.pow(1 - c, 3);
+  }
+
+  function playRiseAnimation() {
+    riseActive = true;
+    riseElapsed = 0;
+    level1Group.scale.y = 0.015;
+    level2Group.scale.y = 0.015;
+    if (n2VisibleTarget) {
+      level2Group.visible = false;
+      level2Group.position.y = FLOOR_H * 0.72;
+    }
+  }
+
   function syncLabelsVisibility() {
-    const show = labelsEnabled && mode !== "stacked";
+    const show = labelsEnabled && mode !== "stacked" && !riseActive;
     labelsGroupN1.visible = show;
     labelsGroupN2.visible = show;
   }
 
   function setMode(nextMode) {
     mode = nextMode;
+    riseActive = false;
+    level1Group.scale.y = 1.0;
+    level2Group.scale.y = 1.0;
     if (nextMode === "stacked") {
       level1Group.visible = true;
       level2Group.visible = true;
@@ -1103,6 +1127,32 @@ export function createC501DuplexModel(THREE) {
   }
 
   function updateAnimation(dt = 0.016) {
+    if (riseActive) {
+      riseElapsed += dt;
+      const p1 = easeOutCubic(riseElapsed / 0.68);
+      level1Group.scale.y = 0.015 + 0.985 * p1;
+
+      if (n2VisibleTarget) {
+        if (riseElapsed >= 0.48) {
+          level2Group.visible = true;
+          const p2 = easeOutCubic((riseElapsed - 0.48) / 0.85);
+          level2Group.scale.y = 0.015 + 0.985 * p2;
+          level2Group.position.y = FLOOR_H * 0.72 + (targetY - FLOOR_H * 0.72) * p2;
+        }
+      }
+
+      if (riseElapsed >= RISE_DURATION) {
+        riseActive = false;
+        level1Group.scale.y = 1.0;
+        level2Group.scale.y = 1.0;
+        if (n2VisibleTarget) {
+          level2Group.visible = true;
+          level2Group.position.y = targetY;
+        }
+        syncLabelsVisibility();
+      }
+      return;
+    }
     if (!n2VisibleTarget) return;
     const alpha = Math.min(1, dt * 8.0);
     level2Group.position.y += (targetY - level2Group.position.y) * alpha;
@@ -1129,6 +1179,7 @@ export function createC501DuplexModel(THREE) {
     guideLinesGroup,
     setMode,
     getMode: () => mode,
+    playRiseAnimation,
     updateAnimation,
     setLabelsVisible,
     setRoofVisible,

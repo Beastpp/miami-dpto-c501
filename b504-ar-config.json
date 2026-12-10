@@ -3,13 +3,13 @@
   "a4HeightPx": 2339,
   "a4Aspect": 1.4141475211608223,
   "mainRectPx": [
-    95,
-    450,
-    1450,
-    568
+    108,
+    470,
+    1438,
+    548
   ],
-  "n1CenterX": -0.004232,
-  "n1CenterY": 0.263301,
-  "metersToArScale": 0.0566069,
+  "n1CenterX": 0,
+  "n1CenterY": 0.257255,
+  "metersToArScale": 0.0565284,
   "arUrl": "https://beastpp.github.io/miami-dpto-c501/ar-b504.html"
 }
