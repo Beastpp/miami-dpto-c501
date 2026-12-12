@@ -139,12 +139,54 @@ function buildTextures(THREE) {
     }
   }, 2, 2);
 
+  // Enchape cerámico blanco tipo ladrillo 10.7x27 cm (Memoria Oficial MIAMI)
+  const subwaySpec = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#f7f6f2";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(180,184,190,0.55)";
+    ctx.lineWidth = 2;
+    const rows = 8, rh = h / rows, cols = 3, cw = w / cols;
+    for (let r = 0; r <= rows; r++) {
+      const y = r * rh;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      if (r < rows) {
+        const off = (r % 2) * (cw * 0.5);
+        for (let c = 0; c <= cols; c++) {
+          const x = (c * cw + off) % w;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + rh); ctx.stroke();
+        }
+      }
+    }
+  }, 3, 2);
+
+  // Melamina tipo madera vertical (Muebles bajos cocina Memoria MIAMI)
+  const woodMelSpec = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#8a603c";
+    ctx.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += 4) {
+      const t = 122 + ((x * 13) % 24);
+      ctx.fillStyle = `rgb(${t}, ${Math.round(t * 0.69)}, ${Math.round(t * 0.44)})`;
+      ctx.fillRect(x, 0, 4, h);
+    }
+    ctx.strokeStyle = "rgba(58,36,18,0.22)";
+    ctx.lineWidth = 1;
+    for (let g = 0; g < 18; g++) {
+      const gx = (g * 15) % w;
+      ctx.beginPath();
+      ctx.moveTo(gx, 0);
+      ctx.bezierCurveTo(gx + 3, h * 0.35, gx - 3, h * 0.7, gx, h);
+      ctx.stroke();
+    }
+  }, 2, 1);
+
   return {
     woodMap: toTex(woodSpec),
     greyTileMap: toTex(greyTileSpec),
     ivoryTileMap: toTex(ivoryTileSpec),
     grassMap: toTex(grassSpec),
     rugMap: toTex(rugSpec),
+    subwayMap: toTex(subwaySpec),
+    woodMelMap: toTex(woodMelSpec),
   };
 }
 
@@ -162,6 +204,10 @@ function makeMaterials(THREE, texs) {
     darkWood: new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.56, metalness: 0.05 }),
     closetWood: new THREE.MeshStandardMaterial({ color: 0xcdbca7, roughness: 0.54, metalness: 0.03 }),
     closetWhite: new THREE.MeshStandardMaterial({ color: 0xf5f3ef, roughness: 0.42, metalness: 0.03 }),
+    cabinetWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xf9f8f5, roughness: 0.36, metalness: 0.04 }),
+    cabinetGap: new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.72, metalness: 0.10 }),
+    woodMelamine: new THREE.MeshStandardMaterial({ map: texs.woodMelMap, roughness: 0.48, metalness: 0.04 }),
+    subwayTile: new THREE.MeshStandardMaterial({ map: texs.subwayMap, roughness: 0.28, metalness: 0.05 }),
     porcelain: new THREE.MeshStandardMaterial({ color: 0xfcfcfa, roughness: 0.16, metalness: 0.06 }),
     quartz: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.22, metalness: 0.08 }),
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
@@ -841,6 +887,66 @@ export function createC501DuplexModel(THREE) {
     return g;
   }
 
+  // Muebles Altos Cocina Memoria MIAMI: melamina blanca 18mm HASTA EL TECHO con puertas moduladas y bruñas finas
+  function addUpperCabinetRow(parent, x0, x1, z0, z1, y0, y1, faceDir, numDoors) {
+    const gap = 0.008;
+    const doorT = 0.020;
+    const span = (x1 - x0);
+    const doors = numDoors || Math.max(1, Math.round(span / 0.40));
+    const step = span / doors;
+    if (faceDir === "+Z") {
+      addBox(parent, x0, x1, y0, y1, z0, z1 - doorT, mats.closetWhite);
+      addBox(parent, x0 + 0.005, x1 - 0.005, y0 + 0.005, y1 - 0.005, z1 - doorT - 0.003, z1 - doorT + 0.001, mats.cabinetGap);
+      for (let i = 0; i < doors; i++) {
+        const xa = x0 + i * step + gap * 0.5;
+        const xb = x0 + (i + 1) * step - gap * 0.5;
+        addBox(parent, xa, xb, y0 + 0.004, y1 - 0.004, z1 - doorT, z1, mats.cabinetWhiteDoor);
+      }
+    }
+  }
+
+  // Muebles Bajos Cocina Memoria MIAMI: melamina madera 18mm con zócalo remetido, perfil gola y puertas/cajones modulados
+  function addLowerCabinetRow(parent, x0, x1, z0, z1, yBottom, yTop, faceDir, numDoors, drawerIdx = -1) {
+    const gap = 0.008;
+    const doorT = 0.020;
+    const toeH = 0.095;
+    const golaH = 0.028;
+    const doorY0 = yBottom + toeH;
+    const doorY1 = yTop - golaH;
+    const isXFace = (faceDir === "+X" || faceDir === "-X");
+    const span = isXFace ? (z1 - z0) : (x1 - x0);
+    const doors = numDoors || Math.max(1, Math.round(span / 0.48));
+    const step = span / doors;
+    if (faceDir === "+X") {
+      addBox(parent, x0, x1 - 0.06, yBottom, doorY0, z0 + 0.005, z1 - 0.005, mats.darkWood);
+      addBox(parent, x0, x1 - doorT, doorY0, yTop, z0, z1, mats.woodMelamine);
+      addBox(parent, x1 - doorT - 0.003, x1 - doorT + 0.001, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x1 - doorT - 0.015, x1 - 0.004, doorY1, yTop, z0, z1, mats.darkFrame);
+      for (let i = 0; i < doors; i++) {
+        const za = z0 + i * step + gap * 0.5;
+        const zb = z0 + (i + 1) * step - gap * 0.5;
+        addBox(parent, x1 - doorT, x1, doorY0 + 0.004, doorY1 - 0.004, za, zb, mats.woodMelamine);
+      }
+    } else if (faceDir === "+Z") {
+      addBox(parent, x0 + 0.005, x1 - 0.005, yBottom, doorY0, z0, z1 - 0.06, mats.darkWood);
+      addBox(parent, x0, x1, doorY0, yTop, z0, z1 - doorT, mats.woodMelamine);
+      addBox(parent, x0 + 0.005, x1 - 0.005, doorY0 + 0.005, doorY1, z1 - doorT - 0.003, z1 - doorT + 0.001, mats.cabinetGap);
+      addBox(parent, x0, x1, doorY1, yTop, z1 - doorT - 0.015, z1 - 0.004, mats.darkFrame);
+      for (let i = 0; i < doors; i++) {
+        const xa = x0 + i * step + gap * 0.5;
+        const xb = x0 + (i + 1) * step - gap * 0.5;
+        if (i === drawerIdx) {
+          const h3 = (doorY1 - doorY0) / 3;
+          for (let d = 0; d < 3; d++) {
+            addBox(parent, xa, xb, doorY0 + d * h3 + gap * 0.5, doorY0 + (d + 1) * h3 - gap * 0.5, z1 - doorT, z1, mats.woodMelamine);
+          }
+        } else {
+          addBox(parent, xa, xb, doorY0 + 0.004, doorY1 - 0.004, z1 - doorT, z1, mats.woodMelamine);
+        }
+      }
+    }
+  }
+
   // Campana Extractora Oficial MIAMI: FDV Class 60 (SAP 13446) — Acero inoxidable, instalación BAJO MUEBLE
   function addCampanaFDVClass60(parent, wallX, wallZ, yBottom, rotY = 0) {
     const g = placeGroup(parent, wallX, yBottom, wallZ, rotY);
@@ -866,16 +972,19 @@ export function createC501DuplexModel(THREE) {
     return g;
   }
 
-  // Mobiliario Nivel 1 (100% detallado igual a plano comercial C-501)
-  // COCINA: muebles bajos madera + cuarzo + LED 3000K + muebles altos blancos (NO sobre refrigerador)
-  addBox(level1Group, 0.16, 0.78, 0.015, 0.88, 0.18, 2.18, mats.oakWood);
+  // Mobiliario Nivel 1 (100% detallado igual a plano comercial C-501 y Memoria MIAMI)
+  // COCINA: muebles bajos madera modulados + cuarzo + enchape ladrillo blanco + LED 3000K + muebles altos blancos HASTA EL TECHO (NO sobre refrigerador)
+  addLowerCabinetRow(level1Group, 0.16, 0.78, 0.78, 2.18, 0.015, 0.88, "+X", 3);
   addBox(level1Group, 0.16, 0.80, 0.88, 0.92, 0.18, 2.18, mats.quartz);
-  addBox(level1Group, 0.78, 2.38, 0.015, 0.88, 0.18, 0.78, mats.oakWood);
+  addLowerCabinetRow(level1Group, 0.78, 2.38, 0.18, 0.78, 0.015, 0.88, "+Z", 4, 3);
+  addBox(level1Group, 0.16, 0.78, 0.015, 0.88, 0.18, 0.78, mats.woodMelamine); // Esquina interior
   addBox(level1Group, 0.78, 2.40, 0.88, 0.92, 0.18, 0.80, mats.quartz);
-  // Muebles altos blancos sobre encimera norte (0.16..2.38) con encastre Campana FDV Class 60 bajo mueble (jamás sobre refrigeradora)
-  addBox(level1Group, 0.16, 1.30, 1.56, 2.18, 0.18, 0.52, mats.closetWhite);
-  addBox(level1Group, 1.30, 1.90, 1.70, 2.18, 0.18, 0.52, mats.closetWhite); // Mueble alto continuo sobre Campana FDV Class 60
-  addBox(level1Group, 1.90, 2.38, 1.56, 2.18, 0.18, 0.52, mats.closetWhite);
+  addBox(level1Group, 0.16, 2.38, 0.92, 1.58, 0.175, 0.195, mats.subwayTile); // Enchape cerámico blanco tipo ladrillo Norte
+  addBox(level1Group, 0.16, 0.18, 0.92, 1.58, 0.18, 2.18, mats.subwayTile);  // Enchape cerámico blanco tipo ladrillo Oeste
+  // Muebles altos blancos HASTA EL TECHO sobre encimera norte (0.16..2.38) con encastre Campana FDV Class 60 bajo mueble (jamás sobre refrigeradora)
+  addUpperCabinetRow(level1Group, 0.16, 1.30, 0.18, 0.52, 1.56, WALL_H - 0.035, "+Z", 3);
+  addUpperCabinetRow(level1Group, 1.30, 1.90, 0.18, 0.52, 1.70, WALL_H - 0.035, "+Z", 2); // Mueble alto continuo sobre Campana FDV Class 60
+  addUpperCabinetRow(level1Group, 1.90, 2.38, 0.18, 0.52, 1.56, WALL_H - 0.035, "+Z", 1);
   addBox(level1Group, 0.22, 1.28, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
   addBox(level1Group, 1.92, 2.34, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
   // Campana extractora oficial FDV Class 60 (bajo mueble, inox) centrada sobre encimera
