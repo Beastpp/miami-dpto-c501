@@ -259,14 +259,16 @@ function makeMaterials(THREE, texs) {
     castIron: new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.78, metalness: 0.35 }),
     burnerAlum: new THREE.MeshStandardMaterial({ color: 0xc2c8d0, roughness: 0.30, metalness: 0.65 }),
     porcelain: new THREE.MeshStandardMaterial({ color: 0xfcfcfa, roughness: 0.16, metalness: 0.06 }),
+    porcelainInner: new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.22, metalness: 0.06 }),
     quartz: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.22, metalness: 0.08 }),
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
     blackGlass: new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.12, metalness: 0.35 }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xc8cdd4, roughness: 0.24, metalness: 0.84 }),
-    inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.30, metalness: 0.35 }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.12, metalness: 0.92 }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xd0d6dc, roughness: 0.28, metalness: 0.38 }),
+    inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.28, metalness: 0.35 }),
+    inoxSinkInner: new THREE.MeshStandardMaterial({ color: 0xb2bbc4, roughness: 0.32, metalness: 0.36 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.15, metalness: 0.34 }),
     warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
-    mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xdce6f2, roughness: 0.08, metalness: 0.88 }),
+    mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xcfe0ef, roughness: 0.12, metalness: 0.35 }),
     glass: new THREE.MeshPhysicalMaterial({
       color: 0xc2e0f0,
       transparent: true,
@@ -910,23 +912,160 @@ export function createC501DuplexModel(THREE) {
     return g;
   }
 
-  // Vanitorio de baño: mueble bajo madera + tablero cuarzo + ovalín blanco + grifería cromada + espejo LED
-  // Orientación: respaldado contra muro en -Z local, frente hacia +Z local
-  function addDetailedVanity(parent, cx, cz, width, rotY = 0) {
+  // Vanitorio Memoria MIAMI: tablero cuarzo blanco + ovalín empotrar (baños) o bowl sobreponer (visita) + grifería monocomando cromada curva + espejo LED
+  function addDetailedVanity(parent, cx, cz, width, rotY = 0, isGuestBowl = false) {
     const g = placeGroup(parent, cx, 0.016, cz, rotY);
-    addPart(g, new THREE.BoxGeometry(width, 0.56, 0.44), mats.oakWood, 0, 0.48, 0);
-    addPart(g, new THREE.BoxGeometry(width + 0.02, 0.04, 0.46), mats.quartz, 0, 0.78, 0);
-    // Ovalín cerámico redondo
-    const basin = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.15, 0.11, 16), mats.porcelain);
-    basin.scale.set(1.15, 1, 0.92);
-    basin.position.set(0, 0.84, 0.02);
-    g.add(basin);
-    // Grifería cromada
-    addPart(g, new THREE.CylinderGeometry(0.015, 0.018, 0.15, 8), mats.chrome, 0, 0.87, -0.15);
-    addPart(g, new THREE.BoxGeometry(0.022, 0.02, 0.11), mats.chrome, 0, 0.94, -0.10);
-    // Espejo con halo LED en la pared
+    addPart(g, new THREE.BoxGeometry(width, 0.54, 0.44), mats.oakWood, 0, 0.47, 0);
+    addPart(g, new THREE.BoxGeometry(width + 0.02, 0.04, 0.46), mats.quartz, 0, 0.76, 0);
+    if (isGuestBowl) {
+      const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.145, 0.12, 22, 1, true), mats.porcelain);
+      outer.scale.set(1.08, 1, 0.96);
+      outer.position.set(0, 0.84, 0.02);
+      g.add(outer);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.014, 10, 24), mats.porcelain);
+      rim.rotation.x = Math.PI / 2;
+      rim.scale.set(1.08, 0.96, 1);
+      rim.position.set(0, 0.896, 0.02);
+      g.add(rim);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.125, 0.09, 20), mats.porcelainInner);
+      inner.scale.set(1.06, 1, 0.94);
+      inner.position.set(0, 0.832, 0.02);
+      g.add(inner);
+      addPart(g, new THREE.CylinderGeometry(0.024, 0.024, 0.006, 14), mats.chrome, 0, 0.878, 0.02);
+      addPart(g, new THREE.CylinderGeometry(0.022, 0.024, 0.01, 14), mats.chrome, 0, 0.785, -0.155);
+      addPart(g, new THREE.CylinderGeometry(0.015, 0.017, 0.21, 14), mats.chrome, 0, 0.89, -0.155);
+      const spoutCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.98, -0.155),
+        new THREE.Vector3(0, 1.02, -0.11),
+        new THREE.Vector3(0, 1.00, -0.05),
+        new THREE.Vector3(0, 0.97, -0.03),
+      ]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 14, 0.010, 10, false), mats.chrome));
+      addPart(g, new THREE.BoxGeometry(0.012, 0.012, 0.065), mats.chrome, 0, 1.005, -0.13, -0.22, 0, 0);
+    } else {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.016, 10, 24), mats.porcelain);
+      rim.rotation.x = Math.PI / 2;
+      rim.scale.set(1.22, 0.88, 1);
+      rim.position.set(0, 0.786, 0.025);
+      g.add(rim);
+      const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.125, 0.022, 22), mats.porcelainInner);
+      inner.scale.set(1.20, 1, 0.86);
+      inner.position.set(0, 0.775, 0.025);
+      g.add(inner);
+      addPart(g, new THREE.CylinderGeometry(0.024, 0.024, 0.008, 14), mats.chrome, 0, 0.787, 0.025);
+      addPart(g, new THREE.CylinderGeometry(0.022, 0.024, 0.01, 14), mats.chrome, 0, 0.785, -0.155);
+      addPart(g, new THREE.CylinderGeometry(0.015, 0.017, 0.13, 14), mats.chrome, 0, 0.85, -0.155);
+      const spoutCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.90, -0.155),
+        new THREE.Vector3(0, 0.93, -0.105),
+        new THREE.Vector3(0, 0.905, -0.045),
+      ]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 14, 0.010, 10, false), mats.chrome));
+      addPart(g, new THREE.BoxGeometry(0.012, 0.012, 0.065), mats.chrome, 0, 0.925, -0.13, -0.22, 0, 0);
+    }
     addPart(g, new THREE.BoxGeometry(width * 0.86, 0.78, 0.025), mats.warmLed, 0, 1.48, -0.215);
     addPart(g, new THREE.BoxGeometry(width * 0.82, 0.74, 0.03), mats.mirrorGlass, 0, 1.48, -0.205);
+    return g;
+  }
+
+  // Poza de Cocina Acero Inoxidable 304 (FDV Small Square 1C / Tramontina Lavinia) + Grifería Monocomando Cuello de Cisne Cromada
+  function addLavaderoInox3D(parent, cx, cz, yTop, rotY = 0, wL = 0.48, wD = 0.40, depth = 0.17) {
+    const g = placeGroup(parent, cx, yTop, cz, rotY);
+    const rimW = 0.022;
+    const inW = wL - rimW * 2;
+    const inD = wD - rimW * 2;
+    const t = 0.008;
+
+    addPart(g, new THREE.BoxGeometry(wL, 0.008, rimW), mats.inoxSatin, 0, 0.004, -(inD + rimW) * 0.5);
+    addPart(g, new THREE.BoxGeometry(wL, 0.008, rimW), mats.inoxSatin, 0, 0.004,  (inD + rimW) * 0.5);
+    addPart(g, new THREE.BoxGeometry(rimW, 0.008, inD), mats.inoxSatin, -(inW + rimW) * 0.5, 0.004, 0);
+    addPart(g, new THREE.BoxGeometry(rimW, 0.008, inD), mats.inoxSatin,  (inW + rimW) * 0.5, 0.004, 0);
+
+    addPart(g, new THREE.BoxGeometry(inW + t * 2, depth, t), mats.inoxSinkInner, 0, -depth * 0.5 + 0.002, -inD * 0.5);
+    addPart(g, new THREE.BoxGeometry(inW + t * 2, depth, t), mats.inoxSinkInner, 0, -depth * 0.5 + 0.002,  inD * 0.5);
+    addPart(g, new THREE.BoxGeometry(t, depth, inD), mats.inoxSinkInner, -inW * 0.5, -depth * 0.5 + 0.002, 0);
+    addPart(g, new THREE.BoxGeometry(t, depth, inD), mats.inoxSinkInner,  inW * 0.5, -depth * 0.5 + 0.002, 0);
+    addPart(g, new THREE.BoxGeometry(inW, 0.008, inD), mats.inoxSinkInner, 0, -depth + 0.004, 0);
+
+    const diagLen = Math.hypot(inW * 0.82, inD * 0.82);
+    const diagAng = Math.atan2(inD, inW);
+    addPart(g, new THREE.BoxGeometry(diagLen, 0.002, 0.004), mats.inoxSatin, 0, -depth + 0.009, 0, 0,  diagAng, 0);
+    addPart(g, new THREE.BoxGeometry(diagLen, 0.002, 0.004), mats.inoxSatin, 0, -depth + 0.009, 0, 0, -diagAng, 0);
+
+    addPart(g, new THREE.BoxGeometry(0.082, 0.006, 0.082), mats.chrome, 0, -depth + 0.010, -0.025);
+    addPart(g, new THREE.CylinderGeometry(0.028, 0.028, 0.007, 16), mats.darkFrame, 0, -depth + 0.011, -0.025);
+    addPart(g, new THREE.BoxGeometry(0.044, 0.003, 0.006), mats.chrome, 0, -depth + 0.014, -0.025);
+    addPart(g, new THREE.BoxGeometry(0.006, 0.003, 0.044), mats.chrome, 0, -depth + 0.014, -0.025);
+    addPart(g, new THREE.BoxGeometry(0.056, 0.016, 0.006), mats.chrome, 0, -0.042, -inD * 0.5 + 0.005);
+    addPart(g, new THREE.BoxGeometry(0.042, 0.008, 0.007), mats.darkFrame, 0, -0.042, -inD * 0.5 + 0.006);
+
+    const fz = -(wD * 0.5 + 0.042);
+    addPart(g, new THREE.CylinderGeometry(0.026, 0.028, 0.010, 16), mats.chrome, 0, 0.005, fz);
+    addPart(g, new THREE.CylinderGeometry(0.020, 0.022, 0.105, 16), mats.chrome, 0, 0.058, fz);
+    addPart(g, new THREE.CylinderGeometry(0.014, 0.014, 0.028, 12), mats.chrome, 0.024, 0.072, fz, 0, 0, Math.PI / 2);
+    addPart(g, new THREE.CylinderGeometry(0.006, 0.008, 0.085, 10), mats.chrome, 0.036, 0.105, fz + 0.015, 0.25, 0, -0.18);
+    const neckCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.100, fz),
+      new THREE.Vector3(0, 0.265, fz),
+      new THREE.Vector3(0, 0.345, fz + 0.065),
+      new THREE.Vector3(0, 0.340, fz + 0.150),
+      new THREE.Vector3(0, 0.275, fz + 0.195),
+      new THREE.Vector3(0, 0.235, fz + 0.198),
+    ]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 24, 0.0105, 12, false), mats.chrome));
+    addPart(g, new THREE.CylinderGeometry(0.0135, 0.0125, 0.020, 14), mats.chrome, 0, 0.228, fz + 0.198);
+    return g;
+  }
+
+  // Lavarropa Trébol Amazonas 2.0 Blanco 3D (Poza honda + restregador acanalado + espaldar + pedestal + grifería curva cromada)
+  function addLavarropaAmazonas3D(parent, cx, cz, rotY = 0) {
+    const g = placeGroup(parent, cx, 0.015, cz, rotY);
+    const W = 0.56, D = 0.54;
+    const yBase = 0.56, yRim = 0.85;
+    const wallT = 0.042;
+
+    addPart(g, new THREE.BoxGeometry(0.24, 0.03, 0.24), mats.porcelain, 0, 0.015, -0.04);
+    addPart(g, new THREE.CylinderGeometry(0.095, 0.115, 0.55, 16), mats.porcelain, 0, 0.295, -0.04);
+    addPart(g, new THREE.BoxGeometry(0.46, 0.055, 0.055), mats.porcelain, 0, 0.55, -D * 0.5 + 0.035);
+    addPart(g, new THREE.CylinderGeometry(0.018, 0.018, 0.14, 10), mats.chrome, 0, 0.52, 0.05);
+
+    addPart(g, new THREE.BoxGeometry(W, 0.065, D), mats.porcelain, 0, yBase + 0.032, 0);
+    addPart(g, new THREE.BoxGeometry(wallT, yRim - yBase, D), mats.porcelain, -W * 0.5 + wallT * 0.5, (yBase + yRim) * 0.5, 0);
+    addPart(g, new THREE.BoxGeometry(wallT, yRim - yBase, D), mats.porcelain,  W * 0.5 - wallT * 0.5, (yBase + yRim) * 0.5, 0);
+    addPart(g, new THREE.BoxGeometry(W - wallT * 2, yRim - yBase, wallT), mats.porcelain, 0, (yBase + yRim) * 0.5,  D * 0.5 - wallT * 0.5);
+    addPart(g, new THREE.BoxGeometry(W - wallT * 2, yRim - yBase, 0.095), mats.porcelain, 0, (yBase + yRim) * 0.5, -D * 0.5 + 0.0475);
+    addPart(g, new THREE.BoxGeometry(W, 0.075, 0.036), mats.porcelain, 0, yRim + 0.0375, -D * 0.5 + 0.018);
+
+    const inW = W - wallT * 2;
+    addPart(g, new THREE.BoxGeometry(inW, 0.012, 0.24), mats.porcelainInner, 0, yBase + 0.068, -0.055);
+    addPart(g, new THREE.CylinderGeometry(0.032, 0.032, 0.008, 16), mats.chrome, 0, yBase + 0.075, -0.065);
+    addPart(g, new THREE.CylinderGeometry(0.020, 0.020, 0.010, 14), mats.darkFrame, 0, yBase + 0.076, -0.065);
+
+    const slope = new THREE.Mesh(new THREE.BoxGeometry(inW - 0.004, 0.024, 0.25), mats.porcelainInner);
+    slope.position.set(0, 0.725, 0.12);
+    slope.rotation.x = -0.68;
+    g.add(slope);
+    for (let r = 0; r < 6; r++) {
+      const t = (r + 0.5) / 6;
+      const ry = 0.655 + t * 0.145;
+      const rz = 0.035 + t * 0.175;
+      addPart(g, new THREE.BoxGeometry(inW - 0.035, 0.011, 0.015), mats.porcelain, 0, ry, rz, -0.68, 0, 0);
+    }
+
+    const fz = -D * 0.5 + 0.068;
+    addPart(g, new THREE.CylinderGeometry(0.024, 0.026, 0.010, 14), mats.chrome, 0, yRim + 0.005, fz);
+    addPart(g, new THREE.CylinderGeometry(0.017, 0.019, 0.085, 14), mats.chrome, 0, yRim + 0.048, fz);
+    addPart(g, new THREE.CylinderGeometry(0.011, 0.011, 0.026, 10), mats.chrome, 0.020, yRim + 0.062, fz, 0, 0, Math.PI / 2);
+    addPart(g, new THREE.BoxGeometry(0.010, 0.010, 0.062), mats.chrome, 0.032, yRim + 0.062, fz + 0.024);
+    const lCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, yRim + 0.080, fz),
+      new THREE.Vector3(0, yRim + 0.190, fz),
+      new THREE.Vector3(0, yRim + 0.245, fz + 0.055),
+      new THREE.Vector3(0, yRim + 0.235, fz + 0.130),
+      new THREE.Vector3(0, yRim + 0.185, fz + 0.155),
+    ]);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(lCurve, 20, 0.0095, 10, false), mats.chrome));
+    addPart(g, new THREE.CylinderGeometry(0.012, 0.011, 0.018, 12), mats.chrome, 0, yRim + 0.178, fz + 0.155);
     return g;
   }
 
@@ -1034,7 +1173,8 @@ export function createC501DuplexModel(THREE) {
   function addUpperCabinetRow(parent, x0, x1, z0, z1, y0, y1, faceDir, numDoors) {
     const gap = 0.008;
     const doorT = 0.020;
-    const span = (x1 - x0);
+    const isXFace = (faceDir === "+X" || faceDir === "-X");
+    const span = isXFace ? (z1 - z0) : (x1 - x0);
     const doors = numDoors || Math.max(1, Math.round(span / 0.40));
     const step = span / doors;
     if (faceDir === "+Z") {
@@ -1045,24 +1185,37 @@ export function createC501DuplexModel(THREE) {
         const xb = x0 + (i + 1) * step - gap * 0.5;
         addBox(parent, xa, xb, y0 + 0.004, y1 - 0.004, z1 - doorT, z1, mats.cabinetWhiteDoor);
       }
+    } else if (faceDir === "+X") {
+      addBox(parent, x0, x1 - doorT, y0, y1, z0, z1, mats.closetWhite);
+      addBox(parent, x1 - doorT - 0.003, x1 - doorT + 0.001, y0 + 0.005, y1 - 0.005, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      for (let i = 0; i < doors; i++) {
+        const za = z0 + i * step + gap * 0.5;
+        const zb = z0 + (i + 1) * step - gap * 0.5;
+        addBox(parent, x1 - doorT, x1, y0 + 0.004, y1 - 0.004, za, zb, mats.cabinetWhiteDoor);
+      }
     }
   }
 
   // Muebles Bajos Cocina Memoria MIAMI: melamina madera 18mm con zócalo remetido, perfil gola y puertas/cajones modulados
-  function addLowerCabinetRow(parent, x0, x1, z0, z1, yBottom, yTop, faceDir, numDoors, drawerIdx = -1) {
+  function addLowerCabinetRow(parent, x0, x1, z0, z1, yBottom, yTop, faceDir, numDoors, drawerIdx = -1, topDrop = 0) {
     const gap = 0.008;
     const doorT = 0.020;
     const toeH = 0.095;
     const golaH = 0.028;
     const doorY0 = yBottom + toeH;
     const doorY1 = yTop - golaH;
+    const bodyY1 = yTop - topDrop;
     const isXFace = (faceDir === "+X" || faceDir === "-X");
     const span = isXFace ? (z1 - z0) : (x1 - x0);
     const doors = numDoors || Math.max(1, Math.round(span / 0.48));
     const step = span / doors;
     if (faceDir === "+X") {
       addBox(parent, x0, x1 - 0.06, yBottom, doorY0, z0 + 0.005, z1 - 0.005, mats.darkWood);
-      addBox(parent, x0, x1 - doorT, doorY0, yTop, z0, z1, mats.woodMelamine);
+      addBox(parent, x0, x1 - doorT, doorY0, bodyY1, z0, z1, mats.woodMelamine);
+      if (topDrop > 0) {
+        addBox(parent, x0, x1 - doorT, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
+        addBox(parent, x0, x1 - doorT, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
+      }
       addBox(parent, x1 - doorT - 0.003, x1 - doorT + 0.001, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
       addBox(parent, x1 - doorT - 0.015, x1 - 0.004, doorY1, yTop, z0, z1, mats.darkFrame);
       for (let i = 0; i < doors; i++) {
@@ -1116,29 +1269,31 @@ export function createC501DuplexModel(THREE) {
   }
 
   // Mobiliario Nivel 1 (100% detallado igual a plano comercial C-501 y Memoria MIAMI)
-  // COCINA: muebles bajos madera modulados + cuarzo + enchape ladrillo blanco + LED 3000K + muebles altos blancos HASTA EL TECHO (NO sobre refrigerador)
-  addLowerCabinetRow(level1Group, 0.16, 0.78, 0.78, 2.18, 0.015, 0.88, "+X", 3);
-  addBox(level1Group, 0.16, 0.80, 0.88, 0.92, 0.18, 2.18, mats.quartz);
+  // COCINA: muebles bajos madera modulados + cuarzo blanco con encastre real + enchape ladrillo blanco + LED 3000K + muebles altos blancos HASTA EL TECHO (NO sobre refrigerador)
+  addLowerCabinetRow(level1Group, 0.16, 0.78, 0.78, 2.18, 0.015, 0.88, "+X", 3, -1, 0.20);
+  // Tablero cuarzo Oeste dividido alrededor de cubeta inox (hueco real x:0.32..0.68, z:0.97..1.41)
+  addBox(level1Group, 0.16, 0.80, 0.88, 0.92, 0.18, 0.97, mats.quartz);
+  addBox(level1Group, 0.16, 0.80, 0.88, 0.92, 1.41, 2.18, mats.quartz);
+  addBox(level1Group, 0.16, 0.32, 0.88, 0.92, 0.97, 1.41, mats.quartz);
+  addBox(level1Group, 0.68, 0.80, 0.88, 0.92, 0.97, 1.41, mats.quartz);
   addLowerCabinetRow(level1Group, 0.78, 2.38, 0.18, 0.78, 0.015, 0.88, "+Z", 4, 3);
   addBox(level1Group, 0.16, 0.78, 0.015, 0.88, 0.18, 0.78, mats.woodMelamine); // Esquina interior
   addBox(level1Group, 0.78, 2.40, 0.88, 0.92, 0.18, 0.80, mats.quartz);
   addWallTilePanel(level1Group, 0.16, 2.38, 0.92, 1.62, 0.17, 0.195, mats.subwayTile, 0.81, 0.856); // Salpicadero ladrillo blanco 10.7x27cm Norte
   addWallTilePanel(level1Group, 0.155, 0.18, 0.92, 1.62, 0.18, 2.18, mats.subwayTile, 0.81, 0.856); // Salpicadero ladrillo blanco 10.7x27cm Oeste
-  // Muebles altos blancos HASTA EL TECHO sobre encimera norte (0.16..2.38) con encastre Campana FDV Class 60 bajo mueble (jamás sobre refrigeradora)
+  // Muebles altos blancos HASTA EL TECHO en L (Norte 0.16..2.38 + Oeste sobre lavadero 0.52..2.18) con encastre Campana FDV Class 60 bajo mueble (jamás sobre refrigeradora)
   addUpperCabinetRow(level1Group, 0.16, 1.30, 0.18, 0.52, 1.56, WALL_H - 0.035, "+Z", 3);
   addUpperCabinetRow(level1Group, 1.30, 1.90, 0.18, 0.52, 1.70, WALL_H - 0.035, "+Z", 2); // Mueble alto continuo sobre Campana FDV Class 60
   addUpperCabinetRow(level1Group, 1.90, 2.38, 0.18, 0.52, 1.56, WALL_H - 0.035, "+Z", 1);
+  addUpperCabinetRow(level1Group, 0.16, 0.50, 0.52, 2.18, 1.56, WALL_H - 0.035, "+X", 4); // Ala Oeste en L sobre lavadero (según proyección CAD acotado C-501)
   addBox(level1Group, 0.22, 1.28, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
   addBox(level1Group, 1.92, 2.34, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
+  addBox(level1Group, 0.22, 0.32, 1.54, 1.56, 0.54, 2.16, mats.warmLed);
   // Campana extractora oficial FDV Class 60 (bajo mueble, inox) + Encimera a Gas FDV Black 60 (4 hornillas + parrillas hierro fundido + perillas)
   addCampanaFDVClass60(level1Group, 1.60, 0.18, 1.56, 0);
   addEncimeraGasFDV60(level1Group, 1.60, 0.48, 0.92, 0);
-  // Lavadero inox 3D + grifería cuello de cisne
-  addBox(level1Group, 0.26, 0.68, 0.915, 0.93, 0.92, 1.46, mats.steel);
-  addBox(level1Group, 0.30, 0.64, 0.92, 0.935, 0.96, 1.42, mats.darkFrame);
-  const kFaucet = placeGroup(level1Group, 0.24, 0.93, 1.19, 0);
-  addPart(kFaucet, new THREE.CylinderGeometry(0.014, 0.016, 0.26, 8), mats.chrome, 0, 0.13, 0);
-  addPart(kFaucet, new THREE.BoxGeometry(0.14, 0.02, 0.02), mats.chrome, 0.07, 0.26, 0);
+  // Lavadero inox 3D (FDV Small Square / Tramontina Lavinia) + grifería monocomando cuello de cisne cromada
+  addLavaderoInox3D(level1Group, 0.50, 1.19, 0.92, Math.PI / 2, 0.48, 0.40, 0.17);
   // Refrigeradora 2 puertas inox con manijas y dispensador
   const fridgeG = placeGroup(level1Group, 2.86, 0.015, 0.51, 0);
   addPart(fridgeG, new THREE.BoxGeometry(0.76, 1.80, 0.62), mats.steel, 0, 0.90, 0);
@@ -1350,48 +1505,46 @@ export function createC501DuplexModel(THREE) {
   addBox(level2Group, 3.98, 4.06, 0.016, 0.095, 8.91, 10.21, mats.greyTile);
 
   // =========================================================================
-  // ZÓCALOS OFICIALES MEMORIA MIAMI (h=7cm SPC N1 | h=10cm Cerámico Baños/Cocina/Azotea)
+  // ZÓCALOS OFICIALES MEMORIA MIAMI (100% PEGADOS A MURO, CERO CRUCES DE PUERTAS)
   // =========================================================================
-  // N1 SPC (h = 0.07 m): Sala-Comedor, Pasillo, Estudio y Dormitorio Principal
-  addZocalo(level1Group, 0.15, 0.172, 2.35, 3.10, 0.07, mats.zocaloSPC);   // Oeste ingreso norte
-  addZocalo(level1Group, 0.15, 0.172, 4.05, 8.99, 0.07, mats.zocaloSPC);   // Oeste pasillo/escalera
-  addZocalo(level1Group, 3.37, 5.05, 2.35, 2.372, 0.07, mats.zocaloSPC);   // Norte Sala-Comedor
-  addZocalo(level1Group, 5.028, 5.05, 2.35, 2.95, 0.07, mats.zocaloSPC);   // Este pilastra Sala
-  addZocalo(level1Group, 5.028, 5.05, 5.35, 7.34, 0.07, mats.zocaloSPC);   // Este Estudio
-  addZocalo(level1Group, 2.17, 5.05, 5.33, 5.352, 0.07, mats.zocaloSPC);   // Sur Sala (hacia norte)
-  addZocalo(level1Group, 2.17, 5.05, 5.47, 5.492, 0.07, mats.zocaloSPC);   // Norte Estudio (hacia sur)
-  addZocalo(level1Group, 2.17, 5.05, 7.32, 7.342, 0.07, mats.zocaloSPC);   // Sur Estudio
-  addZocalo(level1Group, 2.028, 2.05, 7.46, 10.21, 0.07, mats.zocaloSPC);  // Pasillo hacia Dorm 1 (cara oeste de baños)
-  addZocalo(level1Group, 2.17, 5.05, 10.33, 10.352, 0.07, mats.zocaloSPC); // Norte Dorm 1
-  addZocalo(level1Group, 5.028, 5.05, 10.33, 13.28, 0.07, mats.zocaloSPC); // Este Dorm 1
-  addZocalo(level1Group, 0.75, 5.05, 13.258, 13.28, 0.07, mats.zocaloSPC); // Sur Dorm 1
-  // N1 Cerámico Marfil (h = 0.10 m) Cocina/Alacena + Cerámico Gris (h = 0.10 m) Baño 1 & Baño 2
-  addZocalo(level1Group, 3.52, 5.86, 0.85, 0.872, 0.10, mats.zocaloMarfil);
-  addZocalo(level1Group, 5.838, 5.86, 0.85, 2.23, 0.10, mats.zocaloMarfil);
-  addZocalo(level1Group, 3.52, 5.86, 2.208, 2.23, 0.10, mats.zocaloMarfil);
-  addZocalo(level1Group, 2.17, 3.64, 7.46, 7.482, 0.10, mats.zocaloGris);  // Baño 2
-  addZocalo(level1Group, 2.17, 3.64, 8.768, 8.79, 0.10, mats.zocaloGris);
-  addZocalo(level1Group, 2.17, 4.00, 8.91, 8.932, 0.10, mats.zocaloGris);  // Baño 1
-  addZocalo(level1Group, 2.17, 4.00, 10.188, 10.21, 0.10, mats.zocaloGris);
-  // N2 Cerámico Gris (h = 0.10 m): Terraza, Sala de Estar, Hall escalera y Baño Vis N2 + Marfil Lavandería
-  addZocalo(level2Group, 0.15, 0.172, 3.00, 5.35, 0.10, mats.zocaloGris);  // Oeste Terraza
-  addZocalo(level2Group, 5.028, 5.05, 5.47, 8.88, 0.10, mats.zocaloGris);  // Este Sala Estar N2
-  addZocalo(level2Group, 2.05, 5.05, 8.768, 8.79, 0.10, mats.zocaloGris);  // Sur Sala Estar N2
-  addZocalo(level2Group, 0.15, 0.172, 8.85, 10.21, 0.10, mats.zocaloGris); // Oeste llegada escalera N2
-  addZocalo(level2Group, 2.17, 4.00, 8.91, 8.932, 0.10, mats.zocaloGris);  // Baño Vis N2
-  addZocalo(level2Group, 2.17, 4.00, 10.188, 10.21, 0.10, mats.zocaloGris);
-  addZocalo(level2Group, 0.15, 2.76, 13.258, 13.28, 0.10, mats.zocaloMarfil); // Sur Lavandería N2
+  // N1 SPC (h = 0.07 m, espesor 1.2 cm): Sala-Comedor, Pasillo, Estudio y Dormitorio Principal
+  addZocalo(level1Group, 0.15, 0.162, 2.35, 3.10, 0.07, mats.zocaloSPC);   // Oeste ingreso norte (antes puerta)
+  addZocalo(level1Group, 0.15, 0.162, 4.05, 5.35, 0.07, mats.zocaloSPC);   // Oeste pasillo (hasta inicio escalera)
+  addZocalo(level1Group, 3.37, 5.05, 2.35, 2.362, 0.07, mats.zocaloSPC);   // Norte Sala-Comedor
+  addZocalo(level1Group, 5.038, 5.05, 2.35, 2.95, 0.07, mats.zocaloSPC);   // Este pilastra Sala
+  addZocalo(level1Group, 5.038, 5.05, 5.35, 7.34, 0.07, mats.zocaloSPC);   // Este Estudio
+  addZocalo(level1Group, 2.17, 5.05, 5.338, 5.35, 0.07, mats.zocaloSPC);   // Sur Sala (hacia norte)
+  addZocalo(level1Group, 2.17, 5.05, 5.47, 5.482, 0.07, mats.zocaloSPC);   // Norte Estudio (hacia sur)
+  addZocalo(level1Group, 2.17, 5.05, 7.328, 7.34, 0.07, mats.zocaloSPC);   // Sur Estudio
+  addZocalo(level1Group, 2.038, 2.05, 5.35, 6.45, 0.07, mats.zocaloSPC);   // Oeste tabique Estudio (antes puerta)
+  addZocalo(level1Group, 2.038, 2.05, 8.22, 9.45, 0.07, mats.zocaloSPC);   // Tramo sólido entre puertas B-2 y B-1 (CERO cruce de vanos)
+  addZocalo(level1Group, 2.17, 5.05, 10.33, 10.342, 0.07, mats.zocaloSPC); // Norte Dorm 1
+  addZocalo(level1Group, 5.038, 5.05, 10.33, 12.12, 0.07, mats.zocaloSPC); // Este Dorm 1 (hasta clóset Este)
+  addZocalo(level1Group, 0.75, 4.45, 13.268, 13.28, 0.07, mats.zocaloSPC); // Sur Dorm 1 (entre clóset W y clóset E)
+  // N1 Cerámico Marfil (h = 0.10 m) Alacena + Cerámico Gris (h = 0.10 m) Baño 1 & Baño 2
+  addZocalo(level1Group, 3.52, 5.86, 0.85, 0.862, 0.10, mats.zocaloMarfil);
+  addZocalo(level1Group, 5.848, 5.86, 0.85, 2.23, 0.10, mats.zocaloMarfil);
+  addZocalo(level1Group, 3.52, 5.86, 2.218, 2.23, 0.10, mats.zocaloMarfil);
+  addZocalo(level1Group, 2.17, 3.64, 7.46, 7.472, 0.10, mats.zocaloGris);  // Baño 2 Norte
+  addZocalo(level1Group, 2.17, 3.64, 8.778, 8.79, 0.10, mats.zocaloGris);  // Baño 2 Sur
+  addZocalo(level1Group, 2.17, 4.00, 8.91, 8.922, 0.10, mats.zocaloGris);  // Baño 1 Norte
+  addZocalo(level1Group, 2.17, 4.00, 10.198, 10.21, 0.10, mats.zocaloGris);// Baño 1 Sur
+  // N2 Cerámico Gris (h = 0.10 m): Terraza, Sala de Estar (respetando ducto), Hall escalera y Baño Vis N2 + Marfil Lavandería
+  addZocalo(level2Group, 0.15, 0.162, 3.00, 5.35, 0.10, mats.zocaloGris);  // Oeste Terraza
+  addZocalo(level2Group, 5.038, 5.05, 5.47, 7.46, 0.10, mats.zocaloGris);  // Este Sala Estar N2 (hasta ducto)
+  addZocalo(level2Group, 4.448, 4.46, 7.46, 8.79, 0.10, mats.zocaloGris);  // Cara Oeste Ducto Sala Estar N2
+  addZocalo(level2Group, 4.46, 5.05, 7.448, 7.46, 0.10, mats.zocaloGris);  // Cara Norte Ducto Sala Estar N2
+  addZocalo(level2Group, 2.05, 4.46, 8.778, 8.79, 0.10, mats.zocaloGris);  // Sur Sala Estar N2 (hasta ducto)
+  addZocalo(level2Group, 0.15, 0.162, 8.85, 10.21, 0.10, mats.zocaloGris); // Oeste llegada escalera N2
+  addZocalo(level2Group, 2.17, 4.00, 8.91, 8.922, 0.10, mats.zocaloGris);  // Baño Vis N2 Norte
+  addZocalo(level2Group, 2.17, 4.00, 10.198, 10.21, 0.10, mats.zocaloGris);// Baño Vis N2 Sur
+  addZocalo(level2Group, 0.15, 2.76, 13.268, 13.28, 0.10, mats.zocaloMarfil); // Sur Lavandería N2
   addDetailedVanity(level2Group, 2.62, 9.16, 0.84, 0);
   addDetailedToilet(level2Group, 3.38, 9.22, 0);
   addDetailedShower(level2Group, 4.02, 8.93, 10.19, 4.54, 10.20, "south");
 
-  // Lavandería N2: Lavarropa Trébol Amazonas 2.0 + Lavadora carga frontal + Secadora/Mueble
-  // 1) Lavarropa blanco con poza y tablero acanalado + grifería cromada
-  const lavG = placeGroup(level2Group, 0.50, 0.015, 11.15, 0);
-  addPart(lavG, new THREE.BoxGeometry(0.56, 0.84, 0.58), mats.porcelain, 0, 0.42, 0);
-  addPart(lavG, new THREE.BoxGeometry(0.42, 0.04, 0.44), mats.darkFrame, 0.02, 0.83, 0);
-  addPart(lavG, new THREE.CylinderGeometry(0.014, 0.014, 0.18, 8), mats.chrome, -0.22, 0.93, 0);
-  addPart(lavG, new THREE.BoxGeometry(0.14, 0.02, 0.02), mats.chrome, -0.15, 1.01, 0);
+  // Lavandería N2: Lavarropa Trébol Amazonas 2.0 Blanco 3D (poza honda + restregador acanalado + grifería cromada curva) + Lavadora + Secadora
+  addLavarropaAmazonas3D(level2Group, 0.43, 11.15, Math.PI / 2);
   // 2) Lavadora carga frontal (con ojo de buey vidrio oscuro y panel de control)
   const washG = placeGroup(level2Group, 0.50, 0.015, 11.90, 0);
   addPart(washG, new THREE.BoxGeometry(0.60, 0.85, 0.60), mats.closetWhite, 0, 0.425, 0);
