@@ -1086,10 +1086,11 @@ export function createD502DuplexModel(THREE) {
   addFloorBox(level2Group, 10.64, 14.54, 0.00, 0.24, 2.36, 3.42, mats.grass, 2.60, 2.60); // Zona central NE sobre Lavandería
   addFloorBox(level2Group, 10.72, 11.90, 0.00, 0.24, 3.42, 4.30, mats.grass, 2.60, 2.60); // Receso 1.30x0.92 m sobre ingreso Lavandería
   addWall(level2Group, 10.52, 10.64, 0.63, 3.12, 0.30, 0); // Muro jardinera 30 cm Oeste Jardín NE (separa Terraza)
-  // 3) Área Verde Este ENCAJONADA 1.70 × 3.69 m (muro 30 cm Oeste + muro 30 cm Norte escalonado 1.09 m sobre Lavandería!)
+  // 3) Área Verde Este 1.70 × 3.69 m (encajonada con sardinel 30 cm hacia Lavandería + MUROS COMPLETOS H = 2.50 m cerrando el norte 1.09 m + 1.82 m!)
   addFloorBox(level2Group, 14.66, 16.36, 0.00, 0.24, 2.48, 6.05, mats.grass, 2.60, 2.60);
-  addWall(level2Group, 14.54, 14.66, 2.36, 6.05, 0.30, 0); // Muro jardinera 30 cm Oeste Área Verde Este (junto a Lavandería)
-  addWall(level2Group, 14.54, 16.36, 2.36, 2.48, 0.30, 0); // Muro jardinera 30 cm Norte Área Verde Este (1.09 m al Norte de Lavandería)
+  addWall(level2Group, 14.54, 14.66, 3.54, 6.05, 0.30, 0);   // Sardinel jardinera 30 cm entre Lavandería y Área Verde Este
+  addWall(level2Group, 14.54, 14.66, 2.36, 3.54, WALL_H, 0); // MURO COMPLETO H=2.50 m quiebre 1.09 m Norte
+  addWall(level2Group, 14.54, 16.36, 2.36, 2.48, WALL_H, 0); // MURO COMPLETO H=2.50 m cierre Norte 1.82 m hasta muro Este!
   // Arbustos y palmeras ornamentales sobre el césped (yBase = 0.24 m)
   addGardenShrub(level2Group, 3.85, 0.39, 0.66, 0.24);
   addGardenShrub(level2Group, 8.65, 0.39, 0.66, 0.24);
@@ -1116,15 +1117,23 @@ export function createD502DuplexModel(THREE) {
   addBox(level2Group, 6.20, 7.15, 0.99, 1.03, 4.995, 5.045, mats.chrome);   // Pasamanos Sur-Oeste
   addBox(level2Group, 7.11, 7.16, 0.015, 1.02, 4.995, 5.045, mats.chrome);  // Poste término baranda en centro (x=7.14)
 
-  // Baño de Visita N2 (x = 8.25..10.60 [2.35 m], z = 3.12..4.90 [1.51+ m]) — SIN DUCHA (bowl sobreponer + grifería alta + inodoro pegado muro Norte)
+  // Baño Vis N2 COMPLETO 1:1 ACOTADO (2.35 × 1.51 m: ducha Este con doble mampara + enchape 30×60 + mocheta Sur para puerta Lavandería!)
   addWall(level2Group, 8.25, 10.72, 3.00, 3.12); // Muro Norte B-V N2
   addWall(level2Group, 8.25, 8.75, 3.12, 3.92);  // Ducto NW B-V N2
-  addWall(level2Group, 8.25, 9.05, 4.90, 5.02);  // Sur B-V N2 tramo Oeste (vano puerta centrado x=9.05..9.82)
-  addWall(level2Group, 9.82, 10.72, 4.90, 5.02); // Sur B-V N2 tramo Este
-  addWall(level2Group, 10.60, 10.72, 3.00, 5.16); // Este B-V N2 + jamba puerta Lavandería (hasta z=5.16)
-  addDoor(level2Group, 9.80, 4.90, 0.72, Math.PI / 2); // Puerta B-V N2 abierta 90° hacia adentro
-  addDetailedVanity(level2Group, 8.48, 4.42, 0.68, Math.PI / 2, true); // Bowl sobreponer + grifería alta cromada
-  addDetailedToilet(level2Group, 9.48, 3.425, 0);                      // Tanque 100% pegado muro Norte z=3.12
+  addWall(level2Group, 8.25, 9.02, 4.90, 5.02);  // Sur B-V N2 tramo Oeste (vano puerta x=9.02..9.74)
+  addWall(level2Group, 9.74, 10.72, 4.90, 5.02); // Sur B-V N2 tramo Este (cierra ducha)
+  addWall(level2Group, 10.60, 10.72, 3.00, 5.02); // Este B-V N2
+  addWall(level2Group, 9.92, 10.04, 5.02, 5.26); // Mocheta sobresaliente hacia Sur para recibir puerta de Lavandería (exacto acotado!)
+  addDoor(level2Group, 9.72, 4.90, 0.70, Math.PI / 2); // Puerta B-V N2 abre 90° hacia el lado de la ducha!
+  // Enchape 30×60 paredes Baño N2 + Sardinel + Ducha doble mampara Este + Ovalín + Inodoro
+  addWallTilePanel(level2Group, 8.75, 10.60, 0.02, WALL_H - 0.04, 3.12, 3.136, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level2Group, 10.584, 10.60, 0.02, WALL_H - 0.04, 3.12, 4.90, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level2Group, 9.74, 10.60, 0.02, WALL_H - 0.04, 4.884, 4.90, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level2Group, 8.25, 8.266, 0.02, WALL_H - 0.04, 3.92, 4.90, mats.bathWallTile, 1.20, 1.20);
+  addBox(level2Group, 9.74, 9.82, 0.016, 0.095, 3.12, 4.90, mats.greyTile); // Sardinel ducha Este B-V N2
+  addDetailedShowerCorner(level2Group, 9.78, 3.13, 4.89, 10.58, 4.00, "east"); // Doble mampara + regadera muro Este
+  addDetailedVanity(level2Group, 8.48, 4.42, 0.68, Math.PI / 2, false); // Ovalín empotrado (baño completo)
+  addDetailedToilet(level2Group, 9.26, 3.425, 0);                       // Tanque 100% pegado muro Norte z=3.12
 
   // LAVANDERÍA N2 100% CERRADA AL NORTE SEGÚN ACOTADO CAD (muros H = 2.50 m completos + puerta ingreso desde Pasillo!)
   // Tramo 1: Muro Norte de cierre sobre nicho terma (x = 10.72..12.02 [1.30 m], z = 4.30..4.42, H = 2.49 m — CERO HUECO!)
@@ -1135,8 +1144,8 @@ export function createD502DuplexModel(THREE) {
   addWall(level2Group, 11.90, 14.66, 3.42, 3.54, WALL_H, 0);
   // Ducto Oeste Lavandería (junto a nicho terma, x = 11.42..12.02, z = 4.42..5.02)
   addWall(level2Group, 11.42, 12.02, 4.42, 5.02, WALL_H, 0);
-  // Puerta de ingreso a Lavandería desde Pasillo (vano 1.00 m en x = 10.60, z = 5.16..6.05 -> abre 90° hacia Pasillo Oeste pegada a muro Sur!)
-  addDoor(level2Group, 10.60, 6.02, 0.88, Math.PI);
+  // Puerta de ingreso a Lavandería desde Pasillo (recibe en mocheta x=9.98, z=5.26 -> bisagra muro Sur z=6.02, abre 90° Oeste!)
+  addDoor(level2Group, 9.98, 6.02, 0.78, Math.PI);
   // 1 Lavadora (Oeste, contra muro Norte z=3.54, tambor mirando Sur +Z)
   addBox(level2Group, 12.15, 12.79, 0.02, 0.86, 3.56, 4.18, mats.darkFrame);
   const wDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.04, 18), mats.blackGlass);
@@ -1170,8 +1179,8 @@ export function createD502DuplexModel(THREE) {
   // Zócalos N2 (Cerámico Gris h = 10 cm, 1.2 cm espesor, pegados a muros sólidos sin cruzar puertas)
   addZocalo(level2Group, 2.30, 14.58, 6.038, 6.05, 0.10, mats.zocaloGris);  // Sur Estar + Pasillo + Lavandería
   addZocalo(level2Group, 2.30, 2.312, 0.72, 6.05, 0.10, mats.zocaloGris);   // Oeste Terraza + Estar
-  addZocalo(level2Group, 8.25, 9.05, 5.02, 5.032, 0.10, mats.zocaloGris);   // Exterior Sur B-V N2 tramo Oeste
-  addZocalo(level2Group, 9.82, 10.60, 5.02, 5.032, 0.10, mats.zocaloGris);  // Exterior Sur B-V N2 tramo Este
+  addZocalo(level2Group, 8.25, 9.02, 5.02, 5.032, 0.10, mats.zocaloGris);   // Exterior Sur B-V N2 tramo Oeste
+  addZocalo(level2Group, 10.04, 10.72, 5.02, 5.032, 0.10, mats.zocaloGris); // Exterior Sur B-V N2 tramo Este (desde mocheta)
   addZocalo(level2Group, 10.72, 11.42, 4.42, 4.432, 0.10, mats.zocaloGris); // Interior Norte nicho terma Lavandería
   addZocalo(level2Group, 12.02, 14.54, 3.54, 3.552, 0.10, mats.zocaloGris); // Interior Norte Lavandería
   addZocalo(level2Group, 8.75, 10.60, 3.12, 3.132, 0.10, mats.zocaloGris);  // Interior Norte B-V N2
