@@ -262,6 +262,8 @@ function makeMaterials(THREE, texs) {
     porcelainInner: new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.22, metalness: 0.06 }),
     quartz: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.22, metalness: 0.08 }),
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
+    blackFridge: new THREE.MeshStandardMaterial({ color: 0x1a1d21, roughness: 0.28, metalness: 0.36 }),
+    blackFridgeHandle: new THREE.MeshStandardMaterial({ color: 0x353b42, roughness: 0.22, metalness: 0.44 }),
     blackGlass: new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.12, metalness: 0.35 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xd0d6dc, roughness: 0.28, metalness: 0.38 }),
     inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.28, metalness: 0.35 }),
@@ -1281,11 +1283,36 @@ export function createC501DuplexModel(THREE) {
   addBox(level1Group, 0.78, 2.40, 0.88, 0.92, 0.18, 0.80, mats.quartz);
   addWallTilePanel(level1Group, 0.16, 2.38, 0.92, 1.62, 0.17, 0.195, mats.subwayTile, 0.81, 0.856); // Salpicadero ladrillo blanco 10.7x27cm Norte
   addWallTilePanel(level1Group, 0.155, 0.18, 0.92, 1.62, 0.18, 2.18, mats.subwayTile, 0.81, 0.856); // Salpicadero ladrillo blanco 10.7x27cm Oeste
-  // Muebles altos blancos HASTA EL TECHO en L (Norte 0.16..2.38 + Oeste sobre lavadero 0.52..2.18) con encastre Campana FDV Class 60 bajo mueble (jamás sobre refrigeradora)
+  // Nicho para Microondas empotrado en Muebles Altos + Microondas Línea Negra 3D + mueble alto blanco hasta el techo encima
+  function addNichoMicroondas3D(parent, x0, x1, z0, z1, y0, yTop, faceDir) {
+    const nichoH = 0.40;
+    const yMid = y0 + nichoH;
+    const t = 0.020;
+    addBox(parent, x0, x1, y0, y0 + t, z0, z1, mats.closetWhite);
+    addBox(parent, x0, x1, yMid - t, yMid, z0, z1, mats.closetWhite);
+    addBox(parent, x0, x1, y0 + t, yMid - t, z0, z0 + t, mats.closetWhite);
+    addBox(parent, x0, x1, y0 + t, yMid - t, z1 - t, z1, mats.closetWhite);
+    addBox(parent, x0, x0 + t, y0 + t, yMid - t, z0 + t, z1 - t, mats.closetWhite);
+    const mwW = (z1 - z0) - 0.085;
+    const mwD = (x1 - x0) - 0.035;
+    const mwH = 0.295;
+    const cz = (z0 + z1) * 0.5;
+    const cx = x1 - mwD * 0.5 - 0.008;
+    const mg = placeGroup(parent, cx, y0 + t, cz, Math.PI / 2);
+    addPart(mg, new THREE.BoxGeometry(mwW, mwH, mwD), mats.blackFridge, 0, mwH * 0.5, 0);
+    addPart(mg, new THREE.BoxGeometry(mwW * 0.68, mwH * 0.78, 0.014), mats.blackGlass, -mwW * 0.12, mwH * 0.5, mwD * 0.5 + 0.004);
+    addPart(mg, new THREE.BoxGeometry(0.012, mwH * 0.66, 0.022), mats.chrome, mwW * 0.23, mwH * 0.5, mwD * 0.5 + 0.012);
+    addPart(mg, new THREE.BoxGeometry(mwW * 0.20, 0.042, 0.012), mats.blackGlass, mwW * 0.36, mwH * 0.76, mwD * 0.5 + 0.004);
+    addPart(mg, new THREE.BoxGeometry(0.055, 0.016, 0.014), mats.warmLed, mwW * 0.36, mwH * 0.76, mwD * 0.5 + 0.006);
+    addPart(mg, new THREE.CylinderGeometry(0.016, 0.016, 0.018, 12), mats.chrome, mwW * 0.36, mwH * 0.34, mwD * 0.5 + 0.008, Math.PI / 2, 0, 0);
+    addUpperCabinetRow(parent, x0, x1, z0, z1, yMid, yTop, faceDir, 2);
+  }
+  // Muebles altos blancos HASTA EL TECHO en L (Norte 0.16..2.38 + Oeste sobre lavadero 0.52..1.56 + Nicho Microondas 1.56..2.18)
   addUpperCabinetRow(level1Group, 0.16, 1.30, 0.18, 0.52, 1.56, WALL_H - 0.035, "+Z", 3);
   addUpperCabinetRow(level1Group, 1.30, 1.90, 0.18, 0.52, 1.70, WALL_H - 0.035, "+Z", 2); // Mueble alto continuo sobre Campana FDV Class 60
   addUpperCabinetRow(level1Group, 1.90, 2.38, 0.18, 0.52, 1.56, WALL_H - 0.035, "+Z", 1);
-  addUpperCabinetRow(level1Group, 0.16, 0.50, 0.52, 2.18, 1.56, WALL_H - 0.035, "+X", 4); // Ala Oeste en L sobre lavadero (según proyección CAD acotado C-501)
+  addUpperCabinetRow(level1Group, 0.16, 0.50, 0.52, 1.56, 1.56, WALL_H - 0.035, "+X", 3); // Ala Oeste en L sobre lavadero
+  addNichoMicroondas3D(level1Group, 0.16, 0.52, 1.56, 2.18, 1.56, WALL_H - 0.035, "+X");   // Nicho + Microondas Línea Negra al extremo sur del ala Oeste
   addBox(level1Group, 0.22, 1.28, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
   addBox(level1Group, 1.92, 2.34, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
   addBox(level1Group, 0.22, 0.32, 1.54, 1.56, 0.54, 2.16, mats.warmLed);
@@ -1294,13 +1321,31 @@ export function createC501DuplexModel(THREE) {
   addEncimeraGasFDV60(level1Group, 1.60, 0.48, 0.92, 0);
   // Lavadero inox 3D (FDV Small Square / Tramontina Lavinia) + grifería monocomando cuello de cisne cromada
   addLavaderoInox3D(level1Group, 0.50, 1.19, 0.92, Math.PI / 2, 0.48, 0.40, 0.17);
-  // Refrigeradora 2 puertas inox con manijas y dispensador
-  const fridgeG = placeGroup(level1Group, 2.86, 0.015, 0.51, 0);
-  addPart(fridgeG, new THREE.BoxGeometry(0.76, 1.80, 0.62), mats.steel, 0, 0.90, 0);
-  addPart(fridgeG, new THREE.BoxGeometry(0.015, 1.76, 0.02), mats.darkFrame, 0, 0.90, 0.31);
-  addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome, -0.05, 1.02, 0.325);
-  addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome,  0.05, 1.02, 0.325);
-  addPart(fridgeG, new THREE.BoxGeometry(0.16, 0.24, 0.02), mats.blackGlass, -0.19, 1.12, 0.31);
+  // Refrigeradora Oficial Línea Negra MIAMI (French Door + Freezer inferior negro satinado con dispensador y tiradores)
+  function addRefriNegra3D(parent, cx, cz, rotY = 0, W = 0.76, H = 1.80, D = 0.64) {
+    const g = placeGroup(parent, cx, 0.015, cz, rotY);
+    const bodyD = D - 0.055;
+    const doorT = 0.048;
+    const fz = D * 0.5 - doorT * 0.5;
+    addPart(g, new THREE.BoxGeometry(W, H, bodyD), mats.blackFridge, 0, H * 0.5, -0.027);
+    addPart(g, new THREE.BoxGeometry(W - 0.01, H - 0.02, 0.012), mats.blackGlass, 0, H * 0.5, fz - doorT * 0.5 - 0.002);
+    const upH = H - 0.63;
+    const doorW = (W - 0.016) * 0.5;
+    addPart(g, new THREE.BoxGeometry(doorW, upH, doorT), mats.blackFridge, -(doorW * 0.5 + 0.008), 0.63 + upH * 0.5, fz);
+    addPart(g, new THREE.BoxGeometry(doorW, upH, doorT), mats.blackFridge,  (doorW * 0.5 + 0.008), 0.63 + upH * 0.5, fz);
+    addPart(g, new THREE.BoxGeometry(W, 0.57, doorT), mats.blackFridge, 0, 0.325, fz);
+    const hZ = D * 0.5 + 0.022;
+    for (const sx of [-0.045, 0.045]) {
+      addPart(g, new THREE.CylinderGeometry(0.009, 0.009, 0.54, 10), mats.blackFridgeHandle, sx, 1.14, hZ);
+      addPart(g, new THREE.BoxGeometry(0.014, 0.016, 0.026), mats.blackFridgeHandle, sx, 1.38, D * 0.5 + 0.010);
+      addPart(g, new THREE.BoxGeometry(0.014, 0.016, 0.026), mats.blackFridgeHandle, sx, 0.90, D * 0.5 + 0.010);
+    }
+    addPart(g, new THREE.CylinderGeometry(0.009, 0.009, W * 0.68, 10), mats.blackFridgeHandle, 0, 0.535, hZ, 0, 0, Math.PI / 2);
+    addPart(g, new THREE.BoxGeometry(0.15, 0.25, 0.012), mats.blackGlass, -W * 0.25, 1.18, D * 0.5 + 0.002);
+    addPart(g, new THREE.BoxGeometry(0.08, 0.014, 0.014), mats.chrome, -W * 0.25, 1.28, D * 0.5 + 0.004);
+    return g;
+  }
+  addRefriNegra3D(level1Group, 2.86, 0.51, 0, 0.76, 1.80, 0.64);
   // Barra desayuno sur de cocina + tira LED + 2 banquetas detalladas + plantita
   addBox(level1Group, 0.78, 2.42, 0.015, 0.88, 1.78, 2.25, mats.oakWood);
   addBox(level1Group, 0.78, 2.44, 0.88, 0.93, 1.76, 2.34, mats.quartz);

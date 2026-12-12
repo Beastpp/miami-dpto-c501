@@ -264,6 +264,8 @@ function makeMaterials(THREE, texs) {
     porcelainInner: new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.22, metalness: 0.06 }),
     quartz: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.22, metalness: 0.08 }),
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
+    blackFridge: new THREE.MeshStandardMaterial({ color: 0x1a1d21, roughness: 0.28, metalness: 0.36 }),
+    blackFridgeHandle: new THREE.MeshStandardMaterial({ color: 0x353b42, roughness: 0.22, metalness: 0.44 }),
     blackGlass: new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.12, metalness: 0.35 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xd0d6dc, roughness: 0.28, metalness: 0.38 }),
     inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.28, metalness: 0.35 }),
@@ -1208,28 +1210,26 @@ export function createB504DuplexModel(THREE) {
   addBox(level1Group, 9.35, 10.30, 0.00, WALL_H, 2.45, 2.95, mats.wallBody);
   addBox(level1Group, 9.35, 10.30, WALL_H - 0.035, WALL_H, 2.45, 2.95, mats.wallCap);
 
-  // 5) Escalera en U N1 -> N2 (x: 13.33..15.23, z: 1.45..3.25)
-  // Tramo 1 (pasos 1..6 subiendo hacia +X en z: 1.45..2.35)
+  // 5) Escalera en U N1 -> N2 exacta según CAD acotado (hueco abierto x: 13.33..15.23 [1.90m], z: 1.45..3.25 [1.80m])
+  // Tramo 1 (pasos 1..5 subiendo hacia +X en z: 1.45..2.33, 5 huellas de 0.25 m = 13.33..14.58)
   const riser = FLOOR_H / 15;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     const yTop = (i + 1) * riser;
     const x0 = 13.33 + i * 0.25;
-    addBox(level1Group, x0, x0 + 0.26, Math.max(0, yTop - 0.16), yTop, 1.45, 2.33, mats.oakWood);
+    addBox(level1Group, x0, x0 + 0.255, Math.max(0, yTop - 0.16), yTop, 1.45, 2.33, mats.oakWood);
   }
-  // Descanso Este (pasos 7..9 en x: 14.83..15.23 + giro 14.33..15.23)
-  addBox(level1Group, 14.33, 15.23, 6 * riser, 7 * riser, 1.45, 2.33, mats.oakWood);
-  addBox(level1Group, 14.33, 15.23, 7 * riser, 8 * riser, 2.33, 2.78, mats.oakWood);
-  addBox(level1Group, 14.33, 15.23, 8 * riser, 9 * riser, 2.78, 3.25, mats.oakWood);
-  // Tramo 2 (pasos 10..15 subiendo hacia -X en z: 2.37..3.25)
-  for (let i = 0; i < 6; i++) {
+  // Giro / Descanso Este (pasos 6..9 en x: 14.58..15.23, 0.65 m exactos)
+  addBox(level1Group, 14.58, 15.23, 5 * riser, 6 * riser, 1.45, 2.08, mats.oakWood);
+  addBox(level1Group, 14.58, 15.23, 6 * riser, 7 * riser, 2.08, 2.35, mats.oakWood);
+  addBox(level1Group, 14.58, 15.23, 7 * riser, 8 * riser, 2.35, 2.78, mats.oakWood);
+  addBox(level1Group, 14.58, 15.23, 8 * riser, 9 * riser, 2.78, 3.25, mats.oakWood);
+  // Tramo 2 (pasos 10..14 subiendo hacia -X en z: 2.37..3.25, 5 huellas de 0.25 m = 14.58..13.33; paso 15 desemboca directo en losa N2 x=13.33)
+  for (let i = 0; i < 5; i++) {
     const stepNum = 10 + i;
     const yTop = stepNum * riser;
-    const x1 = 14.33 - i * 0.25;
-    addBox(level1Group, x1 - 0.26, x1, Math.max(0, yTop - 0.16), yTop, 2.37, 3.25, mats.oakWood);
+    const x1 = 14.58 - i * 0.25;
+    addBox(level1Group, x1 - 0.255, x1, Math.max(0, yTop - 0.16), yTop, 2.37, 3.25, mats.oakWood);
   }
-  // Baranda central separadora de tramos
-  addBox(level1Group, 13.33, 14.33, 0.70, 2.15, 2.33, 2.37, mats.glass);
-  addBox(level1Group, 13.33, 14.33, 2.13, 2.17, 2.32, 2.38, mats.darkFrame);
 
   // =========================================================================
   // MOBILIARIO NIVEL 1 (DETALLADO, HOLGADO Y 100% FIEL AL ACOTADO)
@@ -1294,19 +1294,68 @@ export function createB504DuplexModel(THREE) {
   addDetailedToilet(level1Group, 9.24, 3.40, -Math.PI / 2);       // Tanque en muro Este (x=9.55), mirando al Oeste
 
   // Cocina (U con barra desayuno + 3 banquetas hacia Sala-Comedor)
-  // Refrigeradora inox al norte (SIN mueble alto encima)
-  const fridgeG = placeGroup(level1Group, 10.02, 0.015, 3.45, Math.PI / 2);
-  addPart(fridgeG, new THREE.BoxGeometry(0.74, 1.80, 0.62), mats.steel, 0, 0.90, 0);
-  addPart(fridgeG, new THREE.BoxGeometry(0.015, 1.76, 0.02), mats.darkFrame, 0, 0.90, 0.31);
-  addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome, -0.05, 1.02, 0.325);
-  addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome,  0.05, 1.02, 0.325);
+  // Refrigeradora Oficial Línea Negra MIAMI (French Door + Freezer inferior negro satinado, SIN mueble alto encima)
+  function addRefriNegra3D(parent, cx, cz, rotY = 0, W = 0.74, H = 1.80, D = 0.64) {
+    const g = placeGroup(parent, cx, 0.015, cz, rotY);
+    const bodyD = D - 0.055;
+    const doorT = 0.048;
+    const fz = D * 0.5 - doorT * 0.5;
+    addPart(g, new THREE.BoxGeometry(W, H, bodyD), mats.blackFridge, 0, H * 0.5, -0.027);
+    addPart(g, new THREE.BoxGeometry(W - 0.01, H - 0.02, 0.012), mats.blackGlass, 0, H * 0.5, fz - doorT * 0.5 - 0.002);
+    const upH = H - 0.63;
+    const doorW = (W - 0.016) * 0.5;
+    addPart(g, new THREE.BoxGeometry(doorW, upH, doorT), mats.blackFridge, -(doorW * 0.5 + 0.008), 0.63 + upH * 0.5, fz);
+    addPart(g, new THREE.BoxGeometry(doorW, upH, doorT), mats.blackFridge,  (doorW * 0.5 + 0.008), 0.63 + upH * 0.5, fz);
+    addPart(g, new THREE.BoxGeometry(W, 0.57, doorT), mats.blackFridge, 0, 0.325, fz);
+    const hZ = D * 0.5 + 0.022;
+    for (const sx of [-0.045, 0.045]) {
+      addPart(g, new THREE.CylinderGeometry(0.009, 0.009, 0.54, 10), mats.blackFridgeHandle, sx, 1.14, hZ);
+      addPart(g, new THREE.BoxGeometry(0.014, 0.016, 0.026), mats.blackFridgeHandle, sx, 1.38, D * 0.5 + 0.010);
+      addPart(g, new THREE.BoxGeometry(0.014, 0.016, 0.026), mats.blackFridgeHandle, sx, 0.90, D * 0.5 + 0.010);
+    }
+    addPart(g, new THREE.CylinderGeometry(0.009, 0.009, W * 0.68, 10), mats.blackFridgeHandle, 0, 0.535, hZ, 0, 0, Math.PI / 2);
+    addPart(g, new THREE.BoxGeometry(0.15, 0.25, 0.012), mats.blackGlass, -W * 0.25, 1.18, D * 0.5 + 0.002);
+    addPart(g, new THREE.BoxGeometry(0.08, 0.014, 0.014), mats.chrome, -W * 0.25, 1.28, D * 0.5 + 0.004);
+    return g;
+  }
+  addRefriNegra3D(level1Group, 10.02, 3.45, Math.PI / 2, 0.74, 1.80, 0.64);
   // Mueble bajo oeste madera modulado + salpicadero enchape ladrillo 10.7x27cm + cuarzo + Encimera a Gas FDV Black 60 + muebles altos blancos HASTA EL TECHO con Campana FDV Class 60
   addLowerCabinetRow(level1Group, 9.69, 10.29, 4.02, 7.03, 0.015, 0.88, "+X", 5, 4);
   addBox(level1Group, 9.69, 10.31, 0.88, 0.92, 4.02, 7.03, mats.quartz);
   addWallTilePanel(level1Group, 9.67, 9.695, 0.92, 1.62, 4.02, 6.45, mats.subwayTile, 0.81, 0.856); // Salpicadero ladrillo blanco 10.7x27cm
+  // Nicho para Microondas empotrado en Muebles Altos + Microondas Línea Negra 3D + mueble alto blanco hasta el techo encima
+  function addNichoMicroondas3D(parent, x0, x1, z0, z1, y0, yTop, faceDir) {
+    const nichoH = 0.40;
+    const yMid = y0 + nichoH;
+    const t = 0.020;
+    const isXFace = (faceDir === "+X" || faceDir === "-X");
+    addBox(parent, x0, x1, y0, y0 + t, z0, z1, mats.closetWhite);
+    addBox(parent, x0, x1, yMid - t, yMid, z0, z1, mats.closetWhite);
+    if (isXFace) {
+      addBox(parent, x0, x1, y0 + t, yMid - t, z0, z0 + t, mats.closetWhite);
+      addBox(parent, x0, x1, y0 + t, yMid - t, z1 - t, z1, mats.closetWhite);
+      const bx0 = faceDir === "+X" ? x0 : x1 - t;
+      addBox(parent, bx0, bx0 + t, y0 + t, yMid - t, z0 + t, z1 - t, mats.closetWhite);
+      const mwW = (z1 - z0) - 0.085;
+      const mwD = (x1 - x0) - 0.035;
+      const mwH = 0.295;
+      const cz = (z0 + z1) * 0.5;
+      const cx = faceDir === "+X" ? (x1 - mwD * 0.5 - 0.008) : (x0 + mwD * 0.5 + 0.008);
+      const rotY = faceDir === "+X" ? Math.PI / 2 : -Math.PI / 2;
+      const mg = placeGroup(parent, cx, y0 + t, cz, rotY);
+      addPart(mg, new THREE.BoxGeometry(mwW, mwH, mwD), mats.blackFridge, 0, mwH * 0.5, 0);
+      addPart(mg, new THREE.BoxGeometry(mwW * 0.68, mwH * 0.78, 0.014), mats.blackGlass, -mwW * 0.12, mwH * 0.5, mwD * 0.5 + 0.004);
+      addPart(mg, new THREE.BoxGeometry(0.012, mwH * 0.66, 0.022), mats.chrome, mwW * 0.23, mwH * 0.5, mwD * 0.5 + 0.012);
+      addPart(mg, new THREE.BoxGeometry(mwW * 0.20, 0.042, 0.012), mats.blackGlass, mwW * 0.36, mwH * 0.76, mwD * 0.5 + 0.004);
+      addPart(mg, new THREE.BoxGeometry(0.055, 0.016, 0.014), mats.warmLed, mwW * 0.36, mwH * 0.76, mwD * 0.5 + 0.006);
+      addPart(mg, new THREE.CylinderGeometry(0.016, 0.016, 0.018, 12), mats.chrome, mwW * 0.36, mwH * 0.34, mwD * 0.5 + 0.008, Math.PI / 2, 0, 0);
+    }
+    addUpperCabinetRow(parent, x0, x1, z0, z1, yMid, yTop, faceDir, 2);
+  }
   addUpperCabinetRow(level1Group, 9.69, 10.03, 4.02, 4.83, 1.56, WALL_H - 0.035, "+X", 2);
   addUpperCabinetRow(level1Group, 9.69, 10.03, 4.83, 5.43, 1.70, WALL_H - 0.035, "+X", 2);
-  addUpperCabinetRow(level1Group, 9.69, 10.03, 5.43, 6.42, 1.56, WALL_H - 0.035, "+X", 2);
+  addUpperCabinetRow(level1Group, 9.69, 10.03, 5.43, 5.80, 1.56, WALL_H - 0.035, "+X", 1);
+  addNichoMicroondas3D(level1Group, 9.69, 10.05, 5.80, 6.42, 1.56, WALL_H - 0.035, "+X");
   addBox(level1Group, 9.75, 9.95, 1.54, 1.56, 4.06, 4.81, mats.warmLed);
   addBox(level1Group, 9.75, 9.95, 1.54, 1.56, 5.45, 6.38, mats.warmLed);
   // Encimera a Gas FDV Black 60 (4 hornillas + parrillas hierro fundido + perillas) + Campana FDV Class 60 bajo mueble
@@ -1399,10 +1448,11 @@ export function createB504DuplexModel(THREE) {
   addBox(level2Group, 15.23, 15.38, -0.16, 0.00, 1.45, 3.25, mats.slabEdge);  // Borde este junto a hueco
   addBox(level2Group, 13.33, 15.38, -0.16, 0.00, 3.25, 7.17, mats.slabEdge);  // Sala Estar + jardinera sur
 
-  // Acabados de piso Nivel 2 (100% porcelanato gris 60x60 en Terraza, Sala Estar, Lavandería y Baño Visita)
-  addFloorBox(level2Group, 8.45, 15.23, 0.00, 0.015, 0.15, 1.45, mats.greyTile, 2.40, 2.40);   // Lavandería N + hall N2
-  addFloorBox(level2Group, 8.45, 13.33, 0.00, 0.015, 1.45, 2.91, mats.greyTile, 2.40, 2.40);   // Lavandería + Baño Visita + desembarco
-  addFloorBox(level2Group, 4.30, 15.23, 0.00, 0.015, 2.91, 6.23, mats.greyTile, 2.40, 2.40);   // Terraza + Sala de Estar (100% porcelanato!)
+  // Acabados de piso Nivel 2 (100% porcelanato gris 60x60 respetando 100% ABIERTO el hueco de escalera x:13.33..15.23, z:1.45..3.25)
+  addFloorBox(level2Group, 8.45, 15.23, 0.00, 0.015, 0.15, 1.45, mats.greyTile, 2.40, 2.40);   // Lavandería N + hall norte escalera
+  addFloorBox(level2Group, 8.45, 13.33, 0.00, 0.015, 1.45, 2.91, mats.greyTile, 2.40, 2.40);   // Lavandería + Baño Visita + hall desembarco Oeste
+  addFloorBox(level2Group, 4.30, 13.33, 0.00, 0.015, 2.91, 3.25, mats.greyTile, 2.40, 2.40);   // Franja Terraza + llegada escalera (SE DETIENE en x=13.33, CERO mayólica en el hueco)
+  addFloorBox(level2Group, 4.30, 15.23, 0.00, 0.015, 3.25, 6.23, mats.greyTile, 2.40, 2.40);   // Terraza + Sala de Estar Sur (inicia exacto en z=3.25)
 
   // Área Verde (+0.18 m elevado con sardinel perimetral)
   addFloorBox(level2Group, 0.15, 8.33, 0.00, 0.18, 0.15, 2.91, mats.grass, 2.60, 2.60);        // Área Verde Norte-Oeste
@@ -1448,11 +1498,19 @@ export function createB504DuplexModel(THREE) {
   addWindowSegment(level2Group, 12.21, 12.33, 3.03, 6.23, 0.04, WALL_H, 3);
   addWindowSegment(level2Group, 12.21, 15.23, 6.23, 6.35, 0.04, WALL_H, 3);
 
-  // Baranda cristal templado rodeando el hueco de escalera N2 (3 lados cerrados, 100% abierto al Oeste en x=13.33 para desembarco)
-  addBox(level2Group, 13.33, 15.23, 0.02, 1.00, 1.43, 1.47, mats.glass);  // Norte hueco
-  addBox(level2Group, 13.33, 15.23, 0.99, 1.03, 1.42, 1.48, mats.chrome);
-  addBox(level2Group, 13.33, 15.23, 0.02, 1.00, 3.23, 3.27, mats.glass);  // Sur hueco
-  addBox(level2Group, 13.33, 15.23, 0.99, 1.03, 3.22, 3.28, mats.chrome);
+  // Baranda cristal templado + pasamanos inox en Nivel 2 rodeando el hueco de escalera (x:13.33..15.23, z:1.45..3.25):
+  // - Lado Norte (z=1.45, x=13.33..15.23) + Intersección en L en lado Oeste mitad Norte (x=13.33, z=1.45..2.35 sobre Tramo 1)
+  // - Lado Oeste mitad Sur (x=13.33, z=2.35..3.25) 100% ABIERTO para desembarco directo del último peldaño al N2
+  // - Lado Sur (z=3.25, x=13.33..15.23) separando el hueco de la Sala de Estar N2
+  addBox(level2Group, 13.33, 15.23, 0.02, 1.00, 1.43, 1.47, mats.glass);  // Cristal Norte hueco
+  addBox(level2Group, 13.31, 15.23, 0.99, 1.03, 1.42, 1.48, mats.chrome); // Pasamanos Norte
+  addBox(level2Group, 13.31, 13.35, 0.02, 1.00, 1.45, 2.35, mats.glass);  // Cristal Oeste (protege caída sobre Tramo 1, intersecta en L con Norte)
+  addBox(level2Group, 13.30, 13.36, 0.99, 1.03, 1.42, 2.36, mats.chrome); // Pasamanos Oeste (mitad Norte)
+  addBox(level2Group, 13.30, 13.36, 0.02, 1.02, 1.42, 1.48, mats.chrome); // Parante esquina NW (intersección L)
+  addBox(level2Group, 13.30, 13.36, 0.02, 1.02, 2.32, 2.38, mats.chrome); // Parante remate inicio acceso escalera
+  addBox(level2Group, 13.33, 15.23, 0.02, 1.00, 3.23, 3.27, mats.glass);  // Cristal Sur hueco
+  addBox(level2Group, 13.31, 15.23, 0.99, 1.03, 3.22, 3.28, mats.chrome); // Pasamanos Sur
+  addBox(level2Group, 13.30, 13.36, 0.02, 1.02, 3.22, 3.28, mats.chrome); // Parante esquina SW (remate junto a desembarco abierto)
 
   // Techo semitransparente opcional (techa Lavandería, Baño Visita y Sala de Estar)
   addBox(roofGroup, 8.33, 15.38, WALL_H, WALL_H + 0.08, 0.00, 3.03, mats.roofGlass);
