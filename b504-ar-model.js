@@ -1550,7 +1550,7 @@ export function createB504DuplexModel(THREE) {
   addBox(level2Group, 12.80, 15.05, 0.015, 0.03, 4.10, 6.00, mats.rug);
   addDetailedSofa(level2Group, 14.68, 5.10, 1.76, 0.80, Math.PI / 2);
   addDetailedCoffeeTable(level2Group, 13.68, 5.10, 0.26, 0.44, 0.36);
-  addDetailedArmchair(level2Group, 13.05, 3.92, -Math.PI * 0.82);
+  addDetailedArmchair(level2Group, 13.05, 3.92, -Math.PI * 0.72);
 
   // Terraza N2: Zona Lounge Oeste (frente a frente alrededor de mesa de centro) + Parrilla Kamado + Comedor Exterior 4 personas
   addDetailedSofa(level2Group, 6.08, 5.28, 1.88, 0.82, 0, mats.fabricCream, mats.fabricWarm); // Sofá exterior mirando al Norte (-Z)

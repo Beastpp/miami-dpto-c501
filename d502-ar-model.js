@@ -967,31 +967,31 @@ export function createD502DuplexModel(THREE) {
     addBox(level1Group, 7.14, 8.11, yTop - 0.035, yTop, z0, z1 + 0.015, mats.oakWood);
   }
 
-  // Dormitorios N1
-  // Dorm 2 (x = 8.25..10.60, z = 0.15..2.88): cama respaldada muro Oeste, velador Sur
-  addDetailedBed(level1Group, 9.26, 1.02, 1.18, 1.92, -Math.PI / 2, "left");
-  // Dorm 3 (x = 10.72..13.04, z = 0.15..2.33): cama respaldada muro Este, velador Sur
-  addDetailedBed(level1Group, 12.02, 0.96, 1.16, 1.92, Math.PI / 2, "right");
-  // Dorm Principal (x = 13.76..16.36, z = 0.15..4.13): cama Queen respaldada muro Este + 2 veladores
+  // Dormitorios N1 (100% dentro de muros y veladores hacia lado interior Sur)
+  // Dorm 2 (x = 8.25..10.60, z = 0.15..2.88): cama respaldada muro Oeste x=8.25, velador lado Sur ("right" con rotY=-PI/2)
+  addDetailedBed(level1Group, 9.34, 1.00, 1.18, 1.92, -Math.PI / 2, "right");
+  // Dorm 3 (x = 10.72..13.04, z = 0.15..2.33): cama respaldada muro Este x=13.04, velador lado Sur ("left" con rotY=+PI/2)
+  addDetailedBed(level1Group, 11.96, 0.98, 1.16, 1.92, Math.PI / 2, "left");
+  // Dorm Principal (x = 13.76..16.36, z = 0.15..4.13): cama Queen respaldada muro Este x=16.36 + 2 veladores
   addBox(level1Group, 14.02, 16.24, 0.015, 0.024, 0.85, 3.45, mats.rug);
-  addDetailedBed(level1Group, 15.26, 2.15, 1.62, 2.02, Math.PI / 2, "both");
+  addDetailedBed(level1Group, 15.22, 2.15, 1.62, 2.02, Math.PI / 2, "both");
 
   // Sala - Comedor N1 (x = 2.30..5.71, z = 0.15..6.05)
   addBox(level1Group, 3.15, 5.45, 0.015, 0.024, 0.35, 2.85, mats.rug);
   // Sofá 3 cuerpos respaldado al Norte (z=0.58) mirando +Z Sur (rotY = Math.PI -> respaldo en -Z Norte, asiento +Z Sur!)
   addDetailedSofa(level1Group, 4.30, 0.72, 2.12, 0.84, Math.PI);
   addDetailedCoffeeTable(level1Group, 4.30, 1.88, 0.52, 0.28, 0.36);
-  addDetailedArmchair(level1Group, 3.25, 2.48, -Math.PI * 0.24, mats.fabricCream);
-  // Comedor redondo 4 sillas Sur
+  addDetailedArmchair(level1Group, 3.25, 2.48, -Math.PI * 0.33, mats.fabricCream); // Mira NE hacia mesa centro y sofá
+  // Comedor redondo 4 sillas Sur (cada silla mirando 100% al centro de la mesa!)
   const dtX = 4.22, dtZ = 4.52;
   const dTop = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.045, 28), mats.oakWood);
   dTop.position.set(px(dtX), 0.76, pz(dtZ)); level1Group.add(dTop);
   const dPed = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.24, 0.74, 18), mats.walnutWood);
   dPed.position.set(px(dtX), 0.37, pz(dtZ)); level1Group.add(dPed);
-  addDetailedDiningChair(level1Group, dtX - 0.50, dtZ - 0.50,  Math.PI * 0.75);
-  addDetailedDiningChair(level1Group, dtX + 0.50, dtZ - 0.50, -Math.PI * 0.75);
-  addDetailedDiningChair(level1Group, dtX - 0.50, dtZ + 0.50,  Math.PI * 0.25);
-  addDetailedDiningChair(level1Group, dtX + 0.50, dtZ + 0.50, -Math.PI * 0.25);
+  addDetailedDiningChair(level1Group, dtX - 0.50, dtZ - 0.50, -Math.PI * 0.75); // NW -> mira SE
+  addDetailedDiningChair(level1Group, dtX + 0.50, dtZ - 0.50,  Math.PI * 0.75); // NE -> mira SW
+  addDetailedDiningChair(level1Group, dtX - 0.50, dtZ + 0.50, -Math.PI * 0.25); // SW -> mira NE
+  addDetailedDiningChair(level1Group, dtX + 0.50, dtZ + 0.50,  Math.PI * 0.25); // SE -> mira NW
   addDetailedPlant(level1Group, 2.75, 5.56, 0.78, 0.02);
 
   // Zócalos N1 (1.2 cm, 100% pegados a muro, cero cruces de puertas o escalera)

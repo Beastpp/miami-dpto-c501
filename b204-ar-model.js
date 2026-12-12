@@ -1369,10 +1369,10 @@ export function createB204FlatModel(THREE) {
   const dPed = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.24, 0.74, 18), mats.walnutWood);
   dPed.position.set(px(dtX), 0.37, pz(dtZ));
   furnitureGroup.add(dPed);
-  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ - 0.52, Math.PI * 0.75);
-  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ - 0.52, -Math.PI * 0.75);
-  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ + 0.52, Math.PI * 0.25);
-  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ + 0.52, -Math.PI * 0.25);
+  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ - 0.52, -Math.PI * 0.75); // NW -> mira SE hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ - 0.52,  Math.PI * 0.75); // NE -> mira SW hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ + 0.52, -Math.PI * 0.25); // SW -> mira NE hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ + 0.52,  Math.PI * 0.25); // SE -> mira NW hacia mesa
 
   addBox(furnitureGroup, 12.68, 15.05, 0.015, 0.024, 2.75, 5.38, mats.rug);
   addDetailedSofa(furnitureGroup, 14.72, 4.25, 2.15, 0.86, Math.PI / 2);       // Respaldo contra muro Este, mirando al Oeste (TV)

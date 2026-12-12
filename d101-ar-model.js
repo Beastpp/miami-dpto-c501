@@ -8,7 +8,7 @@
  */
 
 const CX = 6.86;   // Centro en X (0.00..13.72)
-const CZ = 4.225;  // Centro en Z (0.00..8.45)
+const CZ = 4.30;   // Centro en Z (0.00..8.60 -> 0.15+1.99+6.26+0.20 = 8.60 m exactos CAD)
 const WALL_H = 2.49;
 
 function makeCanvasTex(width, height, drawFn, repeatX = 1, repeatY = 1) {
@@ -896,9 +896,9 @@ export function createD101FlatModel(THREE) {
   }
 
   // =========================================================================
-  // 1. LOSA BASE Y PISOS ACABADOS (1:1 CAD D-101 · 13.72 × 8.45 m)
+  // 1. LOSA BASE Y PISOS ACABADOS (1:1 CAD D-101 · 13.72 × 8.60 m)
   // =========================================================================
-  addBox(level1Group, 0.00, 13.72, -0.14, 0.00, 0.00, 8.45, mats.slabEdge);
+  addBox(level1Group, 0.00, 13.72, -0.14, 0.00, 0.00, 8.60, mats.slabEdge);
 
   // Terraza Norte Privada (Porcelanato Gris 60x60)
   addFloorBox(level1Group, 0.15, 13.57, 0.00, 0.015, 0.15, 2.26, mats.greyTile, 2.40, 2.40);
@@ -907,11 +907,11 @@ export function createD101FlatModel(THREE) {
     addBox(level1Group, dx - 0.06, dx + 0.06, 0.014, 0.020, 1.12, 1.24, mats.chrome);
   }
 
-  // Piso SPC Roble Natural fotorrealista 1:1 en todo el cuerpo interior
-  addFloorBox(level1Group, 0.15, 13.57, 0.00, 0.014, 2.26, 8.25, mats.woodFloor, 2.40, 2.16);
+  // Piso SPC Roble Natural fotorrealista 1:1 en todo el cuerpo interior (z = 2.26..8.40 -> 6.26 m exactos CAD)
+  addFloorBox(level1Group, 0.15, 13.57, 0.00, 0.014, 2.26, 8.40, mats.woodFloor, 2.40, 2.16);
 
-  // Porcelanato Gris 60x60 en Baño Principal (B-P) y Baño Secundario (B-2)
-  addFloorBox(level1Group, 0.15, 3.52, 0.002, 0.016, 6.95, 8.25, mats.greyTile, 2.40, 2.40);
+  // Porcelanato Gris 60x60 en Baño Principal (B-P: 3.37×1.30 m exactos) y Baño Secundario (B-2)
+  addFloorBox(level1Group, 0.15, 3.52, 0.002, 0.016, 7.10, 8.40, mats.greyTile, 2.40, 2.40);
   addFloorBox(level1Group, 5.48, 6.68, 0.002, 0.016, 5.15, 7.15, mats.greyTile, 2.40, 2.40);
 
   // Cerámico Marfil 60x60 en Cocina - Lavandería
@@ -920,10 +920,10 @@ export function createD101FlatModel(THREE) {
   // =========================================================================
   // 2. MUROS PERIMETRALES, MURO VERDE TERRAZA PISO 1 (B-104) Y FACHADA SISTEMA NOVA
   // =========================================================================
-  addWall(wallsGroup, 0.00, 0.15, 0.00, 8.45);     // Oeste total
-  addWall(wallsGroup, 0.00, 13.72, 8.25, 8.45);    // Sur total
+  addWall(wallsGroup, 0.00, 0.15, 0.00, 8.60);     // Oeste total
+  addWall(wallsGroup, 0.00, 13.72, 8.40, 8.60);    // Sur total (0.20 m)
   addWall(wallsGroup, 13.57, 13.72, 0.00, 2.50);   // Este Terraza
-  addWall(wallsGroup, 13.57, 13.72, 3.46, 8.45);   // Este Sala-Comedor
+  addWall(wallsGroup, 13.57, 13.72, 3.46, 8.60);   // Este Sala-Comedor
   // Puerta Principal D-101 (MDF Cedro + chapa palanca cromada, abierta 90° hacia interior)
   addDoor(wallsGroup, 13.55, 2.52, 0.94, Math.PI, 2.08, true);
 
@@ -941,8 +941,8 @@ export function createD101FlatModel(THREE) {
 
   // Fachada Interior Norte (z = 2.14..2.26) — 100% Sistema Nova
   addWall(wallsGroup, 0.15, 0.30, 2.14, 2.26);
-  addWindowSegment(wallsGroup, 0.30, 3.24, 2.14, 2.26, 0.04, WALL_H, 3); // Mampara Piso-Techo Dorm 1
-  addWall(wallsGroup, 3.24, 4.65, 2.14, 2.26);                           // Muro detrás clósets espalda-espalda
+  addWindowSegment(wallsGroup, 0.30, 3.34, 2.14, 2.26, 0.04, WALL_H, 3); // Mampara Piso-Techo Dorm 1 (3.19 m libre CAD)
+  addWall(wallsGroup, 3.34, 4.65, 2.14, 2.26);                           // Muro detrás clósets espalda-espalda (0.55+0.12+0.55)
   addWindowSegment(wallsGroup, 4.65, 7.26, 2.14, 2.26, 0.85, WALL_H, 2); // Ventana Sistema Nova Dorm 2
   addWall(wallsGroup, 7.26, 7.38, 2.14, 2.26);
   addWindowSegment(wallsGroup, 7.38, 9.68, 2.14, 2.26, 0.92, WALL_H, 2); // Ventana ventilación Cocina-Lav
@@ -952,82 +952,81 @@ export function createD101FlatModel(THREE) {
   addWall(wallsGroup, 12.15, 13.57, 2.38, 2.50);                          // Cabecera Norte ingreso D-101
 
   // =========================================================================
-  // 3. TABIQUES INTERIORES Y PUERTAS (100% ABIERTAS A 90°)
+  // 3. TABIQUES INTERIORES Y PUERTAS (1:1 ACOTADO D-101 — PASO AMPLIO 0.93 m A DORM 1 + HALL 1.72×1.71 m)
   // =========================================================================
-  // Separación Dorm 1 | Dorm 2 + caja clósets espalda con espalda
-  addWall(wallsGroup, 3.79, 3.91, 2.26, 6.08);
-  addWall(wallsGroup, 3.24, 3.91, 5.96, 6.08); // Tapa Sur clóset Este Dorm 1
-  addWall(wallsGroup, 3.79, 4.58, 5.96, 6.08); // Tapa Sur clóset Oeste Dorm 2
-  addWall(wallsGroup, 4.46, 4.58, 5.96, 7.05); // Espina entre puertas Dorm 1 y Dorm 2
-  addDoor(wallsGroup, 4.44, 6.95, 0.80, Math.PI / 2);  // Puerta Dorm 1 abierta 90° hacia Norte
-  addDoor(wallsGroup, 4.60, 6.95, 0.76, Math.PI / 2);  // Puerta Dorm 2 abierta 90° hacia Norte
+  // Separación Dorm 1 | Dorm 2 + caja clósets espalda con espalda (0.55 + 0.12 + 0.55, terminan en z = 5.57 m -> 0.93 m paso libre!)
+  addWall(wallsGroup, 3.89, 4.01, 2.26, 5.57); // Tabique central entre clósets (3.19 + 0.15 + 0.55 = 3.89)
+  addWall(wallsGroup, 3.34, 4.58, 5.45, 5.57); // Tapa Sur clósets (termina en z=5.57 -> 0.93 m libres hasta ducto B-P z=6.50!)
+  addWall(wallsGroup, 4.46, 4.58, 5.45, 6.69); // Espina entre puertas Dorm 1 y Dorm 2 (z=6.69 = 1.71 m Hall exacto!)
+  addDoor(wallsGroup, 4.44, 6.69, 0.80, Math.PI / 2);  // Puerta Dorm 1 abierta 90° hacia Norte (paso libre 0.93 m!)
+  addDoor(wallsGroup, 4.60, 6.69, 0.76, Math.PI / 2);  // Puerta Dorm 2 abierta 90° hacia Norte
 
-  // Baño Principal (B-P: x = 0.15..3.52, z = 6.95..8.25) + Ducto NE
-  addWall(wallsGroup, 0.15, 1.85, 6.83, 6.95);
-  addWall(wallsGroup, 2.60, 3.64, 6.25, 6.95); // Ducto NE B-P
-  addWall(wallsGroup, 3.52, 3.64, 6.95, 8.25); // Muro Este B-P
-  addDoor(wallsGroup, 2.58, 6.81, 0.72, Math.PI / 2);  // Puerta B-P abierta 90°
+  // Baño Principal (B-P: x = 0.15..3.52 [3.37 m], z = 7.10..8.40 [1.30 m]) + Ducto NE exacto (x=2.75..3.64, z=6.50..7.10)
+  addWall(wallsGroup, 0.15, 1.95, 6.98, 7.10); // Muro Norte B-P (0.12 m exactos detrás clóset Sur 0.55 m)
+  addWall(wallsGroup, 2.75, 3.64, 6.50, 7.10); // Ducto NE B-P (compacto 0.60 m -> deja 0.93 m de paso libre al Dorm 1!)
+  addWall(wallsGroup, 3.52, 3.64, 7.10, 8.40); // Muro Este B-P (0.12 m -> Hall 3.64..5.36 = 1.72 m exactos!)
+  addDoor(wallsGroup, 2.73, 6.96, 0.76, Math.PI / 2);  // Puerta B-P abierta 90° hacia Norte pegada al ducto
 
   // Baño Secundario (B-2: x = 5.48..6.68, z = 5.15..7.15) + Ducto Este
-  addWall(wallsGroup, 5.36, 5.48, 5.03, 6.38); // Muro Oeste B-2 (vano puerta 6.38..7.12)
-  addWall(wallsGroup, 5.36, 7.26, 5.03, 5.15); // Muro Norte B-2 + respaldo clóset SE Dorm 2
+  addWall(wallsGroup, 5.36, 5.48, 5.03, 6.38); // Muro Oeste B-2 (x=5.36 define límite Este del Hall 1.72 m!)
+  addWall(wallsGroup, 5.36, 6.80, 5.03, 5.15); // Muro Norte SOLO de B-2 (termina en x=6.80 -> deja abierto frente clóset SE Dorm 2!)
   addWall(wallsGroup, 5.36, 6.80, 7.15, 7.27); // Muro Sur B-2
   addWall(wallsGroup, 6.68, 6.80, 5.03, 7.27); // Muro Este B-2
-  addWall(wallsGroup, 6.68, 7.26, 6.05, 6.99); // Ducto Este B-2
+  addWall(wallsGroup, 6.68, 7.26, 6.05, 6.99); // Ducto Este B-2 (detrás del clóset SE)
   addDoor(wallsGroup, 5.50, 6.38, 0.70, -Math.PI / 2); // Puerta B-2 abierta 90° hacia Sur
 
-  // Cocina - Lavandería (x = 7.38..9.68, z = 2.26..6.87)
+  // Cocina - Lavandería (x = 7.38..9.68, z = 2.26..6.87 -> Pasillo Sur 6.99..8.40 = 1.41 m exactos CAD!)
   addWall(wallsGroup, 7.26, 7.38, 2.26, 6.99); // Muro Oeste Cocina
   addWall(wallsGroup, 7.26, 8.80, 6.87, 6.99); // Muro Sur Cocina (vano puerta 8.80..9.68)
-  addWall(wallsGroup, 9.68, 9.80, 2.26, 7.22); // Muro divisor Cocina | Sala
-  addDoor(wallsGroup, 9.66, 6.99, 0.84, -Math.PI / 2); // Puerta Cocina abierta 90° pegada al muro Este hacia Pasillo
+  addWall(wallsGroup, 9.68, 9.80, 2.26, 6.99); // Muro divisor Cocina | Sala
+  addDoor(wallsGroup, 9.65, 6.87, 0.82, Math.PI / 2); // Puerta Cocina abierta 90° HACIA ADENTRO pegada al muro Este (z=6.05..6.87)
 
   // =========================================================================
-  // 4. CLÓSETS MELAMINA BLANCA 18mm + TIRADORES ALUMINIO (100% PEGADOS A MURO)
+  // 4. CLÓSETS MELAMINA BLANCA 18mm + TIRADORES ALUMINIO (1:1 ACOTADO CAD 0.55 m)
   // =========================================================================
-  // Dorm 1 Clóset Este (x = 3.24..3.79, z = 2.26..5.96, 4 puertas mirando -X Oeste)
-  addBox(furnitureGroup, 3.24, 3.79, 0.015, 2.30, 2.26, 5.96, mats.closetWhite);
-  for (let i = 1; i <= 4; i++) {
-    const cz = 2.26 + (3.70 * i) / 5;
-    addBox(furnitureGroup, 3.232, 3.244, 0.04, 2.26, cz - 0.006, cz + 0.006, mats.cabinetGap);
-    addBox(furnitureGroup, 3.220, 3.238, 0.95, 1.35, cz - 0.044, cz - 0.032, mats.chrome);
-    addBox(furnitureGroup, 3.220, 3.238, 0.95, 1.35, cz + 0.032, cz + 0.044, mats.chrome);
+  // Dorm 1 Clóset Este (x = 3.34..3.89 [0.55 m], z = 2.26..5.45, 4 puertas mirando -X Oeste)
+  addBox(furnitureGroup, 3.34, 3.89, 0.015, 2.30, 2.26, 5.45, mats.closetWhite);
+  for (let i = 1; i <= 3; i++) {
+    const cz = 2.26 + (3.19 * i) / 4;
+    addBox(furnitureGroup, 3.332, 3.344, 0.04, 2.26, cz - 0.006, cz + 0.006, mats.cabinetGap);
+    addBox(furnitureGroup, 3.320, 3.338, 0.95, 1.35, cz - 0.044, cz - 0.032, mats.chrome);
+    addBox(furnitureGroup, 3.320, 3.338, 0.95, 1.35, cz + 0.032, cz + 0.044, mats.chrome);
   }
-  // Dorm 1 Clóset Sur (x = 0.15..1.85, z = 6.28..6.83, 3 puertas mirando -Z Norte)
-  addBox(furnitureGroup, 0.15, 1.85, 0.015, 2.30, 6.28, 6.83, mats.closetWhite);
+  // Dorm 1 Clóset Sur (x = 0.15..1.95, z = 6.43..6.98 [0.55 m exactos CAD], 3 puertas mirando -Z Norte)
+  addBox(furnitureGroup, 0.15, 1.95, 0.015, 2.30, 6.43, 6.98, mats.closetWhite);
   for (let i = 1; i <= 2; i++) {
-    const cx = 0.15 + (1.70 * i) / 3;
-    addBox(furnitureGroup, cx - 0.006, cx + 0.006, 0.04, 2.26, 6.272, 6.284, mats.cabinetGap);
-    addBox(furnitureGroup, cx - 0.044, cx - 0.032, 0.95, 1.35, 6.260, 6.278, mats.chrome);
-    addBox(furnitureGroup, cx + 0.032, cx + 0.044, 0.95, 1.35, 6.260, 6.278, mats.chrome);
+    const cx = 0.15 + (1.80 * i) / 3;
+    addBox(furnitureGroup, cx - 0.006, cx + 0.006, 0.04, 2.26, 6.422, 6.434, mats.cabinetGap);
+    addBox(furnitureGroup, cx - 0.044, cx - 0.032, 0.95, 1.35, 6.410, 6.428, mats.chrome);
+    addBox(furnitureGroup, cx + 0.032, cx + 0.044, 0.95, 1.35, 6.410, 6.428, mats.chrome);
   }
-  // Dorm 2 Clóset Oeste (x = 3.91..4.46, z = 2.26..5.96, 4 puertas mirando +X Este)
-  addBox(furnitureGroup, 3.91, 4.46, 0.015, 2.30, 2.26, 5.96, mats.closetWhite);
-  for (let i = 1; i <= 4; i++) {
-    const cz = 2.26 + (3.70 * i) / 5;
-    addBox(furnitureGroup, 4.456, 4.468, 0.04, 2.26, cz - 0.006, cz + 0.006, mats.cabinetGap);
-    addBox(furnitureGroup, 4.462, 4.480, 0.95, 1.35, cz - 0.044, cz - 0.032, mats.chrome);
-    addBox(furnitureGroup, 4.462, 4.480, 0.95, 1.35, cz + 0.032, cz + 0.044, mats.chrome);
+  // Dorm 2 Clóset Oeste (x = 4.01..4.56 [0.55 m], z = 2.26..5.45, 4 puertas mirando +X Este)
+  addBox(furnitureGroup, 4.01, 4.56, 0.015, 2.30, 2.26, 5.45, mats.closetWhite);
+  for (let i = 1; i <= 3; i++) {
+    const cz = 2.26 + (3.19 * i) / 4;
+    addBox(furnitureGroup, 4.556, 4.568, 0.04, 2.26, cz - 0.006, cz + 0.006, mats.cabinetGap);
+    addBox(furnitureGroup, 4.562, 4.580, 0.95, 1.35, cz - 0.044, cz - 0.032, mats.chrome);
+    addBox(furnitureGroup, 4.562, 4.580, 0.95, 1.35, cz + 0.032, cz + 0.044, mats.chrome);
   }
-  // Dorm 2 Clóset Sur-Este (x = 6.68..7.26, z = 5.15..6.05, 2 puertas mirando -Z Norte)
-  addBox(furnitureGroup, 6.68, 7.26, 0.015, 2.30, 5.15, 6.05, mats.closetWhite);
-  addBox(furnitureGroup, 6.964, 6.976, 0.04, 2.26, 5.142, 5.154, mats.cabinetGap);
-  addBox(furnitureGroup, 6.925, 6.937, 0.95, 1.35, 5.130, 5.148, mats.chrome);
-  addBox(furnitureGroup, 7.003, 7.015, 0.95, 1.35, 5.130, 5.148, mats.chrome);
+  // Dorm 2 Clóset Sur-Este empotrado (x = 6.80..7.26, z = 5.05..6.05, frente 100% abierto hacia Dorm 2 con 2 puertas + tiradores aluminio!)
+  addBox(furnitureGroup, 6.80, 7.26, 0.015, 2.30, 5.05, 6.05, mats.closetWhite);
+  addBox(furnitureGroup, 7.024, 7.036, 0.04, 2.26, 5.042, 5.054, mats.cabinetGap);
+  addBox(furnitureGroup, 6.985, 6.997, 0.95, 1.35, 5.030, 5.048, mats.chrome);
+  addBox(furnitureGroup, 7.063, 7.075, 0.95, 1.35, 5.030, 5.048, mats.chrome);
 
   // =========================================================================
   // 5. BAÑOS COMPLETOS (30×60 BLANCO + SARDINEL + DOBLE MAMPARA + OVALÍN + LED)
   // =========================================================================
-  // Baño Principal (B-P: x = 0.15..3.52, z = 6.95..8.25)
-  addWallTilePanel(wallsGroup, 0.15, 0.166, 0.02, WALL_H - 0.04, 6.95, 8.25, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(wallsGroup, 0.15, 1.85, 0.02, WALL_H - 0.04, 6.95, 6.966, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(wallsGroup, 2.60, 3.52, 0.02, WALL_H - 0.04, 6.95, 6.966, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(wallsGroup, 0.15, 3.52, 0.02, WALL_H - 0.04, 8.234, 8.25, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(wallsGroup, 3.504, 3.52, 0.02, WALL_H - 0.04, 6.95, 8.25, mats.bathWallTile, 1.20, 1.20);
-  addBox(furnitureGroup, 1.01, 1.09, 0.016, 0.095, 6.95, 8.25, mats.greyTile); // Sardinel B-P
-  addDetailedShowerX(furnitureGroup, 1.05, 6.96, 8.24, 0.16, 7.60);
-  addDetailedToilet(furnitureGroup, 1.84, 7.94, Math.PI);                      // Tanque muro Sur, frente Norte
-  addDetailedVanity(furnitureGroup, 3.28, 7.60, 0.90, -Math.PI / 2, false);    // Respaldado muro Este, frente Oeste
+  // Baño Principal (B-P: x = 0.15..3.52, z = 7.10..8.40)
+  addWallTilePanel(wallsGroup, 0.15, 0.166, 0.02, WALL_H - 0.04, 7.10, 8.40, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(wallsGroup, 0.15, 1.95, 0.02, WALL_H - 0.04, 7.10, 7.116, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(wallsGroup, 2.75, 3.52, 0.02, WALL_H - 0.04, 7.10, 7.116, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(wallsGroup, 0.15, 3.52, 0.02, WALL_H - 0.04, 8.384, 8.40, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(wallsGroup, 3.504, 3.52, 0.02, WALL_H - 0.04, 7.10, 8.40, mats.bathWallTile, 1.20, 1.20);
+  addBox(furnitureGroup, 1.01, 1.09, 0.016, 0.095, 7.10, 8.40, mats.greyTile); // Sardinel B-P
+  addDetailedShowerX(furnitureGroup, 1.05, 7.11, 8.39, 0.16, 7.75);
+  addDetailedToilet(furnitureGroup, 1.88, 8.09, Math.PI);                      // Tanque muro Sur z=8.40, frente Norte
+  addDetailedVanity(furnitureGroup, 3.28, 7.75, 0.90, -Math.PI / 2, false);    // Respaldado muro Este, frente Oeste
 
   // Baño Secundario (B-2: x = 5.48..6.68, z = 5.15..7.15)
   addWallTilePanel(wallsGroup, 5.48, 6.68, 0.02, WALL_H - 0.04, 5.15, 5.166, mats.bathWallTile, 1.20, 1.20);
@@ -1077,13 +1076,13 @@ export function createD101FlatModel(THREE) {
   addBox(furnitureGroup, 9.41, 9.67, 1.545, 1.56, 3.24, 5.96, mats.warmLed);
 
   // =========================================================================
-  // 7. DORMITORIOS (CAMAS ACOLCHADAS REALISTAS 3D)
+  // 7. DORMITORIOS (CAMAS ACOLCHADAS REALISTAS 3D — 100% DENTRO DE MUROS)
   // =========================================================================
   addBox(furnitureGroup, 0.30, 2.85, 0.015, 0.024, 3.05, 5.45, mats.rug);
-  addDetailedBed(furnitureGroup, 1.24, 4.25, 1.66, 2.04, -Math.PI / 2, "both"); // Cabecera muro Oeste
+  addDetailedBed(furnitureGroup, 1.29, 4.25, 1.66, 2.04, -Math.PI / 2, "both"); // Cabecera al ras muro Oeste x=0.15
 
-  addBox(furnitureGroup, 5.15, 7.12, 0.015, 0.024, 2.40, 4.30, mats.rug);
-  addDetailedBed(furnitureGroup, 6.18, 3.08, 1.22, 1.96, Math.PI / 2, "right"); // Cabecera muro Este, velador Sur
+  addBox(furnitureGroup, 5.05, 7.12, 0.015, 0.024, 2.40, 4.30, mats.rug);
+  addDetailedBed(furnitureGroup, 6.14, 3.04, 1.22, 1.96, Math.PI / 2, "left"); // Cabecera al ras muro Este x=7.26, velador lado Sur (interior!)
 
   // =========================================================================
   // 8. SALA - COMEDOR & TERRAZA PRIVADA (VISTA PARQUE 100%)
@@ -1092,8 +1091,8 @@ export function createD101FlatModel(THREE) {
   // Sofá 3 cuerpos respaldado en tabique Cocina Oeste (x=9.80), mirando +X Este hacia TV!
   addDetailedSofa(furnitureGroup, 10.28, 4.82, 2.15, 0.86, -Math.PI / 2);
   addDetailedCoffeeTable(furnitureGroup, 11.46, 4.82, 0.28, 0.52, 0.36);
-  addDetailedArmchair(furnitureGroup, 11.92, 3.62, -Math.PI * 0.22, mats.fabricCream);
-  addDetailedArmchair(furnitureGroup, 11.92, 5.98,  Math.PI * 0.22, mats.fabricCream);
+  addDetailedArmchair(furnitureGroup, 11.92, 3.62,  Math.PI * 0.85, mats.fabricCream); // Mirando SW hacia mesa centro y sofá
+  addDetailedArmchair(furnitureGroup, 11.92, 5.98,  Math.PI * 0.15, mats.fabricCream); // Mirando NW hacia mesa centro y sofá
   const sideTbl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 18), mats.walnutWood);
   sideTbl.position.set(px(10.22), 0.52, pz(6.24)); furnitureGroup.add(sideTbl);
   const sideLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.50, 12), mats.darkWood);
@@ -1102,16 +1101,16 @@ export function createD101FlatModel(THREE) {
   addBox(furnitureGroup, 13.50, 13.55, 0.84, 1.58, 4.18, 5.46, mats.blackGlass);
   addDetailedPlant(furnitureGroup, 10.24, 2.84, 0.78, 0.02);
 
-  // Comedor redondo 4 sillas (Sur-Este)
-  const dtX = 11.82, dtZ = 7.36;
+  // Comedor redondo 4 sillas (Sur-Este — cada silla mirando 100% al centro de la mesa!)
+  const dtX = 11.82, dtZ = 7.42;
   const dTop = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.045, 28), mats.oakWood);
   dTop.position.set(px(dtX), 0.76, pz(dtZ)); furnitureGroup.add(dTop);
   const dPed = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.24, 0.74, 18), mats.walnutWood);
   dPed.position.set(px(dtX), 0.37, pz(dtZ)); furnitureGroup.add(dPed);
-  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ - 0.52,  Math.PI * 0.75);
-  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ - 0.52, -Math.PI * 0.75);
-  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ + 0.52,  Math.PI * 0.25);
-  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ + 0.52, -Math.PI * 0.25);
+  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ - 0.52, -Math.PI * 0.75); // NW -> mira SE hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ - 0.52,  Math.PI * 0.75); // NE -> mira SW hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ + 0.52, -Math.PI * 0.25); // SW -> mira NE hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ + 0.52,  Math.PI * 0.25); // SE -> mira NW hacia mesa
 
   // Mobiliario Terraza Norte (13.40 × 1.95 m): Bistro Oeste + Lounge Este + Macetas
   const bTop = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 24), mats.oakWood);
@@ -1123,7 +1122,7 @@ export function createD101FlatModel(THREE) {
   // Lounge Exterior Este (Sofá 3 cuerpos respaldado al cerco Norte mirando Sur hacia Sala)
   addDetailedSofa(furnitureGroup, 10.65, 0.68, 2.10, 0.78, Math.PI, mats.oakWood, mats.fabricWarm);
   addBox(furnitureGroup, 10.10, 11.20, 0.02, 0.36, 1.25, 1.75, mats.oakWood);
-  addDetailedArmchair(furnitureGroup, 12.25, 1.10, Math.PI * 0.45, mats.fabricCream);
+  addDetailedArmchair(furnitureGroup, 12.25, 1.10, Math.PI * 0.58, mats.fabricCream); // Mira SW hacia mesa centro exterior
   addDetailedPlant(furnitureGroup, 0.62, 0.58, 0.75, 0.02);
   addDetailedPlant(furnitureGroup, 5.95, 0.58, 0.72, 0.02);
   addDetailedPlant(furnitureGroup, 9.15, 0.58, 0.72, 0.02);
@@ -1133,16 +1132,16 @@ export function createD101FlatModel(THREE) {
   // 8B. ZÓCALOS OFICIALES MEMORIA MIAMI (1.2 cm, 100% PEGADOS A MURO, CERO CRUCES DE PUERTAS)
   // =========================================================================
   // Sala-Comedor y Pasillo Sur (SPC h = 7 cm)
-  addZocalo(wallsGroup, 3.64, 13.57, 8.238, 8.25, 0.07, mats.zocaloSPC);   // Muro Sur completo Pasillo + Comedor
-  addZocalo(wallsGroup, 13.558, 13.57, 3.46, 8.25, 0.07, mats.zocaloSPC);  // Muro Este Sala-Comedor (después puerta D-101)
-  addZocalo(wallsGroup, 9.80, 9.812, 2.26, 7.22, 0.07, mats.zocaloSPC);    // Muro Oeste Sala (tabique Cocina)
+  addZocalo(wallsGroup, 3.64, 13.57, 8.388, 8.40, 0.07, mats.zocaloSPC);   // Muro Sur completo Hall + Pasillo + Comedor
+  addZocalo(wallsGroup, 13.558, 13.57, 3.46, 8.40, 0.07, mats.zocaloSPC);  // Muro Este Sala-Comedor (después puerta D-101)
+  addZocalo(wallsGroup, 9.80, 9.812, 2.26, 6.99, 0.07, mats.zocaloSPC);    // Muro Oeste Sala (tabique Cocina)
   addZocalo(wallsGroup, 12.15, 13.57, 2.50, 2.512, 0.07, mats.zocaloSPC);  // Cabecera Norte ingreso
   addZocalo(wallsGroup, 6.80, 8.80, 6.99, 7.002, 0.07, mats.zocaloSPC);    // Exterior Sur Cocina hacia Pasillo (respeta puerta)
   addZocalo(wallsGroup, 5.36, 6.80, 7.27, 7.282, 0.07, mats.zocaloSPC);    // Exterior Sur B-2 hacia Pasillo
-  addZocalo(wallsGroup, 3.64, 3.652, 6.25, 8.25, 0.07, mats.zocaloSPC);    // Exterior Este B-P hacia Hall
+  addZocalo(wallsGroup, 3.64, 3.652, 6.50, 8.40, 0.07, mats.zocaloSPC);    // Exterior Este B-P + Ducto hacia Hall
   // Dormitorio 1 (SPC h = 7 cm — respeta clóset Sur y Este)
-  addZocalo(wallsGroup, 0.15, 0.162, 2.26, 6.28, 0.07, mats.zocaloSPC);    // Oeste Dorm 1
-  addZocalo(wallsGroup, 3.24, 4.46, 6.08, 6.092, 0.07, mats.zocaloSPC);    // Retorno Sur continuo clóset Este Dorm 1 hasta espina puerta
+  addZocalo(wallsGroup, 0.15, 0.162, 2.26, 6.43, 0.07, mats.zocaloSPC);    // Oeste Dorm 1
+  addZocalo(wallsGroup, 3.34, 4.46, 5.57, 5.582, 0.07, mats.zocaloSPC);    // Retorno Sur continuo clóset Este Dorm 1 hasta espina puerta
   // Dormitorio 2 (SPC h = 7 cm — respeta clóset Oeste y SE)
   addZocalo(wallsGroup, 7.248, 7.26, 2.26, 5.15, 0.07, mats.zocaloSPC);    // Este Dorm 2 (hasta clóset SE)
   addZocalo(wallsGroup, 5.36, 6.68, 5.018, 5.03, 0.07, mats.zocaloSPC);    // Exterior Norte B-2 hacia Dorm 2
@@ -1156,7 +1155,7 @@ export function createD101FlatModel(THREE) {
   // =========================================================================
   // 9. TECHO TRASLÚCIDO OPCIONAL (Solo área techada interior)
   // =========================================================================
-  addBox(roofGroup, 0.00, 13.72, WALL_H + 0.01, WALL_H + 0.09, 2.14, 8.45, mats.roofGlass);
+  addBox(roofGroup, 0.00, 13.72, WALL_H + 0.01, WALL_H + 0.09, 2.14, 8.60, mats.roofGlass);
 
   // =========================================================================
   // 10. RÓTULOS DE AMBIENTES (COTAS CAD)
@@ -1225,6 +1224,6 @@ export function createD101FlatModel(THREE) {
   return {
     root, level1Group, wallsGroup, furnitureGroup, roofGroup, labelsGroup,
     setMode, getMode: () => mode, playRiseAnimation, updateAnimation, setLabelsVisible, setRoofVisible,
-    dims: { width: 13.72, mainWidth: 13.42, length: 8.45, wallHeight: WALL_H, centerX: CX, centerZ: CZ },
+    dims: { width: 13.72, mainWidth: 13.42, length: 8.60, wallHeight: WALL_H, centerX: CX, centerZ: CZ },
   };
 }
