@@ -756,6 +756,30 @@ export function createD502DuplexModel(THREE) {
     }
   }
 
+  function addDetailedSquareShowerL(parent, xWest, zNorth, xEast, zSouth, wallSide = "east") {
+    // Mampara cuadrada en L (cristal templado lado Oeste + puerta cristal lado Sur + poste esquina 90° + riel cromado superior + regadera)
+    // 1) Paño fijo Oeste (x = xWest, z = zNorth..zSouth)
+    addBox(parent, xWest - 0.012, xWest + 0.012, 0.095, 2.02, zNorth + 0.01, zSouth - 0.015, mats.glass);
+    addBox(parent, xWest - 0.02, xWest + 0.02, 2.00, 2.04, zNorth, zSouth + 0.02, mats.chrome);
+    // 2) Puerta + paño Sur (z = zSouth, x = xWest..xEast)
+    const midX = (xWest + xEast) * 0.5;
+    addBox(parent, xWest + 0.015, midX - 0.008, 0.095, 2.02, zSouth - 0.012, zSouth + 0.012, mats.glass);
+    addBox(parent, midX + 0.008, xEast - 0.01, 0.095, 2.02, zSouth - 0.012, zSouth + 0.012, mats.glass);
+    addBox(parent, xWest - 0.02, xEast, 2.00, 2.04, zSouth - 0.02, zSouth + 0.02, mats.chrome);
+    // 3) Poste vertical esquina 90° (xWest, zSouth) + perfil medio + tirador vertical cromado
+    addBox(parent, xWest - 0.02, xWest + 0.02, 0.095, 2.04, zSouth - 0.02, zSouth + 0.02, mats.chrome);
+    addBox(parent, midX - 0.012, midX + 0.012, 0.095, 2.02, zSouth - 0.018, zSouth + 0.018, mats.chrome);
+    addBox(parent, xWest + 0.14, xWest + 0.17, 0.96, 1.18, zSouth - 0.04, zSouth + 0.04, mats.chrome);
+    // 4) Regadera lluvia cromada + desagüe piso
+    const midZ = (zNorth + zSouth) * 0.5;
+    const sg = placeGroup(parent, xEast - 0.02, 0.02, midZ, 0);
+    if (wallSide === "east") {
+      addPart(sg, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 8), mats.chrome, -0.15, 2.02, 0, 0, 0, Math.PI / 2);
+      addPart(sg, new THREE.CylinderGeometry(0.11, 0.11, 0.02, 14), mats.chrome, -0.29, 1.98, 0);
+      addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, -0.32, 0.01, 0);
+    }
+  }
+
   function addDetailedPlant(parent, cx, cz, scale = 0.85, yBase = 0.02) {
     const g = placeGroup(parent, cx, yBase, cz, 0);
     g.scale.setScalar(scale);
@@ -882,10 +906,10 @@ export function createD502DuplexModel(THREE) {
   // Baño Secundario B-2 (1.40 × 2.02 m EXACTO CAD: x = 11.64..13.04, z = 2.91..4.93) — COMPLETO CON DUCHA
   addWall(level1Group, 11.52, 13.16, 2.79, 2.91); // Norte B-2 (respaldo clóset Dorm 3)
   addWall(level1Group, 11.52, 11.64, 2.24, 3.55); // Oeste B-2 continuo cerrando lateral Clóset Dorm 3 + jamba puerta z=3.55!
-  addWall(level1Group, 11.52, 12.10, 4.27, 5.05); // Ducto SW B-2 (vano puerta B-2 z=3.55..4.27 = 0.72 m exacto!)
+  addWall(level1Group, 11.52, 12.10, 4.21, 5.05); // Ducto SW B-2 (vano puerta B-2 z=3.55..4.21 = 0.66 m exacto!)
   addWall(level1Group, 11.52, 13.71, 4.93, 5.05); // Sur B-2 + remate Sur Clóset Dorm Principal (exacto acotado!)
   addWall(level1Group, 13.04, 13.16, 0.15, 5.21); // Muro Este Dorm 3 + B-2 | Dorm Principal + mocheta Sur z=5.05..5.21 para puerta!
-  addDoor(level1Group, 11.64, 4.25, 0.70, 0);     // Puerta B-2 bisagra jamba Sur (sobre ducto z=4.25), abre 90° hacia Este
+  addDoor(level1Group, 11.64, 4.18, 0.64, 0);     // Puerta B-2 delante del ducto (z=4.18), 100% libre y ADELANTE de la mampara (z=4.29)!
   // Puerta ingreso Dorm Principal en Pasillo Sur (vano z=5.21..6.05 = 0.84 m, bisagra muro Sur z=6.03, abre 90° Este!)
   addDoor(level1Group, 13.16, 6.03, 0.82, 0);
   // Baño Principal B-P (x = 14.80..16.36, z = 4.25..6.05 -> deja ingreso amplio de 0.97 m entre clóset x=13.71 y muro Oeste B-P x=14.68!)
@@ -928,21 +952,23 @@ export function createD502DuplexModel(THREE) {
   addWallTilePanel(level1Group, 11.64, 13.04, 0.02, WALL_H - 0.04, 2.91, 2.926, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 13.024, 13.04, 0.02, WALL_H - 0.04, 2.91, 4.93, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 12.10, 13.04, 0.02, WALL_H - 0.04, 4.914, 4.93, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(level1Group, 12.10, 12.116, 0.02, WALL_H - 0.04, 4.27, 4.93, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level1Group, 12.10, 12.116, 0.02, WALL_H - 0.04, 4.21, 4.93, mats.bathWallTile, 1.20, 1.20);
   addDetailedVanity(level1Group, 12.00, 3.15, 0.66, 0, false);          // Respaldado muro Norte z=2.91, frente Sur
   addDetailedToilet(level1Group, 12.70, 3.215, 0);                      // Tanque muro Norte z=2.91, frente Sur
-  addBox(level1Group, 12.10, 13.04, 0.016, 0.095, 4.13, 4.21, mats.greyTile); // Sardinel horizontal Este-Oeste ducha B-2
-  addDetailedShowerZ(level1Group, 4.17, 12.11, 13.03, 13.02, 4.55, "east");   // Doble mampara horizontal sobre sardinel (cierra ducha Sur!)
+  addBox(level1Group, 12.10, 13.04, 0.016, 0.095, 4.25, 4.33, mats.greyTile); // Sardinel ducha DETRÁS de la puerta (z=4.25..4.33!)
+  addDetailedShowerZ(level1Group, 4.29, 12.11, 13.03, 13.02, 4.61, "east");   // Mampara z=4.29 -> 11 cm DETRÁS de puerta z=4.18 (CERO choque!)
 
-  // B-P (COMPLETO · enchape 30×60 + ducha NE + ovalín NW + inodoro SE)
+  // B-P (COMPLETO · enchape 30×60 + DUCHA CUADRADA EN L 0.86 × 0.90 m + ovalín NW + inodoro SE)
   addWallTilePanel(level1Group, 14.80, 16.36, 0.02, WALL_H - 0.04, 4.25, 4.266, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 16.344, 16.36, 0.02, WALL_H - 0.04, 4.25, 6.05, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 14.80, 16.36, 0.02, WALL_H - 0.04, 6.034, 6.05, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 14.80, 14.816, 0.02, WALL_H - 0.04, 4.25, 5.28, mats.bathWallTile, 1.20, 1.20);
-  addDetailedVanity(level1Group, 15.15, 4.49, 0.68, 0, false);          // Respaldado muro Norte, frente Sur
-  addBox(level1Group, 15.50, 15.58, 0.016, 0.095, 4.25, 5.22, mats.greyTile); // Sardinel ducha B-P
-  addDetailedShowerCorner(level1Group, 15.54, 4.26, 5.21, 16.34, 4.74, "east");
-  addDetailedToilet(level1Group, 16.05, 5.66, -Math.PI / 2);            // Tanque muro Este, frente Oeste
+  addDetailedVanity(level1Group, 15.13, 4.49, 0.64, 0, false);          // Ovalín NW al ras de la mampara Oeste x=15.46
+  // Sardinel cuadrado en L (Oeste x=15.46..15.54 + Sur z=5.11..5.19) + Mampara Cuadrada 0.86 × 0.90 m (1:1 acotado!)
+  addBox(level1Group, 15.46, 15.54, 0.016, 0.095, 4.25, 5.19, mats.greyTile); // Sardinel Oeste ducha B-P
+  addBox(level1Group, 15.46, 16.36, 0.016, 0.095, 5.11, 5.19, mats.greyTile); // Sardinel Sur ducha B-P
+  addDetailedSquareShowerL(level1Group, 15.50, 4.25, 16.36, 5.15, "east");    // Mampara cuadrada 90° (Oeste + Sur)
+  addDetailedToilet(level1Group, 16.05, 5.68, -Math.PI / 2);                  // Tanque muro Este, libre 34 cm de la ducha!
 
   // Cocina N1 en U (x = 5.83..8.13, z = 0.15..3.00): Poza Inox Norte + Encimera Gas/Campana Este + Nicho MW Oeste + Refri Negra SE
   // Tramo Norte (Poza Inox 3D + Cuello Cisne Cromada bajo ventana Norte)
@@ -1037,7 +1063,7 @@ export function createD502DuplexModel(THREE) {
   addZocalo(level1Group, 5.71, 6.20, 3.12, 3.132, 0.07, mats.zocaloSPC);    // Sur Cocina (tramo libre Oeste escalera)
   addZocalo(level1Group, 8.25, 8.95, 5.05, 5.062, 0.07, mats.zocaloSPC);    // Exterior Sur B-V (respeta puerta)
   addZocalo(level1Group, 9.80, 9.812, 3.55, 5.05, 0.07, mats.zocaloSPC);    // Exterior Este B-V en Hall
-  addZocalo(level1Group, 11.508, 11.52, 4.27, 5.05, 0.07, mats.zocaloSPC);  // Exterior Oeste ducto B-2 en Hall (respeta puerta B-2)
+  addZocalo(level1Group, 11.508, 11.52, 4.21, 5.05, 0.07, mats.zocaloSPC);  // Exterior Oeste ducto B-2 en Hall (respeta puerta B-2)
   addZocalo(level1Group, 11.52, 13.04, 5.05, 5.062, 0.07, mats.zocaloSPC);  // Exterior Sur B-2 en Pasillo
   addZocalo(level1Group, 16.348, 16.36, 0.15, 4.13, 0.07, mats.zocaloSPC);  // Este Dorm Principal
   addZocalo(level1Group, 14.68, 16.36, 4.118, 4.13, 0.07, mats.zocaloSPC);  // Sur Dorm Principal SOLO contra muro Norte B-P (14.68..16.36 — CERO cruce pasadizo!)
