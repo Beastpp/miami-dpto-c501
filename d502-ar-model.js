@@ -133,7 +133,7 @@ function buildTextures(THREE) {
     woodMap: loadPhotoTex('./tex-spc-oak-miami.jpg?v=1'),
     greyTileMap: loadPhotoTex('./tex-porcelanato-gris-60x60.jpg?v=1'),
     ivoryTileMap: loadPhotoTex('./tex-ceramico-marfil-60x60.jpg?v=1'),
-    grassMap: toTex(grassSpec),
+    grassMap: loadPhotoTex('./tex-pasto-natural-miami.jpg?v=1'),
     rugMap: toTex(rugSpec),
     subwayMap: toTex(subwaySpec),
     bathWallMap: toTex(bathTile30x60Spec),
@@ -149,7 +149,7 @@ function makeMaterials(THREE, texs) {
     woodFloor: new THREE.MeshStandardMaterial({ map: texs.woodMap, bumpMap: texs.woodMap, bumpScale: 0.012, roughness: 0.56, metalness: 0.04 }),
     greyTile: new THREE.MeshStandardMaterial({ map: texs.greyTileMap, roughness: 0.48, metalness: 0.05 }),
     ivoryTile: new THREE.MeshStandardMaterial({ map: texs.ivoryTileMap, roughness: 0.44, metalness: 0.04 }),
-    grass: new THREE.MeshStandardMaterial({ map: texs.grassMap, roughness: 0.92, metalness: 0.0 }),
+    grass: new THREE.MeshStandardMaterial({ map: texs.grassMap, roughness: 0.94, metalness: 0.0 }),
     oakWood: new THREE.MeshStandardMaterial({ color: 0xb78452, roughness: 0.52, metalness: 0.04 }),
     walnutWood: new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.48, metalness: 0.05 }),
     darkWood: new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.56, metalness: 0.05 }),
@@ -759,6 +759,26 @@ export function createD502DuplexModel(THREE) {
     return g;
   }
 
+  // Planta ornamental directamente en césped (sin maceta — idéntica a B-504)
+  function addGardenShrub(parent, cx, cz, scale = 1.0, yBase = 0.18) {
+    const g = placeGroup(parent, cx, yBase, cz, 0);
+    g.scale.setScalar(scale);
+    const leafGeo = new THREE.BoxGeometry(0.11, 0.014, 0.50);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + (i % 2) * 0.18;
+      const tier = i % 2;
+      const pivot = new THREE.Group();
+      pivot.position.set(0, 0.06 + tier * 0.08, 0);
+      pivot.rotation.y = a;
+      const blade = new THREE.Mesh(leafGeo, tier === 0 ? mats.plantLeaf : mats.plantLeafLight);
+      blade.position.set(0, 0.20, 0.22);
+      blade.rotation.x = tier === 0 ? 0.50 : 0.86;
+      pivot.add(blade);
+      g.add(pivot);
+    }
+    return g;
+  }
+
   function addKamado3D(parent, cx, cz) {
     const g = placeGroup(parent, cx, 0.016, cz, 0);
     // Carro metálico + ruedas
@@ -1040,17 +1060,25 @@ export function createD502DuplexModel(THREE) {
     addBox(level2Group, pxPost - 0.022, pxPost + 0.022, 0.60, 1.20, 0.045, 0.105, mats.chrome);
   }
 
-  // Áreas Verdes N2 (+18 cm césped elevado con sardinel continuo de concreto)
+  // Áreas Verdes N2 (+18 cm césped natural fotorrealista B-504 con UVs 1:1 + arbustos ornamentales + sardinel continuo)
   // 1) Jardinera Norte continua (x = 2.30..16.36, z = 0.15..0.65)
-  addBox(level2Group, 2.30, 16.36, 0.00, 0.18, 0.15, 0.65, mats.grass);
+  addFloorBox(level2Group, 2.30, 16.36, 0.00, 0.18, 0.15, 0.65, mats.grass, 2.60, 2.60);
   addWall(level2Group, 2.30, 10.60, 0.63, 0.72, 0.22, 0); // Sardinel frente Terraza
   // 2) Gran Jardín NE (x = 10.60..16.36, z = 0.65..3.50)
-  addBox(level2Group, 10.60, 16.36, 0.00, 0.18, 0.65, 3.50, mats.grass);
+  addFloorBox(level2Group, 10.60, 16.36, 0.00, 0.18, 0.65, 3.50, mats.grass, 2.60, 2.60);
   addWall(level2Group, 10.52, 10.62, 0.65, 3.50, 0.22, 0); // Sardinel Oeste Jardín NE
   addWall(level2Group, 10.52, 14.66, 3.44, 3.54, 0.22, 0); // Sardinel Sur Jardín NE (borde Lavandería)
   // 3) Franja Jardín Este (x = 14.66..16.36, z = 3.50..6.05)
-  addBox(level2Group, 14.66, 16.36, 0.00, 0.18, 3.50, 6.05, mats.grass);
+  addFloorBox(level2Group, 14.66, 16.36, 0.00, 0.18, 3.50, 6.05, mats.grass, 2.60, 2.60);
   addWall(level2Group, 14.58, 14.68, 3.50, 6.05, 0.22, 0); // Sardinel Oeste Jardín Este
+  // Arbustos y palmeras ornamentales sobre el césped (estilo B-504)
+  addGardenShrub(level2Group, 3.85, 0.40, 0.68, 0.18);
+  addGardenShrub(level2Group, 8.65, 0.40, 0.68, 0.18);
+  addGardenShrub(level2Group, 11.85, 1.45, 1.08, 0.18);
+  addGardenShrub(level2Group, 14.85, 1.35, 1.14, 0.18);
+  addGardenShrub(level2Group, 13.45, 2.65, 1.00, 0.18);
+  addGardenShrub(level2Group, 15.52, 3.45, 0.96, 0.18);
+  addGardenShrub(level2Group, 15.52, 5.25, 1.05, 0.18);
 
   // Mampara Sistema Nova Sala de Estar N2 (x = 2.30..6.20, z = 2.94..3.06) abriendo hacia Terraza
   addWindowSegment(level2Group, 2.30, 6.20, 2.94, 3.06, 0.04, WALL_H, 3);
