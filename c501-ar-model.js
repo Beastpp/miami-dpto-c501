@@ -253,6 +253,9 @@ function makeMaterials(THREE, texs) {
     bathWallTile: new THREE.MeshStandardMaterial({ map: texs.bathWallMap, roughness: 0.20, metalness: 0.06 }),
     cedarWood: new THREE.MeshStandardMaterial({ color: 0x7b4226, roughness: 0.44, metalness: 0.05 }),
     glossWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xfefefd, roughness: 0.14, metalness: 0.08 }),
+    zocaloSPC: new THREE.MeshStandardMaterial({ color: 0xa67648, roughness: 0.48, metalness: 0.04 }),
+    zocaloGris: new THREE.MeshStandardMaterial({ color: 0x8e969e, roughness: 0.44, metalness: 0.06 }),
+    zocaloMarfil: new THREE.MeshStandardMaterial({ color: 0xd6cfc0, roughness: 0.44, metalness: 0.05 }),
     castIron: new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.78, metalness: 0.35 }),
     burnerAlum: new THREE.MeshStandardMaterial({ color: 0xc2c8d0, roughness: 0.30, metalness: 0.65 }),
     porcelain: new THREE.MeshStandardMaterial({ color: 0xfcfcfa, roughness: 0.16, metalness: 0.06 }),
@@ -397,6 +400,12 @@ export function createC501DuplexModel(THREE) {
   }
 
   // Muro con tapa oscura gris arriba estilo maqueta arquitectónica 3D
+  // Zócalo oficial Memoria MIAMI (h=7cm SPC en Sala/Comedor/Pasillos/Dormitorios; h=10cm Cerámico Gris/Marfil en Baños/Cocina/Terrazas)
+  function addZocalo(parent, x0, x1, z0, z1, h = 0.07, mat = mats.zocaloSPC) {
+    addBox(parent, x0, x1, 0.014, 0.014 + h, z0, z1, mat);
+    addBox(parent, x0, x1, 0.014 + h, 0.014 + h + 0.007, z0, z1, mat === mats.zocaloSPC ? mats.darkWood : mats.cabinetGap);
+  }
+
   function addWall(parent, x0, x1, z0, z1, height = WALL_H, yBase = 0) {
     const capH = 0.035;
     if (height > capH) {
@@ -1339,6 +1348,39 @@ export function createC501DuplexModel(THREE) {
   addWallTilePanel(level2Group, 2.17, 5.05, 0.02, WALL_H - 0.04, 10.194, 10.21, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level2Group, 5.034, 5.05, 0.02, WALL_H - 0.04, 8.91, 10.21, mats.bathWallTile, 1.20, 1.20);
   addBox(level2Group, 3.98, 4.06, 0.016, 0.095, 8.91, 10.21, mats.greyTile);
+
+  // =========================================================================
+  // ZÓCALOS OFICIALES MEMORIA MIAMI (h=7cm SPC N1 | h=10cm Cerámico Baños/Cocina/Azotea)
+  // =========================================================================
+  // N1 SPC (h = 0.07 m): Sala-Comedor, Pasillo, Estudio y Dormitorio Principal
+  addZocalo(level1Group, 0.15, 0.172, 2.35, 3.10, 0.07, mats.zocaloSPC);   // Oeste ingreso norte
+  addZocalo(level1Group, 0.15, 0.172, 4.05, 8.99, 0.07, mats.zocaloSPC);   // Oeste pasillo/escalera
+  addZocalo(level1Group, 3.37, 5.05, 2.35, 2.372, 0.07, mats.zocaloSPC);   // Norte Sala-Comedor
+  addZocalo(level1Group, 5.028, 5.05, 2.35, 2.95, 0.07, mats.zocaloSPC);   // Este pilastra Sala
+  addZocalo(level1Group, 5.028, 5.05, 5.35, 7.34, 0.07, mats.zocaloSPC);   // Este Estudio
+  addZocalo(level1Group, 2.17, 5.05, 5.33, 5.352, 0.07, mats.zocaloSPC);   // Sur Sala (hacia norte)
+  addZocalo(level1Group, 2.17, 5.05, 5.47, 5.492, 0.07, mats.zocaloSPC);   // Norte Estudio (hacia sur)
+  addZocalo(level1Group, 2.17, 5.05, 7.32, 7.342, 0.07, mats.zocaloSPC);   // Sur Estudio
+  addZocalo(level1Group, 2.028, 2.05, 7.46, 10.21, 0.07, mats.zocaloSPC);  // Pasillo hacia Dorm 1 (cara oeste de baños)
+  addZocalo(level1Group, 2.17, 5.05, 10.33, 10.352, 0.07, mats.zocaloSPC); // Norte Dorm 1
+  addZocalo(level1Group, 5.028, 5.05, 10.33, 13.28, 0.07, mats.zocaloSPC); // Este Dorm 1
+  addZocalo(level1Group, 0.75, 5.05, 13.258, 13.28, 0.07, mats.zocaloSPC); // Sur Dorm 1
+  // N1 Cerámico Marfil (h = 0.10 m) Cocina/Alacena + Cerámico Gris (h = 0.10 m) Baño 1 & Baño 2
+  addZocalo(level1Group, 3.52, 5.86, 0.85, 0.872, 0.10, mats.zocaloMarfil);
+  addZocalo(level1Group, 5.838, 5.86, 0.85, 2.23, 0.10, mats.zocaloMarfil);
+  addZocalo(level1Group, 3.52, 5.86, 2.208, 2.23, 0.10, mats.zocaloMarfil);
+  addZocalo(level1Group, 2.17, 3.64, 7.46, 7.482, 0.10, mats.zocaloGris);  // Baño 2
+  addZocalo(level1Group, 2.17, 3.64, 8.768, 8.79, 0.10, mats.zocaloGris);
+  addZocalo(level1Group, 2.17, 4.00, 8.91, 8.932, 0.10, mats.zocaloGris);  // Baño 1
+  addZocalo(level1Group, 2.17, 4.00, 10.188, 10.21, 0.10, mats.zocaloGris);
+  // N2 Cerámico Gris (h = 0.10 m): Terraza, Sala de Estar, Hall escalera y Baño Vis N2 + Marfil Lavandería
+  addZocalo(level2Group, 0.15, 0.172, 3.00, 5.35, 0.10, mats.zocaloGris);  // Oeste Terraza
+  addZocalo(level2Group, 5.028, 5.05, 5.47, 8.88, 0.10, mats.zocaloGris);  // Este Sala Estar N2
+  addZocalo(level2Group, 2.05, 5.05, 8.768, 8.79, 0.10, mats.zocaloGris);  // Sur Sala Estar N2
+  addZocalo(level2Group, 0.15, 0.172, 8.85, 10.21, 0.10, mats.zocaloGris); // Oeste llegada escalera N2
+  addZocalo(level2Group, 2.17, 4.00, 8.91, 8.932, 0.10, mats.zocaloGris);  // Baño Vis N2
+  addZocalo(level2Group, 2.17, 4.00, 10.188, 10.21, 0.10, mats.zocaloGris);
+  addZocalo(level2Group, 0.15, 2.76, 13.258, 13.28, 0.10, mats.zocaloMarfil); // Sur Lavandería N2
   addDetailedVanity(level2Group, 2.62, 9.16, 0.84, 0);
   addDetailedToilet(level2Group, 3.38, 9.22, 0);
   addDetailedShower(level2Group, 4.02, 8.93, 10.19, 4.54, 10.20, "south");

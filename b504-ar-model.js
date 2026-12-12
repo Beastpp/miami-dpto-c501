@@ -255,6 +255,9 @@ function makeMaterials(THREE, texs) {
     bathWallTile: new THREE.MeshStandardMaterial({ map: texs.bathWallMap, roughness: 0.20, metalness: 0.06 }),
     cedarWood: new THREE.MeshStandardMaterial({ color: 0x7b4226, roughness: 0.44, metalness: 0.05 }),
     glossWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xfefefd, roughness: 0.14, metalness: 0.08 }),
+    zocaloSPC: new THREE.MeshStandardMaterial({ color: 0xa67648, roughness: 0.48, metalness: 0.04 }),
+    zocaloGris: new THREE.MeshStandardMaterial({ color: 0x8e969e, roughness: 0.44, metalness: 0.06 }),
+    zocaloMarfil: new THREE.MeshStandardMaterial({ color: 0xd6cfc0, roughness: 0.44, metalness: 0.05 }),
     castIron: new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.78, metalness: 0.35 }),
     burnerAlum: new THREE.MeshStandardMaterial({ color: 0xc2c8d0, roughness: 0.30, metalness: 0.65 }),
     porcelain: new THREE.MeshStandardMaterial({ color: 0xfcfcfa, roughness: 0.16, metalness: 0.06 }),
@@ -395,6 +398,12 @@ export function createB504DuplexModel(THREE) {
     mesh.position.set(px((x0 + x1) * 0.5), (y0 + y1) * 0.5, pz((z0 + z1) * 0.5));
     parent.add(mesh);
     return mesh;
+  }
+
+  // Zócalo oficial Memoria MIAMI (h=7cm SPC en zonas secas; h=10cm Cerámico en Baños/Cocina/Terrazas/Azotea)
+  function addZocalo(parent, x0, x1, z0, z1, h = 0.07, mat = mats.zocaloSPC) {
+    addBox(parent, x0, x1, 0.014, 0.014 + h, z0, z1, mat);
+    addBox(parent, x0, x1, 0.014 + h, 0.014 + h + 0.007, z0, z1, mat === mats.zocaloSPC ? mats.darkWood : mats.cabinetGap);
   }
 
   function addWall(parent, x0, x1, z0, z1, height = WALL_H, yBase = 0) {
@@ -1182,6 +1191,23 @@ export function createB504DuplexModel(THREE) {
   addDetailedCoffeeTable(level1Group, 13.70, 5.82, 0.28, 0.46, 0.36);     // Mesa centro ovalada
   addDetailedArmchair(level1Group, 13.45, 4.62, -Math.PI * 0.85);         // Poltrona curva mirando SE hacia mesa centro y sofá
 
+  // Zócalos Oficiales N1 Memoria MIAMI (h=7cm SPC en zonas secas | h=10cm Cerámico en Baños)
+  addZocalo(level1Group, 11.40, 15.23, 1.45, 1.472, 0.07, mats.zocaloSPC); // Norte Sala-Comedor
+  addZocalo(level1Group, 15.208, 15.23, 1.45, 7.05, 0.07, mats.zocaloSPC); // Este Sala-Comedor
+  addZocalo(level1Group, 2.60, 10.50, 1.45, 1.472, 0.07, mats.zocaloSPC);  // Norte Pasillo
+  addZocalo(level1Group, 0.15, 0.172, 3.70, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 1
+  addZocalo(level1Group, 0.15, 3.95, 7.028, 7.05, 0.07, mats.zocaloSPC);   // Sur Dorm 1
+  addZocalo(level1Group, 3.928, 3.95, 4.10, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 1
+  addZocalo(level1Group, 4.07, 4.092, 4.68, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 2
+  addZocalo(level1Group, 4.07, 6.73, 7.028, 7.05, 0.07, mats.zocaloSPC);   // Sur Dorm 2
+  addZocalo(level1Group, 6.708, 6.73, 4.10, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 2
+  addZocalo(level1Group, 6.85, 6.872, 4.10, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 3
+  addZocalo(level1Group, 6.85, 9.55, 7.028, 7.05, 0.07, mats.zocaloSPC);   // Sur Dorm 3
+  addZocalo(level1Group, 9.528, 9.55, 4.68, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 3
+  addZocalo(level1Group, 1.04, 2.50, 3.108, 3.13, 0.10, mats.zocaloGris);  // Sur Baño 1
+  addZocalo(level1Group, 4.74, 5.87, 4.078, 4.10, 0.10, mats.zocaloGris);  // Sur Baño 2
+  addZocalo(level1Group, 7.71, 9.55, 3.958, 3.98, 0.10, mats.zocaloGris);  // Sur Baño Vis N1
+
   const n1Labels = [
     ["BAÑO 1", "2.35 × 1.68 m", 1.45, 1.55, 2.30],
     ["DORM. PRINCIPAL", "3.20 × 3.37 m", 1.75, 1.75, 5.45],
@@ -1287,6 +1313,11 @@ export function createB504DuplexModel(THREE) {
   addWallTilePanel(level2Group, 10.55, 12.34, 0.02, WALL_H - 0.04, 2.894, 2.91, mats.bathWallTile, 1.20, 1.20); // Sur
   addBox(level2Group, 10.55, 11.36, 0.016, 0.095, 2.02, 2.09, mats.greyTile);
   addBox(level2Group, 11.30, 11.37, 0.016, 0.095, 2.02, 2.90, mats.greyTile);
+  // Zócalos Oficiales N2 Azotea (Cerámico Gris h = 10 cm en Sala de Estar, Terraza, Hall y Lavandería)
+  addZocalo(level2Group, 15.208, 15.23, 0.15, 6.23, 0.10, mats.zocaloGris); // Este Sala Estar + Hall N2
+  addZocalo(level2Group, 8.45, 15.23, 0.15, 0.172, 0.10, mats.zocaloGris);  // Norte Lavandería + Hall N2
+  addZocalo(level2Group, 8.45, 12.34, 3.03, 3.052, 0.10, mats.zocaloGris);  // Norte Terraza
+  addZocalo(level2Group, 11.36, 12.34, 2.888, 2.91, 0.10, mats.zocaloGris); // Sur Baño Vis N2
   addDetailedToilet(level2Group, 10.88, 1.54, Math.PI / 2);      // Tanque pegado a muro Oeste
   addDetailedVanity(level2Group, 11.82, 2.66, 0.72, Math.PI);    // Respaldado en muro Sur
   addCornerLShower(level2Group, 10.55, 11.34, 2.06, 2.89);       // Ducha cuadrada esquina SW 90° con doble mampara en L

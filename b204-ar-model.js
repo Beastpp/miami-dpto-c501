@@ -236,6 +236,9 @@ function makeMaterials(THREE, texs) {
     bathWallTile: new THREE.MeshStandardMaterial({ map: texs.bathWallMap, roughness: 0.20, metalness: 0.06 }),
     cedarWood: new THREE.MeshStandardMaterial({ color: 0x7b4226, roughness: 0.44, metalness: 0.05 }),
     glossWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xfefefd, roughness: 0.14, metalness: 0.08 }),
+    zocaloSPC: new THREE.MeshStandardMaterial({ color: 0xa67648, roughness: 0.48, metalness: 0.04 }),
+    zocaloGris: new THREE.MeshStandardMaterial({ color: 0x8e969e, roughness: 0.44, metalness: 0.06 }),
+    zocaloMarfil: new THREE.MeshStandardMaterial({ color: 0xd6cfc0, roughness: 0.44, metalness: 0.05 }),
     castIron: new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.78, metalness: 0.35 }),
     burnerAlum: new THREE.MeshStandardMaterial({ color: 0xc2c8d0, roughness: 0.30, metalness: 0.65 }),
     porcelain: new THREE.MeshStandardMaterial({ color: 0xfcfcfa, roughness: 0.16, metalness: 0.06 }),
@@ -376,6 +379,12 @@ export function createB204FlatModel(THREE) {
     mesh.position.set(px((x0 + x1) * 0.5), (y0 + y1) * 0.5, pz((z0 + z1) * 0.5));
     parent.add(mesh);
     return mesh;
+  }
+
+  // Zócalo oficial Memoria MIAMI (h=7cm SPC en zonas secas; h=10cm Cerámico en Baños/Cocina/Terrazas)
+  function addZocalo(parent, x0, x1, z0, z1, h = 0.07, mat = mats.zocaloSPC) {
+    addBox(parent, x0, x1, 0.014, 0.014 + h, z0, z1, mat);
+    addBox(parent, x0, x1, 0.014 + h, 0.014 + h + 0.007, z0, z1, mat === mats.zocaloSPC ? mats.darkWood : mats.cabinetGap);
   }
 
   function addWall(parent, x0, x1, z0, z1, height = WALL_H, yBase = 0) {
@@ -974,22 +983,23 @@ export function createB204FlatModel(THREE) {
   addDoor(wallsGroup, 11.95, 1.62, 0.84, Math.PI * 0.78);
 
   // =========================================================================
-  // 4. CLÓSETS MELAMINA BLANCA MATE (CAD EXACTO)
+  // 4. CLÓSETS MELAMINA BLANCA MATE (100% PEGADOS A MURO — CAD EXACTO)
   // =========================================================================
-  addBox(furnitureGroup, 0.16, 2.48, 0.015, 2.30, 1.61, 2.16, mats.closetWhite);
+  addBox(furnitureGroup, 0.15, 2.48, 0.015, 2.30, 1.60, 2.16, mats.closetWhite);
   for (let i = 1; i <= 4; i++) {
-    const cx = 0.16 + (2.32 * i) / 5;
+    const cx = 0.15 + (2.33 * i) / 5;
     addBox(furnitureGroup, cx - 0.008, cx + 0.008, 0.05, 2.26, 2.155, 2.172, mats.darkFrame);
   }
-  addBox(furnitureGroup, 4.08, 6.08, 0.015, 2.30, 2.98, 3.52, mats.closetWhite);
+  addBox(furnitureGroup, 4.07, 6.08, 0.015, 2.30, 2.97, 3.52, mats.closetWhite);
   for (let i = 1; i <= 3; i++) {
-    const cx = 4.08 + (2.00 * i) / 4;
+    const cx = 4.07 + (2.01 * i) / 4;
     addBox(furnitureGroup, cx - 0.008, cx + 0.008, 0.05, 2.26, 3.515, 3.532, mats.darkFrame);
   }
-  addBox(furnitureGroup, 7.62, 9.54, 0.015, 2.30, 2.98, 3.52, mats.closetWhite);
+  // Clóset Dorm 3: 100% pegado al muro Sur de Baño Visita (z = 2.62) y muro Este (x = 9.55)
+  addBox(furnitureGroup, 7.56, 9.55, 0.015, 2.30, 2.62, 3.18, mats.closetWhite);
   for (let i = 1; i <= 3; i++) {
-    const cx = 7.62 + (1.92 * i) / 4;
-    addBox(furnitureGroup, cx - 0.008, cx + 0.008, 0.05, 2.26, 3.515, 3.532, mats.darkFrame);
+    const cx = 7.56 + (1.99 * i) / 4;
+    addBox(furnitureGroup, cx - 0.008, cx + 0.008, 0.05, 2.26, 3.175, 3.192, mats.darkFrame);
   }
 
   // =========================================================================
@@ -1105,6 +1115,36 @@ export function createB204FlatModel(THREE) {
   addBox(furnitureGroup, 12.11, 12.46, 0.02, 0.44, 3.38, 4.92, mats.walnutWood);
   addBox(furnitureGroup, 12.14, 12.19, 0.84, 1.58, 3.55, 4.75, mats.blackGlass);
   addDetailedPlant(furnitureGroup, 12.42, 5.28, 0.78, 0.02);
+
+  // =========================================================================
+  // 8B. ZÓCALOS OFICIALES MEMORIA MIAMI (h=7cm SPC | h=10cm Cerámico Baños/Cocina)
+  // =========================================================================
+  // Sala - Comedor y Pasillo Norte (SPC h = 7 cm)
+  addZocalo(wallsGroup, 11.40, 15.23, 0.15, 0.172, 0.07, mats.zocaloSPC);  // Norte Sala-Comedor
+  addZocalo(wallsGroup, 15.208, 15.23, 0.15, 5.72, 0.07, mats.zocaloSPC);  // Este Sala-Comedor
+  addZocalo(wallsGroup, 12.09, 12.112, 1.55, 5.72, 0.07, mats.zocaloSPC);  // Oeste Sala-Comedor (muro TV)
+  addZocalo(wallsGroup, 2.58, 10.45, 0.15, 0.172, 0.07, mats.zocaloSPC);   // Norte Pasillo
+  addZocalo(wallsGroup, 3.45, 6.15, 1.228, 1.25, 0.07, mats.zocaloSPC);    // Cara norte B-2 (Pasillo)
+  addZocalo(wallsGroup, 7.55, 9.67, 1.228, 1.25, 0.07, mats.zocaloSPC);    // Cara norte B-V (Pasillo)
+  // Dormitorio 1 (SPC h = 7 cm)
+  addZocalo(wallsGroup, 0.15, 0.172, 2.16, 5.72, 0.07, mats.zocaloSPC);    // Oeste Dorm 1
+  addZocalo(wallsGroup, 0.15, 3.95, 5.698, 5.72, 0.07, mats.zocaloSPC);    // Sur Dorm 1
+  addZocalo(wallsGroup, 3.928, 3.95, 2.85, 5.72, 0.07, mats.zocaloSPC);    // Este Dorm 1
+  // Dormitorio 2 (SPC h = 7 cm)
+  addZocalo(wallsGroup, 4.07, 4.092, 3.52, 5.72, 0.07, mats.zocaloSPC);    // Oeste Dorm 2
+  addZocalo(wallsGroup, 4.07, 6.73, 5.698, 5.72, 0.07, mats.zocaloSPC);    // Sur Dorm 2
+  addZocalo(wallsGroup, 6.708, 6.73, 2.25, 5.72, 0.07, mats.zocaloSPC);    // Este Dorm 2
+  // Dormitorio 3 (SPC h = 7 cm)
+  addZocalo(wallsGroup, 6.85, 6.872, 2.25, 5.72, 0.07, mats.zocaloSPC);    // Oeste Dorm 3
+  addZocalo(wallsGroup, 6.85, 9.55, 5.698, 5.72, 0.07, mats.zocaloSPC);    // Sur Dorm 3
+  addZocalo(wallsGroup, 9.528, 9.55, 3.18, 5.72, 0.07, mats.zocaloSPC);    // Este Dorm 3 (desde fin clóset)
+  // Baños (Cerámico Gris h = 10 cm) + Lavandería (Cerámico Marfil h = 10 cm)
+  addZocalo(wallsGroup, 0.98, 2.48, 1.458, 1.48, 0.10, mats.zocaloGris);   // Sur B-P
+  addZocalo(wallsGroup, 4.28, 6.03, 2.828, 2.85, 0.10, mats.zocaloGris);   // Sur B-2
+  addZocalo(wallsGroup, 7.67, 9.55, 2.478, 2.50, 0.10, mats.zocaloGris);   // Sur B-V
+  addZocalo(wallsGroup, 9.528, 9.55, 1.37, 2.50, 0.10, mats.zocaloGris);   // Este B-V
+  addZocalo(wallsGroup, 9.67, 9.692, 4.42, 5.72, 0.10, mats.zocaloMarfil); // Oeste Lavandería
+  addZocalo(wallsGroup, 11.948, 11.97, 4.48, 5.72, 0.10, mats.zocaloMarfil); // Este Lavandería
 
   // =========================================================================
   // 9. TECHO TRASLÚCIDO OPCIONAL
