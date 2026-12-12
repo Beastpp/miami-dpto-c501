@@ -967,13 +967,14 @@ export function createD101FlatModel(THREE) {
   addWall(wallsGroup, 3.52, 3.64, 7.10, 8.40); // Muro Este B-P (0.12 m -> Hall 3.64..5.36 = 1.72 m exactos!)
   addDoor(wallsGroup, 2.73, 6.96, 0.76, Math.PI / 2);  // Puerta B-P abierta 90° hacia Norte pegada al ducto
 
-  // Baño Secundario (B-2: x = 5.48..6.68, z = 5.15..7.15) + Ducto Este
-  addWall(wallsGroup, 5.36, 5.48, 5.03, 6.38); // Muro Oeste B-2 (x=5.36 define límite Este del Hall 1.72 m!)
-  addWall(wallsGroup, 5.36, 6.80, 5.03, 5.15); // Muro Norte SOLO de B-2 (termina en x=6.80 -> deja abierto frente clóset SE Dorm 2!)
-  addWall(wallsGroup, 5.36, 6.80, 7.15, 7.27); // Muro Sur B-2
+  // Baño Secundario (B-2: x = 5.48..6.68 [1.20/1.26 m], z = 5.15..7.15) + Ducto Este
+  // Muro Oeste 100% sólido continuo (recibe puerta Dorm 2 en z=6.69 y hoja puerta B-2 abierta hacia adentro!)
+  addWall(wallsGroup, 5.36, 5.48, 5.03, 7.27); // Muro Oeste B-2 continuo 100% sólido (sin vano!)
+  addWall(wallsGroup, 5.36, 6.80, 5.03, 5.15); // Muro Norte SOLO de B-2 (deja abierto frente clóset SE Dorm 2!)
+  addWall(wallsGroup, 6.18, 6.80, 7.15, 7.27); // Muro Sur B-2 tramo Este (vano puerta hacia Pasillo x = 5.48..6.18!)
   addWall(wallsGroup, 6.68, 6.80, 5.03, 7.27); // Muro Este B-2
   addWall(wallsGroup, 6.68, 7.26, 6.05, 6.99); // Ducto Este B-2 (detrás del clóset SE)
-  addDoor(wallsGroup, 5.50, 6.38, 0.70, -Math.PI / 2); // Puerta B-2 abierta 90° hacia Sur
+  addDoor(wallsGroup, 5.50, 7.13, 0.68, Math.PI / 2); // Puerta B-2 desde Pasillo Sur abierta 90° hacia adentro pegada a muro Oeste!
 
   // Cocina - Lavandería (x = 7.38..9.68, z = 2.26..6.87 -> Pasillo Sur 6.99..8.40 = 1.41 m exactos CAD!)
   addWall(wallsGroup, 7.26, 7.38, 2.26, 6.99); // Muro Oeste Cocina
@@ -1028,11 +1029,11 @@ export function createD101FlatModel(THREE) {
   addDetailedToilet(furnitureGroup, 1.88, 8.09, Math.PI);                      // Tanque muro Sur z=8.40, frente Norte
   addDetailedVanity(furnitureGroup, 3.28, 7.75, 0.90, -Math.PI / 2, false);    // Respaldado muro Este, frente Oeste
 
-  // Baño Secundario (B-2: x = 5.48..6.68, z = 5.15..7.15)
+  // Baño Secundario (B-2: x = 5.48..6.68, z = 5.15..7.15 — enchape 30×60 respetando vano puerta Sur x=5.48..6.18)
   addWallTilePanel(wallsGroup, 5.48, 6.68, 0.02, WALL_H - 0.04, 5.15, 5.166, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(wallsGroup, 5.48, 5.496, 0.02, WALL_H - 0.04, 5.15, 6.38, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(wallsGroup, 5.48, 5.496, 0.02, WALL_H - 0.04, 5.15, 7.15, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(wallsGroup, 6.664, 6.68, 0.02, WALL_H - 0.04, 5.15, 7.15, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(wallsGroup, 5.48, 6.68, 0.02, WALL_H - 0.04, 7.134, 7.15, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(wallsGroup, 6.18, 6.68, 0.02, WALL_H - 0.04, 7.134, 7.15, mats.bathWallTile, 1.20, 1.20);
   addBox(furnitureGroup, 5.48, 6.68, 0.016, 0.095, 5.96, 6.04, mats.greyTile); // Sardinel B-2
   addDetailedShowerZ(furnitureGroup, 6.00, 5.49, 6.67, 6.08, 5.16);
   addDetailedToilet(furnitureGroup, 6.38, 6.34, -Math.PI / 2);                 // Tanque muro Este, frente Oeste
@@ -1137,7 +1138,7 @@ export function createD101FlatModel(THREE) {
   addZocalo(wallsGroup, 9.80, 9.812, 2.26, 6.99, 0.07, mats.zocaloSPC);    // Muro Oeste Sala (tabique Cocina)
   addZocalo(wallsGroup, 12.15, 13.57, 2.50, 2.512, 0.07, mats.zocaloSPC);  // Cabecera Norte ingreso
   addZocalo(wallsGroup, 6.80, 8.80, 6.99, 7.002, 0.07, mats.zocaloSPC);    // Exterior Sur Cocina hacia Pasillo (respeta puerta)
-  addZocalo(wallsGroup, 5.36, 6.80, 7.27, 7.282, 0.07, mats.zocaloSPC);    // Exterior Sur B-2 hacia Pasillo
+  addZocalo(wallsGroup, 6.18, 6.80, 7.27, 7.282, 0.07, mats.zocaloSPC);    // Exterior Sur B-2 hacia Pasillo (respeta vano puerta 5.48..6.18!)
   addZocalo(wallsGroup, 3.64, 3.652, 6.50, 8.40, 0.07, mats.zocaloSPC);    // Exterior Este B-P + Ducto hacia Hall
   // Dormitorio 1 (SPC h = 7 cm — respeta clóset Sur y Este)
   addZocalo(wallsGroup, 0.15, 0.162, 2.26, 6.43, 0.07, mats.zocaloSPC);    // Oeste Dorm 1
@@ -1145,7 +1146,7 @@ export function createD101FlatModel(THREE) {
   // Dormitorio 2 (SPC h = 7 cm — respeta clóset Oeste y SE)
   addZocalo(wallsGroup, 7.248, 7.26, 2.26, 5.15, 0.07, mats.zocaloSPC);    // Este Dorm 2 (hasta clóset SE)
   addZocalo(wallsGroup, 5.36, 6.68, 5.018, 5.03, 0.07, mats.zocaloSPC);    // Exterior Norte B-2 hacia Dorm 2
-  addZocalo(wallsGroup, 5.348, 5.36, 5.03, 6.38, 0.07, mats.zocaloSPC);    // Exterior Oeste B-2 hacia paso Dorm 2
+  addZocalo(wallsGroup, 5.348, 5.36, 5.03, 7.27, 0.07, mats.zocaloSPC);    // Exterior Oeste B-2 continuo hacia paso Dorm 2 y Hall
   // Cocina-Lavandería (Cerámico Marfil h = 10 cm en zonas libres) + Terraza (Cerámico Gris h = 10 cm)
   addZocalo(wallsGroup, 7.38, 7.392, 2.26, 3.22, 0.10, mats.zocaloMarfil); // Oeste Lavandería
   addZocalo(wallsGroup, 9.668, 9.68, 2.26, 3.22, 0.10, mats.zocaloMarfil); // Este Lavandería

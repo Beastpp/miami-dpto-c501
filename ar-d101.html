@@ -315,7 +315,7 @@
       try { THREE = await import('three'); } catch (_) { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); }
       try { OrbitControls = (await import('three/addons/controls/OrbitControls.js')).OrbitControls; }
       catch (_) { OrbitControls = (await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls; }
-      createD101FlatModel = (await import('./d101-ar-model.js?v=4')).createD101FlatModel;
+      createD101FlatModel = (await import('./d101-ar-model.js?v=5')).createD101FlatModel;
       try { const r = await fetch('./d101-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
     }
 
