@@ -167,6 +167,7 @@ function makeMaterials(THREE, texs) {
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
     blackGlass: new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.12, metalness: 0.35 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xc8cdd4, roughness: 0.24, metalness: 0.84 }),
+    inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.30, metalness: 0.35 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.12, metalness: 0.92 }),
     warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
     mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xdce6f2, roughness: 0.08, metalness: 0.88 }),
@@ -840,17 +841,45 @@ export function createC501DuplexModel(THREE) {
     return g;
   }
 
+  // Campana Extractora Oficial MIAMI: FDV Class 60 (SAP 13446) — Acero inoxidable, instalación BAJO MUEBLE
+  function addCampanaFDVClass60(parent, wallX, wallZ, yBottom, rotY = 0) {
+    const g = placeGroup(parent, wallX, yBottom, wallZ, rotY);
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.lineTo(0.49, 0);
+    shape.lineTo(0.49, 0.04);
+    shape.lineTo(0.34, 0.14);
+    shape.lineTo(0, 0.14);
+    shape.closePath();
+    const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.60, bevelEnabled: false });
+    extrudeGeo.rotateY(-Math.PI / 2);
+    extrudeGeo.translate(0.30, 0, 0);
+    g.add(new THREE.Mesh(extrudeGeo, mats.inoxSatin));
+    addPart(g, new THREE.BoxGeometry(0.18, 0.008, 0.035), mats.darkFrame, 0, 0.108, 0.39, 0.59, 0, 0);
+    for (let i = 0; i < 5; i++) {
+      addPart(g, new THREE.BoxGeometry(0.014, 0.012, 0.008), mats.darkFrame, -0.06 + i * 0.024, 0.022, 0.494);
+    }
+    addPart(g, new THREE.BoxGeometry(0.05, 0.010, 0.006), mats.darkFrame, 0.18, 0.022, 0.493);
+    addPart(g, new THREE.BoxGeometry(0.52, 0.006, 0.32), mats.darkFrame, 0, -0.002, 0.27);
+    addPart(g, new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), mats.warmLed, -0.17, -0.002, 0.07);
+    addPart(g, new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), mats.warmLed,  0.17, -0.002, 0.07);
+    return g;
+  }
+
   // Mobiliario Nivel 1 (100% detallado igual a plano comercial C-501)
   // COCINA: muebles bajos madera + cuarzo + LED 3000K + muebles altos blancos (NO sobre refrigerador)
   addBox(level1Group, 0.16, 0.78, 0.015, 0.88, 0.18, 2.18, mats.oakWood);
   addBox(level1Group, 0.16, 0.80, 0.88, 0.92, 0.18, 2.18, mats.quartz);
   addBox(level1Group, 0.78, 2.38, 0.015, 0.88, 0.18, 0.78, mats.oakWood);
   addBox(level1Group, 0.78, 2.40, 0.88, 0.92, 0.18, 0.80, mats.quartz);
-  // Muebles altos blancos sobre encimera norte (0.18..2.38) + LED cálido inferior (jamás sobre refrigeradora)
-  addBox(level1Group, 0.16, 2.38, 1.54, 2.18, 0.18, 0.54, mats.closetWhite);
-  addBox(level1Group, 0.22, 2.34, 1.52, 1.54, 0.24, 0.34, mats.warmLed);
-  // Campana extractora inox centrada sobre encimera
-  addBox(level1Group, 1.24, 1.96, 1.48, 1.56, 0.22, 0.64, mats.steel);
+  // Muebles altos blancos sobre encimera norte (0.16..2.38) con encastre Campana FDV Class 60 bajo mueble (jamás sobre refrigeradora)
+  addBox(level1Group, 0.16, 1.30, 1.56, 2.18, 0.18, 0.52, mats.closetWhite);
+  addBox(level1Group, 1.30, 1.90, 1.70, 2.18, 0.18, 0.52, mats.closetWhite); // Mueble alto continuo sobre Campana FDV Class 60
+  addBox(level1Group, 1.90, 2.38, 1.56, 2.18, 0.18, 0.52, mats.closetWhite);
+  addBox(level1Group, 0.22, 1.28, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
+  addBox(level1Group, 1.92, 2.34, 1.54, 1.56, 0.24, 0.34, mats.warmLed);
+  // Campana extractora oficial FDV Class 60 (bajo mueble, inox) centrada sobre encimera
+  addCampanaFDVClass60(level1Group, 1.60, 0.18, 1.56, 0);
   // Encimera vitrocerámica negra 4 hornillas
   addBox(level1Group, 1.25, 1.95, 0.92, 0.94, 0.24, 0.72, mats.blackGlass);
   const burnerGeo = new THREE.TorusGeometry(0.075, 0.01, 6, 14);
@@ -1057,7 +1086,7 @@ export function createC501DuplexModel(THREE) {
   // Sala de Estar N2: alfombra tejida, sofá 3 cuerpos, poltrona curva, mesa de centro ovalada, mesita auxiliar + consola TV
   addBox(level2Group, 2.15, 4.45, 0.015, 0.03, 5.95, 8.15, mats.rug);
   addDetailedSofa(level2Group, 3.28, 6.26, 1.76, 0.80, Math.PI);      // Sofá mirando al Sur
-  addDetailedArmchair(level2Group, 2.18, 7.64, -2.35);                // Poltrona curva diagonal
+  addDetailedArmchair(level2Group, 2.18, 7.64, -Math.PI / 4);         // Poltrona curva diagonal mirando NE hacia mesa centro y sofá
   addDetailedCoffeeTable(level2Group, 3.26, 7.28, 0.46, 0.28, 0.36);  // Mesa centro ovalada
   addSideTableWithLamp(level2Group, 4.58, 6.32, 0.52);                // Mesita auxiliar + lámpara
   addDetailedTVConsole(level2Group, 3.24, 8.54, 1.48, Math.PI);       // Consola TV muro sur

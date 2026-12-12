@@ -150,6 +150,7 @@ function makeMaterials(THREE, texs) {
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
     blackGlass: new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.12, metalness: 0.35 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xc8cdd4, roughness: 0.24, metalness: 0.84 }),
+    inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.30, metalness: 0.35 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.12, metalness: 0.92 }),
     warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
     mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xdce6f2, roughness: 0.08, metalness: 0.88 }),
@@ -538,6 +539,37 @@ export function createB204FlatModel(THREE) {
     }
   }
 
+  // Campana Extractora Oficial MIAMI: FDV Class 60 (SAP 13446) — Acero inoxidable, instalación BAJO MUEBLE
+  // Dimensiones reales Ficha Técnica: 140 mm alto × 600 mm ancho × 490 mm fondo (top 340 mm, labio frontal 40 mm)
+  // Local: pared en z = 0, proyecta hacia +Z (rotY = 0 -> proyecta Sur +Z; rotY = +PI/2 -> proyecta Este +X)
+  function addCampanaFDVClass60(parent, wallX, wallZ, yBottom, rotY = 0) {
+    const g = placeGroup(parent, wallX, yBottom, wallZ, rotY);
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.lineTo(0.49, 0);
+    shape.lineTo(0.49, 0.04);
+    shape.lineTo(0.34, 0.14);
+    shape.lineTo(0, 0.14);
+    shape.closePath();
+    const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.60, bevelEnabled: false });
+    extrudeGeo.rotateY(-Math.PI / 2); // X_shape -> +Z, Z_extrude -> -X
+    extrudeGeo.translate(0.30, 0, 0); // Centrado en X (-0.30..+0.30)
+    g.add(new THREE.Mesh(extrudeGeo, mats.inoxSatin));
+
+    // Rejilla superior de ventilación en cara inclinada
+    addPart(g, new THREE.BoxGeometry(0.18, 0.008, 0.035), mats.darkFrame, 0, 0.108, 0.39, 0.59, 0, 0);
+    // 5 botones mecánicos frontales + logo discreto FDV
+    for (let i = 0; i < 5; i++) {
+      addPart(g, new THREE.BoxGeometry(0.014, 0.012, 0.008), mats.darkFrame, -0.06 + i * 0.024, 0.022, 0.494);
+    }
+    addPart(g, new THREE.BoxGeometry(0.05, 0.010, 0.006), mats.darkFrame, 0.18, 0.022, 0.493);
+    // Filtro aluminio negro inferior + 2 luces LED
+    addPart(g, new THREE.BoxGeometry(0.52, 0.006, 0.32), mats.darkFrame, 0, -0.002, 0.27);
+    addPart(g, new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), mats.warmLed, -0.17, -0.002, 0.07);
+    addPart(g, new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), mats.warmLed,  0.17, -0.002, 0.07);
+    return g;
+  }
+
   function addDetailedPlant(parent, cx, cz, scale = 0.85, yBase = 0.02) {
     const g = placeGroup(parent, cx, yBase, cz, 0);
     g.scale.setScalar(scale);
@@ -700,11 +732,14 @@ export function createB204FlatModel(THREE) {
     burner.position.set(px(bx), 0.932, pz(bz));
     furnitureGroup.add(burner);
   }
-  addBox(furnitureGroup, 9.68, 10.00, 1.56, 2.24, 2.48, 3.10, mats.closetWhite);
-  addBox(furnitureGroup, 9.68, 10.00, 1.56, 2.24, 3.76, 4.42, mats.closetWhite);
-  addBox(furnitureGroup, 9.68, 10.08, 1.52, 1.62, 3.10, 3.76, mats.steel);
-  addBox(furnitureGroup, 9.70, 9.94, 1.62, 2.24, 3.28, 3.58, mats.steel);
-  addBox(furnitureGroup, 9.68, 9.96, 1.545, 1.56, 2.50, 4.40, mats.warmLed);
+  // Muebles altos blancos SOLO sobre mostrador (z = 2.48..4.42, NUNCA sobre refrigerador)
+  // Encastre oficial FDV Class 60 (bajo mueble alto continuo, sin chimenea a la vista)
+  addBox(furnitureGroup, 9.68, 10.02, 1.56, 2.24, 2.48, 3.13, mats.closetWhite);
+  addBox(furnitureGroup, 9.68, 10.02, 1.70, 2.24, 3.13, 3.73, mats.closetWhite); // Mueble alto sobre campana FDV Class 60
+  addBox(furnitureGroup, 9.68, 10.02, 1.56, 2.24, 3.73, 4.42, mats.closetWhite);
+  addCampanaFDVClass60(furnitureGroup, 9.68, 3.43, 1.56, Math.PI / 2);         // Campana FDV Class 60 inox bajo mueble
+  addBox(furnitureGroup, 9.68, 9.96, 1.545, 1.56, 2.50, 3.12, mats.warmLed);
+  addBox(furnitureGroup, 9.68, 9.96, 1.545, 1.56, 3.74, 4.40, mats.warmLed);
 
   // Lavadora única (Oeste, mirando al interior +X)
   addBox(furnitureGroup, 9.70, 10.32, 0.02, 0.86, 4.78, 5.42, mats.darkFrame);
@@ -757,9 +792,9 @@ export function createB204FlatModel(THREE) {
   addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ + 0.52, -Math.PI * 0.25);
 
   addBox(furnitureGroup, 12.68, 15.05, 0.015, 0.024, 2.75, 5.38, mats.rug);
-  addDetailedSofa(furnitureGroup, 14.72, 4.25, 2.15, 0.86, -Math.PI / 2);
+  addDetailedSofa(furnitureGroup, 14.72, 4.25, 2.15, 0.86, Math.PI / 2);       // Respaldo contra muro Este, mirando al Oeste (TV)
   addDetailedCoffeeTable(furnitureGroup, 13.72, 4.22, 0.28, 0.52, 0.36);
-  addDetailedArmchair(furnitureGroup, 13.38, 3.08, Math.PI * 0.85, mats.fabricCream);
+  addDetailedArmchair(furnitureGroup, 13.38, 3.08, -Math.PI * 0.80, mats.fabricCream); // Mirando SE hacia mesa centro y sofá
 
   const sideTbl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.03, 18), mats.walnutWood);
   sideTbl.position.set(px(14.75), 0.52, pz(2.85));

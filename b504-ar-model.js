@@ -169,6 +169,7 @@ function makeMaterials(THREE, texs) {
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
     blackGlass: new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.12, metalness: 0.35 }),
     steel: new THREE.MeshStandardMaterial({ color: 0xc8cdd4, roughness: 0.24, metalness: 0.84 }),
+    inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.30, metalness: 0.35 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xe6ebf0, roughness: 0.12, metalness: 0.92 }),
     warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
     mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xdce6f2, roughness: 0.08, metalness: 0.88 }),
@@ -623,6 +624,31 @@ export function createB504DuplexModel(THREE) {
     addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, 0.35, 0.01, 0);
   }
 
+  // Campana Extractora Oficial MIAMI: FDV Class 60 (SAP 13446) — Acero inoxidable, instalación BAJO MUEBLE
+  function addCampanaFDVClass60(parent, wallX, wallZ, yBottom, rotY = 0) {
+    const g = placeGroup(parent, wallX, yBottom, wallZ, rotY);
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 0);
+    shape.lineTo(0.49, 0);
+    shape.lineTo(0.49, 0.04);
+    shape.lineTo(0.34, 0.14);
+    shape.lineTo(0, 0.14);
+    shape.closePath();
+    const extrudeGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.60, bevelEnabled: false });
+    extrudeGeo.rotateY(-Math.PI / 2);
+    extrudeGeo.translate(0.30, 0, 0);
+    g.add(new THREE.Mesh(extrudeGeo, mats.inoxSatin));
+    addPart(g, new THREE.BoxGeometry(0.18, 0.008, 0.035), mats.darkFrame, 0, 0.108, 0.39, 0.59, 0, 0);
+    for (let i = 0; i < 5; i++) {
+      addPart(g, new THREE.BoxGeometry(0.014, 0.012, 0.008), mats.darkFrame, -0.06 + i * 0.024, 0.022, 0.494);
+    }
+    addPart(g, new THREE.BoxGeometry(0.05, 0.010, 0.006), mats.darkFrame, 0.18, 0.022, 0.493);
+    addPart(g, new THREE.BoxGeometry(0.52, 0.006, 0.32), mats.darkFrame, 0, -0.002, 0.27);
+    addPart(g, new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), mats.warmLed, -0.17, -0.002, 0.07);
+    addPart(g, new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), mats.warmLed,  0.17, -0.002, 0.07);
+    return g;
+  }
+
   function addDetailedPlant(parent, cx, cz, scale = 1.0, yBase = 0.02) {
     const g = placeGroup(parent, cx, yBase, cz, 0);
     g.scale.setScalar(scale);
@@ -846,12 +872,15 @@ export function createB504DuplexModel(THREE) {
   addPart(fridgeG, new THREE.BoxGeometry(0.015, 1.76, 0.02), mats.darkFrame, 0, 0.90, 0.31);
   addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome, -0.05, 1.02, 0.325);
   addPart(fridgeG, new THREE.BoxGeometry(0.016, 0.42, 0.035), mats.chrome,  0.05, 1.02, 0.325);
-  // Mueble bajo oeste + tablero cuarzo + mueble alto blanco con LED (solo sobre mostrador, nunca sobre refri)
+  // Mueble bajo oeste + tablero cuarzo + mueble alto blanco con encastre Campana FDV Class 60 (nunca sobre refri)
   addBox(level1Group, 9.69, 10.29, 0.015, 0.88, 4.02, 7.03, mats.oakWood);
   addBox(level1Group, 9.69, 10.31, 0.88, 0.92, 4.02, 7.03, mats.quartz);
-  addBox(level1Group, 9.69, 10.05, 1.54, 2.18, 4.02, 6.42, mats.closetWhite);
-  addBox(level1Group, 9.75, 9.95, 1.52, 1.54, 4.08, 6.38, mats.warmLed);
-  // Encimera vitrocerámica 4 hornillas + campana extractora centrada
+  addBox(level1Group, 9.69, 10.03, 1.56, 2.18, 4.02, 4.83, mats.closetWhite);
+  addBox(level1Group, 9.69, 10.03, 1.70, 2.18, 4.83, 5.43, mats.closetWhite); // Mueble alto continuo sobre Campana FDV Class 60
+  addBox(level1Group, 9.69, 10.03, 1.56, 2.18, 5.43, 6.42, mats.closetWhite);
+  addBox(level1Group, 9.75, 9.95, 1.54, 1.56, 4.06, 4.81, mats.warmLed);
+  addBox(level1Group, 9.75, 9.95, 1.54, 1.56, 5.45, 6.38, mats.warmLed);
+  // Encimera vitrocerámica 4 hornillas + Campana FDV Class 60 bajo mueble
   addBox(level1Group, 9.76, 10.24, 0.92, 0.94, 4.78, 5.48, mats.blackGlass);
   const burnerGeo = new THREE.TorusGeometry(0.072, 0.01, 6, 14);
   for (const [bx, bz] of [[9.89, 4.95], [10.11, 4.95], [9.89, 5.31], [10.11, 5.31]]) {
@@ -860,7 +889,7 @@ export function createB504DuplexModel(THREE) {
     b.position.set(px(bx), 0.945, pz(bz));
     level1Group.add(b);
   }
-  addBox(level1Group, 9.72, 10.24, 1.48, 1.56, 4.76, 5.50, mats.steel);
+  addCampanaFDVClass60(level1Group, 9.69, 5.13, 1.56, Math.PI / 2);
   // Tramo sur cocina + península barra Este con lavadero inox + 3 banquetas
   addBox(level1Group, 10.29, 11.95, 0.015, 0.88, 6.45, 7.03, mats.oakWood);
   addBox(level1Group, 10.29, 11.97, 0.88, 0.92, 6.43, 7.03, mats.quartz);
@@ -897,7 +926,7 @@ export function createB504DuplexModel(THREE) {
   addBox(level1Group, 12.80, 15.05, 0.015, 0.03, 4.75, 6.85, mats.rug);
   addDetailedSofa(level1Group, 14.68, 5.82, 1.88, 0.82, Math.PI / 2);     // Sofá contra muro Este, mirando al Oeste
   addDetailedCoffeeTable(level1Group, 13.70, 5.82, 0.28, 0.46, 0.36);     // Mesa centro ovalada
-  addDetailedArmchair(level1Group, 13.45, 4.62, Math.PI * 0.88);          // Poltrona curva
+  addDetailedArmchair(level1Group, 13.45, 4.62, -Math.PI * 0.85);         // Poltrona curva mirando SE hacia mesa centro y sofá
 
   const n1Labels = [
     ["BAÑO 1", "2.35 × 1.68 m", 1.45, 1.55, 2.30],
@@ -1007,7 +1036,7 @@ export function createB504DuplexModel(THREE) {
   addBox(level2Group, 12.80, 15.05, 0.015, 0.03, 4.10, 6.00, mats.rug);
   addDetailedSofa(level2Group, 14.68, 5.10, 1.76, 0.80, Math.PI / 2);
   addDetailedCoffeeTable(level2Group, 13.68, 5.10, 0.26, 0.44, 0.36);
-  addDetailedArmchair(level2Group, 13.05, 3.92, Math.PI * 0.85);
+  addDetailedArmchair(level2Group, 13.05, 3.92, -Math.PI * 0.82);
 
   // Terraza N2: Zona Lounge Oeste (frente a frente alrededor de mesa de centro) + Parrilla Kamado + Comedor Exterior 4 personas
   addDetailedSofa(level2Group, 6.08, 5.28, 1.88, 0.82, 0, mats.fabricCream, mats.fabricWarm); // Sofá exterior mirando al Norte (-Z)
