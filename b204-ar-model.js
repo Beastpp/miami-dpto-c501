@@ -154,13 +154,21 @@ function makeMaterials(THREE, texs) {
     warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
     mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xdce6f2, roughness: 0.08, metalness: 0.88 }),
     glass: new THREE.MeshPhysicalMaterial({
-      color: 0xaad4eb,
+      color: 0xc2e0f0,
       transparent: true,
-      opacity: 0.34,
-      roughness: 0.08,
-      metalness: 0.1,
+      opacity: 0.26,
+      roughness: 0.05,
+      metalness: 0.12,
       side: THREE.DoubleSide,
     }),
+    novaSeam: new THREE.MeshStandardMaterial({
+      color: 0xf0f6fa,
+      transparent: true,
+      opacity: 0.52,
+      roughness: 0.1,
+      metalness: 0.22,
+    }),
+    novaRail: new THREE.MeshStandardMaterial({ color: 0x2f2722, roughness: 0.34, metalness: 0.56 }),
     fabricLight: new THREE.MeshStandardMaterial({ color: 0xdcd7cf, roughness: 0.88, metalness: 0.0 }),
     fabricCream: new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.86, metalness: 0.0 }),
     fabricWarm: new THREE.MeshStandardMaterial({ color: 0x9b8e7e, roughness: 0.86, metalness: 0.0 }),
@@ -267,17 +275,49 @@ export function createB204FlatModel(THREE) {
     }
   }
 
-  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, mullions = 2) {
+  // Ventanal / Ventana Sistema Nova (Memoria Oficial MIAMI):
+  // Sin parantes verticales negros intermedios; vidrio a vidrio con junta fina translúcida + riel superior/inferior + travesaño horizontal intermedio (y ≈ 0.96 m) en ventanales piso-techo.
+  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3) {
     if (sillH > 0.02) {
       addWall(parent, x0, x1, z0, z1, sillH, 0);
     }
     const cz = (z0 + z1) * 0.5;
-    addBox(parent, x0 + 0.02, x1 - 0.02, sillH, topH - 0.02, cz - 0.012, cz + 0.012, mats.glass);
-    addBox(parent, x0, x1, sillH, sillH + 0.03, cz - 0.028, cz + 0.028, mats.darkFrame);
-    addBox(parent, x0, x1, topH - 0.04, topH, cz - 0.028, cz + 0.028, mats.darkFrame);
-    for (let i = 0; i <= mullions; i++) {
-      const mx = x0 + ((x1 - x0) * i) / mullions;
-      addBox(parent, mx - 0.018, mx + 0.018, sillH, topH, cz - 0.028, cz + 0.028, mats.darkFrame);
+    const isFullHeight = sillH <= 0.15 && (topH - sillH) > 1.80;
+    const railY0 = 0.93, railY1 = 1.02;
+
+    // Riel inferior y superior (aluminio bronce oscuro delgado) + jambas solo en los extremos del muro
+    addBox(parent, x0, x1, sillH, sillH + 0.032, cz - 0.026, cz + 0.026, mats.novaRail);
+    addBox(parent, x0, x1, topH - 0.04, topH, cz - 0.026, cz + 0.026, mats.novaRail);
+    addBox(parent, x0, x0 + 0.022, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
+    addBox(parent, x1 - 0.022, x1, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
+
+    if (isFullHeight) {
+      // Travesaño horizontal continuo Sistema Nova (baranda intermedia bronce oscuro)
+      addBox(parent, x0, x1, railY0, railY1, cz - 0.038, cz + 0.038, mats.novaRail);
+      // Vidrio fijo inferior (bajo travesaño) y hojas corredizas superiores (vidrio a vidrio, sin parantes negros)
+      addBox(parent, x0 + 0.022, x1 - 0.022, sillH + 0.032, railY0, cz - 0.008, cz + 0.008, mats.glass);
+      for (let i = 0; i < panes; i++) {
+        const xa = x0 + 0.022 + ((x1 - x0 - 0.044) * i) / panes;
+        const xb = x0 + 0.022 + ((x1 - x0 - 0.044) * (i + 1)) / panes;
+        const off = (i % 2 === 0) ? -0.009 : 0.009;
+        addBox(parent, xa, xb, railY1, topH - 0.04, cz + off - 0.005, cz + off + 0.005, mats.glass);
+      }
+      for (let i = 1; i < panes; i++) {
+        const mx = x0 + ((x1 - x0) * i) / panes;
+        addBox(parent, mx - 0.004, mx + 0.004, sillH + 0.032, railY0, cz - 0.012, cz + 0.012, mats.novaSeam);
+        addBox(parent, mx - 0.004, mx + 0.004, railY1, topH - 0.04, cz - 0.015, cz + 0.015, mats.novaSeam);
+      }
+    } else {
+      for (let i = 0; i < panes; i++) {
+        const xa = x0 + 0.022 + ((x1 - x0 - 0.044) * i) / panes;
+        const xb = x0 + 0.022 + ((x1 - x0 - 0.044) * (i + 1)) / panes;
+        const off = (i % 2 === 0) ? -0.008 : 0.008;
+        addBox(parent, xa, xb, sillH + 0.032, topH - 0.04, cz + off - 0.005, cz + off + 0.005, mats.glass);
+      }
+      for (let i = 1; i < panes; i++) {
+        const mx = x0 + ((x1 - x0) * i) / panes;
+        addBox(parent, mx - 0.004, mx + 0.004, sillH + 0.032, topH - 0.04, cz - 0.014, cz + 0.014, mats.novaSeam);
+      }
     }
   }
 
