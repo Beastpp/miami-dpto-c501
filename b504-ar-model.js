@@ -181,11 +181,20 @@ function buildTextures(THREE) {
     }
   }, 2, 1);
 
+  function loadPhotoTex(url) {
+    const tex = new THREE.TextureLoader().load(url);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 8;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   return {
-    woodMap: toTex(woodSpec),
-    greyTileMap: toTex(greyTileSpec),
-    ivoryTileMap: toTex(ivoryTileSpec),
-    grassMap: toTex(grassSpec),
+    woodMap: loadPhotoTex('./tex-spc-oak-miami.jpg?v=1'),
+    greyTileMap: loadPhotoTex('./tex-porcelanato-gris-60x60.jpg?v=1'),
+    ivoryTileMap: loadPhotoTex('./tex-ceramico-marfil-60x60.jpg?v=1'),
+    grassMap: loadPhotoTex('./tex-pasto-natural-miami.jpg?v=1'),
     rugMap: toTex(rugSpec),
     subwayMap: toTex(subwaySpec),
     woodMelMap: toTex(woodMelSpec),
@@ -197,9 +206,9 @@ function makeMaterials(THREE, texs) {
     wallBody: new THREE.MeshStandardMaterial({ color: 0xf1eee9, roughness: 0.85, metalness: 0.02 }),
     wallCap: new THREE.MeshStandardMaterial({ color: 0x5c5a56, roughness: 0.75, metalness: 0.05 }),
     slabEdge: new THREE.MeshStandardMaterial({ color: 0xd9d4cc, roughness: 0.88, metalness: 0.02 }),
-    woodFloor: new THREE.MeshStandardMaterial({ map: texs.woodMap, roughness: 0.62, metalness: 0.04 }),
-    greyTile: new THREE.MeshStandardMaterial({ map: texs.greyTileMap, roughness: 0.52, metalness: 0.05 }),
-    ivoryTile: new THREE.MeshStandardMaterial({ map: texs.ivoryTileMap, roughness: 0.48, metalness: 0.04 }),
+    woodFloor: new THREE.MeshStandardMaterial({ map: texs.woodMap, bumpMap: texs.woodMap, bumpScale: 0.012, roughness: 0.56, metalness: 0.04 }),
+    greyTile: new THREE.MeshStandardMaterial({ map: texs.greyTileMap, roughness: 0.48, metalness: 0.05 }),
+    ivoryTile: new THREE.MeshStandardMaterial({ map: texs.ivoryTileMap, roughness: 0.44, metalness: 0.04 }),
     grass: new THREE.MeshStandardMaterial({ map: texs.grassMap, roughness: 0.94, metalness: 0.0 }),
     oakWood: new THREE.MeshStandardMaterial({ color: 0xb78452, roughness: 0.52, metalness: 0.04 }),
     walnutWood: new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.48, metalness: 0.05 }),
@@ -328,6 +337,23 @@ export function createB504DuplexModel(THREE) {
     const h = Math.max(0.005, y1 - y0);
     const d = Math.max(0.005, z1 - z0);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.position.set(px((x0 + x1) * 0.5), (y0 + y1) * 0.5, pz((z0 + z1) * 0.5));
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function addFloorBox(parent, x0, x1, y0, y1, z0, z1, mat, tileW = 2.40, tileD = 2.40) {
+    const w = Math.max(0.005, x1 - x0);
+    const h = Math.max(0.005, y1 - y0);
+    const d = Math.max(0.005, z1 - z0);
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const uv = geo.attributes.uv;
+    uv.setXY(8,  x0 / tileW, z0 / tileD);
+    uv.setXY(9,  x1 / tileW, z0 / tileD);
+    uv.setXY(10, x0 / tileW, z1 / tileD);
+    uv.setXY(11, x1 / tileW, z1 / tileD);
+    uv.needsUpdate = true;
+    const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(px((x0 + x1) * 0.5), (y0 + y1) * 0.5, pz((z0 + z1) * 0.5));
     parent.add(mesh);
     return mesh;
@@ -843,11 +869,11 @@ export function createB504DuplexModel(THREE) {
   addBox(level1Group, 0.00, 15.38, -0.14, 0.00, 1.30, 7.17, mats.slabEdge);
 
   // Acabados de piso Nivel 1
-  addBox(level1Group, 0.15, 15.23, 0.00, 0.012, 1.45, 7.05, mats.woodFloor); // SPC general
-  addBox(level1Group, 0.15, 2.50, 0.00, 0.016, 1.45, 3.13, mats.greyTile);   // Baño 1
-  addBox(level1Group, 4.07, 5.87, 0.00, 0.016, 2.45, 4.10, mats.greyTile);   // Baño 2 (alineado con clóset Dorm 2)
-  addBox(level1Group, 7.71, 9.61, 0.00, 0.016, 2.45, 3.98, mats.greyTile);   // Baño Visita N1 (1.78 m interior CAD)
-  addBox(level1Group, 9.67, 11.97, 0.00, 0.015, 3.60, 7.05, mats.ivoryTile); // Cocina
+  addFloorBox(level1Group, 0.15, 15.23, 0.00, 0.012, 1.45, 7.05, mats.woodFloor, 2.40, 2.16); // SPC Roble Natural 1:1
+  addFloorBox(level1Group, 0.15, 2.50, 0.00, 0.016, 1.45, 3.13, mats.greyTile, 2.40, 2.40);   // Baño 1
+  addFloorBox(level1Group, 4.07, 5.87, 0.00, 0.016, 2.45, 4.10, mats.greyTile, 2.40, 2.40);   // Baño 2 (alineado con clóset Dorm 2)
+  addFloorBox(level1Group, 7.71, 9.61, 0.00, 0.016, 2.45, 3.98, mats.greyTile, 2.40, 2.40);   // Baño Visita N1 (1.78 m interior CAD)
+  addFloorBox(level1Group, 9.67, 11.97, 0.00, 0.015, 3.60, 7.05, mats.ivoryTile, 2.40, 2.40); // Cocina
 
   // Muros perimetrales Nivel 1
   addWall(level1Group, 0.00, 0.15, 1.30, 7.17);   // Oeste
@@ -1073,14 +1099,14 @@ export function createB504DuplexModel(THREE) {
   addBox(level2Group, 13.33, 15.38, -0.16, 0.00, 3.25, 7.17, mats.slabEdge);  // Sala Estar + jardinera sur
 
   // Acabados de piso Nivel 2 (100% porcelanato gris 60x60 en Terraza, Sala Estar, Lavandería y Baño Visita)
-  addBox(level2Group, 8.45, 15.23, 0.00, 0.015, 0.15, 1.45, mats.greyTile);   // Lavandería N + hall N2
-  addBox(level2Group, 8.45, 13.33, 0.00, 0.015, 1.45, 2.91, mats.greyTile);   // Lavandería + Baño Visita + desembarco
-  addBox(level2Group, 4.30, 15.23, 0.00, 0.015, 2.91, 6.23, mats.greyTile);   // Terraza + Sala de Estar (100% porcelanato!)
+  addFloorBox(level2Group, 8.45, 15.23, 0.00, 0.015, 0.15, 1.45, mats.greyTile, 2.40, 2.40);   // Lavandería N + hall N2
+  addFloorBox(level2Group, 8.45, 13.33, 0.00, 0.015, 1.45, 2.91, mats.greyTile, 2.40, 2.40);   // Lavandería + Baño Visita + desembarco
+  addFloorBox(level2Group, 4.30, 15.23, 0.00, 0.015, 2.91, 6.23, mats.greyTile, 2.40, 2.40);   // Terraza + Sala de Estar (100% porcelanato!)
 
   // Área Verde (+0.18 m elevado con sardinel perimetral)
-  addBox(level2Group, 0.15, 8.33, 0.00, 0.18, 0.15, 2.91, mats.grass);        // Área Verde Norte-Oeste
-  addBox(level2Group, 0.15, 4.18, 0.00, 0.18, 2.91, 6.23, mats.grass);        // Área Verde Oeste
-  addBox(level2Group, 0.15, 15.23, 0.00, 0.18, 6.35, 7.05, mats.grass);       // Franja Jardinera Sur (frente parque)
+  addFloorBox(level2Group, 0.15, 8.33, 0.00, 0.18, 0.15, 2.91, mats.grass, 2.60, 2.60);        // Área Verde Norte-Oeste
+  addFloorBox(level2Group, 0.15, 4.18, 0.00, 0.18, 2.91, 6.23, mats.grass, 2.60, 2.60);        // Área Verde Oeste
+  addFloorBox(level2Group, 0.15, 15.23, 0.00, 0.18, 6.35, 7.05, mats.grass, 2.60, 2.60);       // Franja Jardinera Sur (frente parque)
   // Sardineles continuos bordeando el césped
   addWall(level2Group, 4.18, 4.30, 2.91, 6.35, 0.26);
   addWall(level2Group, 4.18, 8.45, 2.91, 3.03, 0.26);

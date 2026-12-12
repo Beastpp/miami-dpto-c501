@@ -168,10 +168,19 @@ function buildTextures(THREE) {
     }
   }, 2, 1);
 
+  function loadPhotoTex(url) {
+    const tex = new THREE.TextureLoader().load(url);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 8;
+    if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
   return {
-    woodMap: toTex(woodSpec),
-    greyTileMap: toTex(greyTileSpec),
-    ivoryTileMap: toTex(ivoryTileSpec),
+    woodMap: loadPhotoTex('./tex-spc-oak-miami.jpg?v=1'),
+    greyTileMap: loadPhotoTex('./tex-porcelanato-gris-60x60.jpg?v=1'),
+    ivoryTileMap: loadPhotoTex('./tex-ceramico-marfil-60x60.jpg?v=1'),
     rugMap: toTex(rugSpec),
     subwayMap: toTex(subwaySpec),
     woodMelMap: toTex(woodMelSpec),
@@ -183,9 +192,9 @@ function makeMaterials(THREE, texs) {
     wallBody: new THREE.MeshStandardMaterial({ color: 0xf1eee9, roughness: 0.85, metalness: 0.02 }),
     wallCap: new THREE.MeshStandardMaterial({ color: 0x5c5a56, roughness: 0.75, metalness: 0.05 }),
     slabEdge: new THREE.MeshStandardMaterial({ color: 0xd9d4cc, roughness: 0.88, metalness: 0.02 }),
-    woodFloor: new THREE.MeshStandardMaterial({ map: texs.woodMap, roughness: 0.62, metalness: 0.04 }),
-    greyTile: new THREE.MeshStandardMaterial({ map: texs.greyTileMap, roughness: 0.52, metalness: 0.05 }),
-    ivoryTile: new THREE.MeshStandardMaterial({ map: texs.ivoryTileMap, roughness: 0.48, metalness: 0.04 }),
+    woodFloor: new THREE.MeshStandardMaterial({ map: texs.woodMap, bumpMap: texs.woodMap, bumpScale: 0.012, roughness: 0.56, metalness: 0.04 }),
+    greyTile: new THREE.MeshStandardMaterial({ map: texs.greyTileMap, roughness: 0.48, metalness: 0.05 }),
+    ivoryTile: new THREE.MeshStandardMaterial({ map: texs.ivoryTileMap, roughness: 0.44, metalness: 0.04 }),
     oakWood: new THREE.MeshStandardMaterial({ color: 0xb78452, roughness: 0.52, metalness: 0.04 }),
     walnutWood: new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.48, metalness: 0.05 }),
     darkWood: new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.56, metalness: 0.05 }),
@@ -310,6 +319,25 @@ export function createB204FlatModel(THREE) {
     const h = Math.max(0.005, y1 - y0);
     const d = Math.max(0.005, z1 - z0);
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    mesh.position.set(px((x0 + x1) * 0.5), (y0 + y1) * 0.5, pz((z0 + z1) * 0.5));
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // Piso con UVs exactos en metros reales (1:1 Memoria MIAMI: SPC 2.40x2.16m, Cerámicos 60x60 = 2.40x2.40m)
+  function addFloorBox(parent, x0, x1, y0, y1, z0, z1, mat, tileW = 2.40, tileD = 2.40) {
+    const w = Math.max(0.005, x1 - x0);
+    const h = Math.max(0.005, y1 - y0);
+    const d = Math.max(0.005, z1 - z0);
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const uv = geo.attributes.uv;
+    // Cara superior (+Y) en BoxGeometry ocupa los vértices 8, 9, 10, 11
+    uv.setXY(8,  x0 / tileW, z0 / tileD);
+    uv.setXY(9,  x1 / tileW, z0 / tileD);
+    uv.setXY(10, x0 / tileW, z1 / tileD);
+    uv.setXY(11, x1 / tileW, z1 / tileD);
+    uv.needsUpdate = true;
+    const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(px((x0 + x1) * 0.5), (y0 + y1) * 0.5, pz((z0 + z1) * 0.5));
     parent.add(mesh);
     return mesh;
@@ -747,16 +775,16 @@ export function createB204FlatModel(THREE) {
   // =========================================================================
   addBox(level1Group, 0.00, 15.38, -0.14, 0.00, 0.00, 5.84, mats.slabEdge);
 
-  // Piso SPC madera en todo el departamento (base)
-  addBox(level1Group, 0.15, 15.23, 0.00, 0.014, 0.15, 5.72, mats.woodFloor);
+  // Piso SPC Roble Natural fotorrealista 1:1 en todo el departamento (base)
+  addFloorBox(level1Group, 0.15, 15.23, 0.00, 0.014, 0.15, 5.72, mats.woodFloor, 2.40, 2.16);
 
   // Porcelanato gris 60x60 en los 3 baños
-  addBox(level1Group, 0.15, 2.48, 0.002, 0.016, 0.15, 1.48, mats.greyTile); // B-P
-  addBox(level1Group, 3.57, 6.03, 0.002, 0.016, 1.37, 2.85, mats.greyTile); // B-2
-  addBox(level1Group, 7.67, 9.55, 0.002, 0.016, 1.37, 2.50, mats.greyTile); // B-V
+  addFloorBox(level1Group, 0.15, 2.48, 0.002, 0.016, 0.15, 1.48, mats.greyTile, 2.40, 2.40); // B-P
+  addFloorBox(level1Group, 3.57, 6.03, 0.002, 0.016, 1.37, 2.85, mats.greyTile, 2.40, 2.40); // B-2
+  addFloorBox(level1Group, 7.67, 9.55, 0.002, 0.016, 1.37, 2.50, mats.greyTile, 2.40, 2.40); // B-V
 
   // Cerámico marfil 60x60 en Cocina - Lavandería
-  addBox(level1Group, 9.67, 11.97, 0.002, 0.016, 1.65, 5.72, mats.ivoryTile);
+  addFloorBox(level1Group, 9.67, 11.97, 0.002, 0.016, 1.65, 5.72, mats.ivoryTile, 2.40, 2.40);
 
   // =========================================================================
   // 2. MUROS PERIMETRALES, VENTANAS, CELOSÍA Y MAMPARA PARQUE
