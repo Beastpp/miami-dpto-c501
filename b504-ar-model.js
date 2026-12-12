@@ -1454,14 +1454,15 @@ export function createB504DuplexModel(THREE) {
   addFloorBox(level2Group, 4.30, 13.33, 0.00, 0.015, 2.91, 3.25, mats.greyTile, 2.40, 2.40);   // Franja Terraza + llegada escalera (SE DETIENE en x=13.33, CERO mayólica en el hueco)
   addFloorBox(level2Group, 4.30, 15.23, 0.00, 0.015, 3.25, 6.23, mats.greyTile, 2.40, 2.40);   // Terraza + Sala de Estar Sur (inicia exacto en z=3.25)
 
-  // Área Verde (+0.18 m elevado con sardinel perimetral)
-  addFloorBox(level2Group, 0.15, 8.33, 0.00, 0.18, 0.15, 2.91, mats.grass, 2.60, 2.60);        // Área Verde Norte-Oeste
-  addFloorBox(level2Group, 0.15, 4.18, 0.00, 0.18, 2.91, 6.23, mats.grass, 2.60, 2.60);        // Área Verde Oeste
-  addFloorBox(level2Group, 0.15, 15.23, 0.00, 0.18, 6.35, 7.05, mats.grass, 2.60, 2.60);       // Franja Jardinera Sur (frente parque)
-  // Sardineles continuos bordeando el césped
-  addWall(level2Group, 4.18, 4.30, 2.91, 6.35, 0.26);
-  addWall(level2Group, 4.18, 8.45, 2.91, 3.03, 0.26);
-  addWall(level2Group, 8.33, 8.45, 0.15, 3.03, 0.26);
+  // Área Verde ENCAJONADA EN MURO JARDINERA DE 30 CM (césped fotorrealista y=0.24 m + sardineles continuos H=0.30 m)
+  addFloorBox(level2Group, 0.15, 8.33, 0.00, 0.24, 0.15, 2.91, mats.grass, 2.60, 2.60);        // Área Verde Norte-Oeste
+  addFloorBox(level2Group, 0.15, 4.18, 0.00, 0.24, 2.91, 6.23, mats.grass, 2.60, 2.60);        // Área Verde Oeste
+  addFloorBox(level2Group, 0.15, 15.23, 0.00, 0.24, 6.35, 7.05, mats.grass, 2.60, 2.60);       // Franja Jardinera Sur (frente parque)
+  // Sardineles continuos H = 0.30 m encajonando el 100% de las jardineras
+  addWall(level2Group, 4.18, 4.30, 2.91, 6.35, 0.30);
+  addWall(level2Group, 4.18, 8.45, 2.91, 3.03, 0.30);
+  addWall(level2Group, 8.33, 8.45, 0.15, 3.03, 0.30);
+  addWall(level2Group, 4.18, 12.21, 6.23, 6.35, 0.30); // Muro encajonado 30 cm borde Norte jardinera Sur (frente Terraza)
 
   // Muros perimetrales N2 (H = 2.50 m 100% SÓLIDO en Norte, Oeste y Este; Alfeizar H=0.60 + Baranda cristal H=1.20 en Sur)
   addWall(level2Group, 0.00, 0.15, 0.00, 7.17, WALL_H);    // Muro Oeste H=2.50
@@ -1572,14 +1573,14 @@ export function createB504DuplexModel(THREE) {
   addDetailedDiningChair(level2Group, extX - 0.62, extZ, -Math.PI / 2);
   addDetailedDiningChair(level2Group, extX + 0.62, extZ, Math.PI / 2);
 
-  // Arbustos y palmeras en Área Verde (NW, W y jardinera Sur)
-  addGardenShrub(level2Group, 1.65, 1.25, 1.15, 0.18);
-  addGardenShrub(level2Group, 4.75, 1.45, 1.05, 0.18);
-  addGardenShrub(level2Group, 7.15, 1.20, 0.98, 0.18);
-  addGardenShrub(level2Group, 2.05, 4.65, 1.12, 0.18);
-  addGardenShrub(level2Group, 1.35, 6.68, 0.72, 0.18);
-  addGardenShrub(level2Group, 7.80, 6.68, 0.72, 0.18);
-  addGardenShrub(level2Group, 13.80, 6.68, 0.72, 0.18);
+  // Arbustos y palmeras en Área Verde (yBase = 0.24 m sobre césped encajonado 30 cm)
+  addGardenShrub(level2Group, 1.65, 1.25, 1.15, 0.24);
+  addGardenShrub(level2Group, 4.75, 1.45, 1.05, 0.24);
+  addGardenShrub(level2Group, 7.15, 1.20, 0.98, 0.24);
+  addGardenShrub(level2Group, 2.05, 4.65, 1.12, 0.24);
+  addGardenShrub(level2Group, 1.35, 6.68, 0.72, 0.24);
+  addGardenShrub(level2Group, 7.80, 6.68, 0.72, 0.24);
+  addGardenShrub(level2Group, 13.80, 6.68, 0.72, 0.24);
 
   const n2Labels = [
     ["ÁREA VERDE N2", "8.18 × 2.76 m", 4.10, 1.45, 1.50],

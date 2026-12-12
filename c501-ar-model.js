@@ -1451,18 +1451,20 @@ export function createC501DuplexModel(THREE) {
   addBox(level2Group, 1.05, 5.17, -0.16, 0.00, 5.35, 8.85, mats.slabEdge);     // Sala Estar junto a escalera
   addBox(level2Group, 0.00, 5.17, -0.16, 0.00, 8.85, 13.43, mats.slabEdge);    // Zona Baño Vis + Lavandería + Área Verde Sur
 
-  // Acabados de piso Nivel 2 (y = 0.00..0.015 locales de level2Group)
-  addFloorBox(level2Group, 0.15, 3.80, 0.00, 0.02, 0.15, 3.00, mats.grass, 2.60, 2.60);         // Área Verde Norte principal
-  addFloorBox(level2Group, 3.80, 5.86, 0.00, 0.02, 1.18, 2.23, mats.grass, 2.60, 2.60);         // Área Verde NE
+  // Acabados de piso Nivel 2 (Áreas Verdes ENCAJONADAS EN MURO JARDINERA H = 0.30 m, césped fotorrealista y=0.24 m!)
+  addFloorBox(level2Group, 0.15, 3.80, 0.00, 0.24, 0.15, 2.88, mats.grass, 2.60, 2.60);         // Área Verde Norte principal
+  addFloorBox(level2Group, 3.80, 5.86, 0.00, 0.24, 1.18, 2.23, mats.grass, 2.60, 2.60);         // Área Verde NE
+  addFloorBox(level2Group, 3.80, 4.56, 0.00, 0.24, 2.23, 2.88, mats.grass, 2.60, 2.60);         // Empalme continuo Área Verde NE con Jardinera Este
+  addWall(level2Group, 0.15, 4.56, 2.88, 3.00, 0.30, 0);                                        // Muro encajonado 30 cm Norte Terraza
   addFloorBox(level2Group, 0.15, 4.44, 0.00, 0.015, 3.00, 5.35, mats.greyTile, 2.40, 2.40);     // Terraza (4.29 x 2.35)
-  addFloorBox(level2Group, 4.56, 5.05, 0.00, 0.02, 2.35, 5.35, mats.grass, 2.60, 2.60);         // Jardinera Este Terraza (0.50 x 3.00)
-  addBox(level2Group, 4.44, 4.56, 0.00, 0.14, 2.35, 5.35, mats.wallBody);      // Sardinel jardinera
+  addFloorBox(level2Group, 4.56, 5.05, 0.00, 0.24, 2.35, 5.35, mats.grass, 2.60, 2.60);         // Jardinera Este Terraza (0.50 x 3.00)
+  addWall(level2Group, 4.44, 4.56, 2.35, 5.35, 0.30, 0);                                        // Muro encajonado 30 cm Jardinera Este
   addFloorBox(level2Group, 1.05, 5.05, 0.00, 0.015, 5.35, 8.88, mats.greyTile, 2.40, 2.40);     // Sala de Estar (4.00 x 3.43)
   addFloorBox(level2Group, 0.15, 2.05, 0.00, 0.015, 8.85, 10.21, mats.greyTile, 2.40, 2.40);    // Llegada escalera N2 (1.90 x 1.36)
   addFloorBox(level2Group, 2.17, 5.05, 0.00, 0.016, 8.91, 10.21, mats.greyTile, 2.40, 2.40);    // Baño Vis N2
   addFloorBox(level2Group, 0.15, 2.76, 0.00, 0.015, 10.33, 13.28, mats.ivoryTile, 2.40, 2.40);  // Lavandería sin techar
-  addFloorBox(level2Group, 2.88, 5.05, 0.00, 0.02, 10.33, 13.28, mats.grass, 2.60, 2.60);       // Área Verde Sur sin techar
-  addBox(level2Group, 2.76, 2.88, 0.00, 0.16, 10.33, 13.28, mats.wallBody);    // Sardinel Lavandería / Área Verde Sur
+  addFloorBox(level2Group, 2.88, 5.05, 0.00, 0.24, 10.33, 13.28, mats.grass, 2.60, 2.60);       // Área Verde Sur sin techar
+  addWall(level2Group, 2.76, 2.88, 10.33, 13.28, 0.30, 0);                                      // Muro encajonado 30 cm Lavandería / Área Verde Sur
 
   // Muros y Parapetos Nivel 2 exactos
   // Perímetro Área Verde Norte + Ala NE (MURO H=2.50 CAD -> cutaway 2.49 m)
@@ -1514,21 +1516,8 @@ export function createC501DuplexModel(THREE) {
   // Techo opcional Sala Estar + Escalera + Baño Vis N2
   addBox(roofGroup, 0.00, 5.17, WALL_H, WALL_H + 0.14, 5.35, 10.33, mats.roofGlass);
 
-  // Mobiliario Nivel 2 (100% detallado igual a plano comercial C-501)
-  // Área Verde Norte: 3 sillones lounge exteriores + mesita redonda madera + palmeras/plantas tropicales 3D
-  addDetailedOutdoorLounge(level2Group, 1.12, 0.92, -0.35 + Math.PI);
-  addDetailedOutdoorLounge(level2Group, 2.48, 0.92,  0.35 + Math.PI);
-  addDetailedOutdoorLounge(level2Group, 0.74, 1.88, -Math.PI / 2);
-  addDetailedCoffeeTable(level2Group, 1.80, 0.96, 0.25, 0.25, 0.34);
-  for (const [pxp, pzp, sc] of [[0.46, 0.46, 1.05], [3.38, 0.46, 1.05], [5.46, 1.52, 0.92], [5.46, 2.02, 0.85], [0.48, 2.66, 0.95]]) {
-    addDetailedPlant(level2Group, pxp, pzp, sc, 0.02);
-  }
-  // Jardinera Este de Terraza: follaje frondoso natural
-  for (const jz of [2.70, 3.35, 4.00, 4.65, 5.10]) {
-    addDetailedPlant(level2Group, 4.80, jz, 0.65, 0.02);
-  }
-
-  // Terraza: 2 sillones lounge + mesa baja de madera con plantita + parrilla Kamado BBQ 3D
+  // Área Verde Norte y Jardinera Este: 100% césped natural encajonado 30 cm + arbustos ornamentales (CERO muebles invadiendo el pasto!)
+  // Terraza (porcelanato gris): 2 sillones lounge + mesa baja de madera con plantita + parrilla Kamado BBQ 3D
   addDetailedOutdoorLounge(level2Group, 0.72, 3.68, -Math.PI / 2);
   addDetailedOutdoorLounge(level2Group, 0.72, 4.52, -Math.PI / 2);
   addDetailedCoffeeTable(level2Group, 1.56, 4.10, 0.32, 0.46, 0.40);
@@ -1574,6 +1563,31 @@ export function createC501DuplexModel(THREE) {
   addZocalo(level1Group, 2.17, 3.64, 8.778, 8.79, 0.10, mats.zocaloGris);  // Baño 2 Sur
   addZocalo(level1Group, 2.17, 4.00, 8.91, 8.922, 0.10, mats.zocaloGris);  // Baño 1 Norte
   addZocalo(level1Group, 2.17, 4.00, 10.198, 10.21, 0.10, mats.zocaloGris);// Baño 1 Sur
+  // Arbustos ornamentales 3D sobre césped encajonado 30 cm (estilo B-504)
+  function addGardenShrubC501(parent, cx, cz, scale = 1.0, yBase = 0.24) {
+    const g = placeGroup(parent, cx, yBase, cz, 0);
+    g.scale.setScalar(scale);
+    const leafGeo = new THREE.BoxGeometry(0.11, 0.014, 0.50);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + (i % 2) * 0.18;
+      const tier = i % 2;
+      const pivot = new THREE.Group();
+      pivot.position.set(0, 0.06 + tier * 0.08, 0);
+      pivot.rotation.y = a;
+      const blade = new THREE.Mesh(leafGeo, tier === 0 ? mats.plantLeaf : mats.plantLeafLight);
+      blade.position.set(0, 0.20, 0.22);
+      blade.rotation.x = tier === 0 ? 0.50 : 0.86;
+      pivot.add(blade);
+      g.add(pivot);
+    }
+    return g;
+  }
+  addGardenShrubC501(level2Group, 1.15, 1.35, 1.08, 0.24);
+  addGardenShrubC501(level2Group, 2.95, 1.45, 1.02, 0.24);
+  addGardenShrubC501(level2Group, 4.95, 1.72, 0.90, 0.24);
+  addGardenShrubC501(level2Group, 4.80, 3.85, 0.65, 0.24);
+  addGardenShrubC501(level2Group, 3.95, 11.75, 1.05, 0.24);
+
   // N2 Cerámico Gris (h = 0.10 m): Terraza, Sala de Estar (respetando ducto), Hall escalera y Baño Vis N2 + Marfil Lavandería
   addZocalo(level2Group, 0.15, 0.162, 3.00, 5.35, 0.10, mats.zocaloGris);  // Oeste Terraza
   addZocalo(level2Group, 5.038, 5.05, 5.47, 7.46, 0.10, mats.zocaloGris);  // Este Sala Estar N2 (hasta ducto)

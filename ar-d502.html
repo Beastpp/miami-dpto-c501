@@ -306,7 +306,7 @@
       try { THREE = await import('three'); } catch (_) { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); }
       try { OrbitControls = (await import('three/addons/controls/OrbitControls.js')).OrbitControls; }
       catch (_) { OrbitControls = (await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls; }
-      createD502DuplexModel = (await import('./d502-ar-model.js?v=3')).createD502DuplexModel;
+      createD502DuplexModel = (await import('./d502-ar-model.js?v=5')).createD502DuplexModel;
       try { const r = await fetch('./d502-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
     }
 
