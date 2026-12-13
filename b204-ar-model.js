@@ -252,6 +252,8 @@ function makeMaterials(THREE, texs) {
     inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.28, metalness: 0.35 }),
     inoxSinkInner: new THREE.MeshStandardMaterial({ color: 0xb2bbc4, roughness: 0.32, metalness: 0.36 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.15, metalness: 0.34 }),
+    aluminumHandle: new THREE.MeshStandardMaterial({ color: 0x8f9aa6, roughness: 0.28, metalness: 0.62 }),
+    aluminumPost: new THREE.MeshStandardMaterial({ color: 0x6c7682, roughness: 0.34, metalness: 0.58 }),
     warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
     mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xcfe0ef, roughness: 0.12, metalness: 0.35 }),
     glass: new THREE.MeshPhysicalMaterial({
@@ -1161,40 +1163,85 @@ export function createB204FlatModel(THREE) {
   addDoor(wallsGroup, 11.95, 1.62, 0.84, Math.PI * 0.78);
 
   // =========================================================================
-  // 4. CLÓSETS MELAMINA BLANCA 18mm + TIRADORES ALUMINIO (100% PEGADOS A MURO — CAD EXACTO)
+  // 4. CLÓSETS MELAMINA BLANCA 18mm + TIRADORES ALUMINIO 3D (MEMORIA MIAMI)
   // =========================================================================
-  // Clóset Norte Dorm 1 (bajo muro B-P, z = 1.60..2.16)
-  addBox(furnitureGroup, 0.15, 2.48, 0.015, 2.30, 1.60, 2.16, mats.closetWhite);
-  for (let i = 1; i <= 4; i++) {
-    const cx = 0.15 + (2.33 * i) / 5;
-    addBox(furnitureGroup, cx - 0.006, cx + 0.006, 0.04, 2.26, 2.156, 2.168, mats.cabinetGap);
-    addBox(furnitureGroup, cx - 0.042, cx - 0.030, 0.95, 1.35, 2.162, 2.180, mats.chrome);
-    addBox(furnitureGroup, cx + 0.030, cx + 0.042, 0.95, 1.35, 2.162, 2.180, mats.chrome);
+  function addClosetMIAMI(parent, x0, x1, z0, z1, faceDir, doors, yTop = 2.30, singleEdge = "min") {
+    const doorT = 0.018;
+    const isX = faceDir === "+X" || faceDir === "-X";
+    const span = isX ? (z1 - z0) : (x1 - x0);
+    const step = span / doors;
+    const drawHandle = (uPos) => {
+      const y0 = 0.94, y1 = 1.36;
+      const p1a = 0.99, p1b = 1.006, p2a = 1.294, p2b = 1.310;
+      if (faceDir === "+Z") {
+        addBox(parent, uPos - 0.007, uPos + 0.007, p1a, p1b, z1 + 0.001, z1 + 0.027, mats.aluminumPost);
+        addBox(parent, uPos - 0.007, uPos + 0.007, p2a, p2b, z1 + 0.001, z1 + 0.027, mats.aluminumPost);
+        addBox(parent, uPos - 0.008, uPos + 0.008, y0, y1, z1 + 0.028, z1 + 0.044, mats.aluminumHandle);
+      } else if (faceDir === "-Z") {
+        addBox(parent, uPos - 0.007, uPos + 0.007, p1a, p1b, z0 - 0.027, z0 - 0.001, mats.aluminumPost);
+        addBox(parent, uPos - 0.007, uPos + 0.007, p2a, p2b, z0 - 0.027, z0 - 0.001, mats.aluminumPost);
+        addBox(parent, uPos - 0.008, uPos + 0.008, y0, y1, z0 - 0.044, z0 - 0.028, mats.aluminumHandle);
+      } else if (faceDir === "+X") {
+        addBox(parent, x1 + 0.001, x1 + 0.027, p1a, p1b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x1 + 0.001, x1 + 0.027, p2a, p2b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x1 + 0.028, x1 + 0.044, y0, y1, uPos - 0.008, uPos + 0.008, mats.aluminumHandle);
+      } else if (faceDir === "-X") {
+        addBox(parent, x0 - 0.027, x0 - 0.001, p1a, p1b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x0 - 0.027, x0 - 0.001, p2a, p2b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x0 - 0.044, x0 - 0.028, y0, y1, uPos - 0.008, uPos + 0.008, mats.aluminumHandle);
+      }
+    };
+    const handlePosForDoor = (i, u0, u1) => {
+      if (doors === 1) return singleEdge === "max" ? (u1 - 0.055) : (u0 + 0.055);
+      if (i % 2 === 0) return (i + 1 < doors) ? (u1 - 0.048) : (u0 + 0.048);
+      return u0 + 0.048;
+    };
+    if (faceDir === "+Z") {
+      addBox(parent, x0, x1, 0.015, yTop, z0, z1 - doorT - 0.006, mats.closetWhite);
+      addBox(parent, x0 + 0.004, x1 - 0.004, 0.065, yTop - 0.004, z1 - doorT - 0.005, z1 - doorT - 0.001, mats.cabinetGap);
+      addBox(parent, x0, x1, 0.015, 0.064, z1 - doorT - 0.005, z1 - 0.012, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = x0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = x0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, u0, u1, 0.066, yTop - 0.003, z1 - doorT, z1, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    } else if (faceDir === "-Z") {
+      addBox(parent, x0, x1, 0.015, yTop, z0 + doorT + 0.006, z1, mats.closetWhite);
+      addBox(parent, x0 + 0.004, x1 - 0.004, 0.065, yTop - 0.004, z0 + doorT + 0.001, z0 + doorT + 0.005, mats.cabinetGap);
+      addBox(parent, x0, x1, 0.015, 0.064, z0 + 0.012, z0 + doorT + 0.005, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = x0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = x0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, u0, u1, 0.066, yTop - 0.003, z0, z0 + doorT, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    } else if (faceDir === "+X") {
+      addBox(parent, x0, x1 - doorT - 0.006, 0.015, yTop, z0, z1, mats.closetWhite);
+      addBox(parent, x1 - doorT - 0.005, x1 - doorT - 0.001, 0.065, yTop - 0.004, z0 + 0.004, z1 - 0.004, mats.cabinetGap);
+      addBox(parent, x1 - doorT - 0.005, x1 - 0.012, 0.015, 0.064, z0, z1, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = z0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = z0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, x1 - doorT, x1, 0.066, yTop - 0.003, u0, u1, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    } else if (faceDir === "-X") {
+      addBox(parent, x0 + doorT + 0.006, x1, 0.015, yTop, z0, z1, mats.closetWhite);
+      addBox(parent, x0 + doorT + 0.001, x0 + doorT + 0.005, 0.065, yTop - 0.004, z0 + 0.004, z1 - 0.004, mats.cabinetGap);
+      addBox(parent, x0 + 0.012, x0 + doorT + 0.005, 0.015, 0.064, z0, z1, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = z0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = z0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, x0, x0 + doorT, 0.066, yTop - 0.003, u0, u1, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    }
   }
-  // Clóset Este Dorm 1 (0.60 m exactos según CAD acotado, pegado al tabique Este x=3.95, bajo ducto B-2 z=2.97 hasta muro Sur z=5.72)
-  addBox(furnitureGroup, 3.35, 3.95, 0.015, 2.30, 2.97, 5.72, mats.closetWhite);
-  for (let i = 1; i <= 3; i++) {
-    const cz = 2.97 + (2.75 * i) / 4;
-    addBox(furnitureGroup, 3.342, 3.354, 0.04, 2.26, cz - 0.006, cz + 0.006, mats.cabinetGap);
-    addBox(furnitureGroup, 3.330, 3.348, 0.95, 1.35, cz - 0.045, cz - 0.033, mats.chrome);
-    addBox(furnitureGroup, 3.330, 3.348, 0.95, 1.35, cz + 0.033, cz + 0.045, mats.chrome);
-  }
-  // Clóset Dorm 2 (z = 2.97..3.52)
-  addBox(furnitureGroup, 4.07, 6.08, 0.015, 2.30, 2.97, 3.52, mats.closetWhite);
-  for (let i = 1; i <= 3; i++) {
-    const cx = 4.07 + (2.01 * i) / 4;
-    addBox(furnitureGroup, cx - 0.006, cx + 0.006, 0.04, 2.26, 3.516, 3.528, mats.cabinetGap);
-    addBox(furnitureGroup, cx - 0.042, cx - 0.030, 0.95, 1.35, 3.522, 3.540, mats.chrome);
-    addBox(furnitureGroup, cx + 0.030, cx + 0.042, 0.95, 1.35, 3.522, 3.540, mats.chrome);
-  }
-  // Clóset Dorm 3: 100% pegado al muro Sur de Baño Visita (z = 2.62) y muro Este (x = 9.55)
-  addBox(furnitureGroup, 7.56, 9.55, 0.015, 2.30, 2.62, 3.18, mats.closetWhite);
-  for (let i = 1; i <= 3; i++) {
-    const cx = 7.56 + (1.99 * i) / 4;
-    addBox(furnitureGroup, cx - 0.006, cx + 0.006, 0.04, 2.26, 3.176, 3.188, mats.cabinetGap);
-    addBox(furnitureGroup, cx - 0.042, cx - 0.030, 0.95, 1.35, 3.182, 3.200, mats.chrome);
-    addBox(furnitureGroup, cx + 0.030, cx + 0.042, 0.95, 1.35, 3.182, 3.200, mats.chrome);
-  }
+  addClosetMIAMI(furnitureGroup, 0.15, 2.48, 1.60, 2.16, "+Z", 4, 2.30); // Clóset Norte Dorm 1
+  addClosetMIAMI(furnitureGroup, 3.35, 3.95, 2.97, 5.72, "-X", 4, 2.30); // Clóset Este Dorm 1
+  addClosetMIAMI(furnitureGroup, 4.07, 6.08, 2.97, 3.52, "+Z", 4, 2.30); // Clóset Dorm 2
+  addClosetMIAMI(furnitureGroup, 7.56, 9.55, 2.62, 3.18, "+Z", 4, 2.30); // Clóset Dorm 3
 
   // =========================================================================
   // 5. BAÑOS (ENCHAPE CERÁMICO BLANCO 30x60 + SARDINEL + DOBLE MAMPARA + ESPEJOS LED)

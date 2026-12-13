@@ -269,6 +269,8 @@ function makeMaterials(THREE, texs) {
     inoxSatin: new THREE.MeshStandardMaterial({ color: 0xdce2e8, roughness: 0.28, metalness: 0.35 }),
     inoxSinkInner: new THREE.MeshStandardMaterial({ color: 0xb2bbc4, roughness: 0.32, metalness: 0.36 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xf2f6fa, roughness: 0.15, metalness: 0.34 }),
+    aluminumHandle: new THREE.MeshStandardMaterial({ color: 0x8f9aa6, roughness: 0.28, metalness: 0.62 }),
+    aluminumPost: new THREE.MeshStandardMaterial({ color: 0x6c7682, roughness: 0.34, metalness: 0.58 }),
     warmLed: new THREE.MeshBasicMaterial({ color: 0xffd78a }),
     mirrorGlass: new THREE.MeshStandardMaterial({ color: 0xcfe0ef, roughness: 0.12, metalness: 0.35 }),
     glass: new THREE.MeshPhysicalMaterial({
@@ -1413,13 +1415,84 @@ export function createC501DuplexModel(THREE) {
   addDetailedToilet(level1Group, 3.38, 9.22, 0);
   addDetailedShower(level1Group, 4.02, 8.93, 10.19, 4.54, 10.20, "south");
 
-  // Dormitorio Principal: clóset oeste grande + clóset este pequeño respetando 100% la ventana (z >= 12.12)
-  addBox(level1Group, 0.16, 0.75, 0.015, 2.22, 8.99, 13.26, mats.closetWood);
-  for (let d = 1; d <= 5; d++) {
-    addBox(level1Group, 0.745, 0.76, 0.06, 2.18, 8.99 + d * 0.71, 9.01 + d * 0.71, mats.darkWood);
+  // Clóset Oficial Memoria MIAMI: melamina blanca 18mm, canto grueso, hojas moduladas y tiradores de aluminio 3D reales (1 por puerta)
+  function addClosetMIAMI(parent, x0, x1, z0, z1, faceDir, doors, yTop = 2.24, singleEdge = "min") {
+    const doorT = 0.018;
+    const isX = faceDir === "+X" || faceDir === "-X";
+    const span = isX ? (z1 - z0) : (x1 - x0);
+    const step = span / doors;
+    const drawHandle = (uPos) => {
+      const y0 = 0.94, y1 = 1.36;
+      const p1a = 0.99, p1b = 1.006, p2a = 1.294, p2b = 1.310;
+      if (faceDir === "+Z") {
+        addBox(parent, uPos - 0.007, uPos + 0.007, p1a, p1b, z1 + 0.001, z1 + 0.027, mats.aluminumPost);
+        addBox(parent, uPos - 0.007, uPos + 0.007, p2a, p2b, z1 + 0.001, z1 + 0.027, mats.aluminumPost);
+        addBox(parent, uPos - 0.008, uPos + 0.008, y0, y1, z1 + 0.028, z1 + 0.044, mats.aluminumHandle);
+      } else if (faceDir === "-Z") {
+        addBox(parent, uPos - 0.007, uPos + 0.007, p1a, p1b, z0 - 0.027, z0 - 0.001, mats.aluminumPost);
+        addBox(parent, uPos - 0.007, uPos + 0.007, p2a, p2b, z0 - 0.027, z0 - 0.001, mats.aluminumPost);
+        addBox(parent, uPos - 0.008, uPos + 0.008, y0, y1, z0 - 0.044, z0 - 0.028, mats.aluminumHandle);
+      } else if (faceDir === "+X") {
+        addBox(parent, x1 + 0.001, x1 + 0.027, p1a, p1b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x1 + 0.001, x1 + 0.027, p2a, p2b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x1 + 0.028, x1 + 0.044, y0, y1, uPos - 0.008, uPos + 0.008, mats.aluminumHandle);
+      } else if (faceDir === "-X") {
+        addBox(parent, x0 - 0.027, x0 - 0.001, p1a, p1b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x0 - 0.027, x0 - 0.001, p2a, p2b, uPos - 0.007, uPos + 0.007, mats.aluminumPost);
+        addBox(parent, x0 - 0.044, x0 - 0.028, y0, y1, uPos - 0.008, uPos + 0.008, mats.aluminumHandle);
+      }
+    };
+    const handlePosForDoor = (i, u0, u1) => {
+      if (doors === 1) return singleEdge === "max" ? (u1 - 0.055) : (u0 + 0.055);
+      if (i % 2 === 0) return (i + 1 < doors) ? (u1 - 0.048) : (u0 + 0.048);
+      return u0 + 0.048;
+    };
+    if (faceDir === "+Z") {
+      addBox(parent, x0, x1, 0.015, yTop, z0, z1 - doorT - 0.006, mats.closetWhite);
+      addBox(parent, x0 + 0.004, x1 - 0.004, 0.065, yTop - 0.004, z1 - doorT - 0.005, z1 - doorT - 0.001, mats.cabinetGap);
+      addBox(parent, x0, x1, 0.015, 0.064, z1 - doorT - 0.005, z1 - 0.012, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = x0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = x0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, u0, u1, 0.066, yTop - 0.003, z1 - doorT, z1, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    } else if (faceDir === "-Z") {
+      addBox(parent, x0, x1, 0.015, yTop, z0 + doorT + 0.006, z1, mats.closetWhite);
+      addBox(parent, x0 + 0.004, x1 - 0.004, 0.065, yTop - 0.004, z0 + doorT + 0.001, z0 + doorT + 0.005, mats.cabinetGap);
+      addBox(parent, x0, x1, 0.015, 0.064, z0 + 0.012, z0 + doorT + 0.005, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = x0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = x0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, u0, u1, 0.066, yTop - 0.003, z0, z0 + doorT, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    } else if (faceDir === "+X") {
+      addBox(parent, x0, x1 - doorT - 0.006, 0.015, yTop, z0, z1, mats.closetWhite);
+      addBox(parent, x1 - doorT - 0.005, x1 - doorT - 0.001, 0.065, yTop - 0.004, z0 + 0.004, z1 - 0.004, mats.cabinetGap);
+      addBox(parent, x1 - doorT - 0.005, x1 - 0.012, 0.015, 0.064, z0, z1, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = z0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = z0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, x1 - doorT, x1, 0.066, yTop - 0.003, u0, u1, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    } else if (faceDir === "-X") {
+      addBox(parent, x0 + doorT + 0.006, x1, 0.015, yTop, z0, z1, mats.closetWhite);
+      addBox(parent, x0 + doorT + 0.001, x0 + doorT + 0.005, 0.065, yTop - 0.004, z0 + 0.004, z1 - 0.004, mats.cabinetGap);
+      addBox(parent, x0 + 0.012, x0 + doorT + 0.005, 0.015, 0.064, z0, z1, mats.closetWhite);
+      for (let i = 0; i < doors; i++) {
+        const u0 = z0 + i * step + (i === 0 ? 0.002 : 0.003);
+        const u1 = z0 + (i + 1) * step - (i === doors - 1 ? 0.002 : 0.003);
+        addBox(parent, x0, x0 + doorT, 0.066, yTop - 0.003, u0, u1, mats.cabinetWhiteDoor);
+        drawHandle(handlePosForDoor(i, u0, u1));
+      }
+    }
   }
-  addBox(level1Group, 4.45, 5.04, 0.015, 2.22, 12.12, 13.26, mats.closetWood);
-  addBox(level1Group, 4.44, 4.455, 0.06, 2.18, 12.68, 12.70, mats.darkWood);
+
+  // Dormitorio Principal: clósets en Melamina Blanca 18mm + tiradores de aluminio 3D (Memoria MIAMI)
+  addClosetMIAMI(level1Group, 0.16, 0.75, 8.99, 13.26, "+X", 6, 2.24);
+  addClosetMIAMI(level1Group, 4.45, 5.04, 12.12, 13.26, "-X", 2, 2.24);
   addBox(level1Group, 1.45, 3.75, 0.015, 0.03, 10.78, 13.12, mats.rug);
   addDetailedBed(level1Group, 2.60, 12.16, 1.66, 2.02);
 
