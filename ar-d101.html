@@ -202,6 +202,9 @@
       <div class="launch-status" id="launchStatus" hidden></div>
       <div class="launch-err" id="launchError" hidden></div>
       <div class="launch-cta-stack">
+        <button type="button" class="cta-primary" id="btnStartWebXR" style="background:linear-gradient(135deg,#14b8a6 0%,#0f766e 100%);color:#fff;box-shadow:0 8px 24px rgba(20,184,166,0.35);">
+          <span>✨ AR Ultra Estable 6-DOF (Mesa / Hoja · Sin Temblor)</span>
+        </button>
         <button type="button" class="cta-primary" id="btnStartCameraAR"><span>Activar Cámara AR (Hoja Impresa)</span></button>
         <button type="button" class="cta-secondary" id="btnStartPreview3D"><span>Probar Maqueta 3D (Sin Cámara)</span></button>
       </div>
@@ -267,6 +270,7 @@
         else { ui.pendingAction = { name, arg }; showStatus('Cargando motor 3D/AR, un segundo...'); showToast('Cargando motor 3D...'); }
       }
 
+      bindTap(document.getElementById('btnStartWebXR'), function () { dispatch('startWebXR'); });
       bindTap(document.getElementById('btnStartCameraAR'), function () { dispatch('startCameraAR'); });
       bindTap(document.getElementById('btnStartPreview3D'), function () { dispatch('startPreview3D'); });
       bindTap(document.getElementById('btnToggleLabels'), function () { dispatch('toggleLabels'); });
@@ -309,6 +313,7 @@
     let pRenderer = null, pScene = null, pCamera = null, pControls = null, pModel = null, pRaf = 0;
     let mindarThree = null, arModel = null, arHolder = null, arAnchor = null, arFrozenGroup = null;
     let AROpt = null, arGestures = null, lastBatchStats = null;
+    let xrHandle = null;
 
     const MODE_NAMES = { full: 'Completo 3D', low: 'Corte Bajo', walls: 'Solo Muros CAD' };
 
@@ -318,7 +323,7 @@
       try { OrbitControls = (await import('three/addons/controls/OrbitControls.js')).OrbitControls; }
       catch (_) { OrbitControls = (await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls; }
       createD101FlatModel = (await import('./d101-ar-model.js?v=7')).createD101FlatModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=1');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=2');
       try { const r = await fetch('./d101-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
       AROpt.preloadARAssets('./d101-target.mind?v=1');
     }
@@ -334,10 +339,10 @@
       btnToggleLabels.classList.toggle('is-on', labelsVisible);
       btnToggleRoof.textContent = roofVisible ? 'Techo: ON' : 'Techo: OFF';
       btnToggleRoof.classList.toggle('is-on', roofVisible);
-      btnToggleFreeze.textContent = frozen ? 'Seguir hoja' : 'Fijar';
+      btnToggleFreeze.textContent = activeBackend === 'webxr' ? 'Reubicar' : (frozen ? 'Seguir hoja' : 'Fijar');
       btnToggleFreeze.classList.toggle('is-on', frozen);
-      btnSwitchMode.textContent = activeBackend === 'mindar' ? 'Modo 3D' : 'Cámara AR';
-      btnToggleFreeze.hidden = activeBackend !== 'mindar';
+      btnSwitchMode.textContent = (activeBackend === 'mindar' || activeBackend === 'webxr') ? 'Modo 3D' : 'Cámara AR';
+      btnToggleFreeze.hidden = (activeBackend !== 'mindar' && activeBackend !== 'webxr');
       hudSubLabel.textContent = activeBackend === 'mindar'
         ? 'Cámara WebAR · Hoja Impresa A4'
         : '118.98 m² · 2 Dorm + Gran Terraza · Vista Parque 100%';
@@ -363,7 +368,7 @@
     async function startPreviewMode() {
       UI.showError(''); UI.showStatus('Cargando maqueta 3D...'); btnStartPreview3D.disabled = true;
       try {
-        await ensureCoreLoaded(); await stopMindAR();
+        await ensureCoreLoaded(); await stopWebXR(); await stopMindAR();
         launchModal.hidden = true; UI.showStatus(''); previewViewport.hidden = false; activeBackend = 'preview'; refreshButtons();
         if (!pRenderer) {
           pScene = new THREE.Scene(); addStudioLights(pScene);
@@ -410,13 +415,87 @@
       } finally { btnStartPreview3D.disabled = false; }
     }
 
+    
+    async function stopWebXR() {
+      if (xrHandle) {
+        const h = xrHandle;
+        xrHandle = null;
+        try { await h.stop(); } catch (_) {}
+      }
+    }
+
+    async function startWebXRMode() {
+      if (isStartingAR) return;
+      isStartingAR = true;
+      UI.showError('');
+      UI.showStatus('⏳ Iniciando AR Ultra Estable 6-DOF (ARCore)...');
+      const btnXR = document.getElementById('btnStartWebXR');
+      if (btnXR) btnXR.disabled = true;
+      try {
+        await ensureCoreLoaded();
+        const supported = await AROpt.isWebXRARSupported();
+        if (!supported) {
+          isStartingAR = false;
+          if (btnXR) btnXR.disabled = false;
+          UI.showToast('ARCore 6-DOF no disponible aquí · Abriendo AR Hoja Impresa...');
+          return startMindARMode();
+        }
+        stopPreview();
+        await stopMindAR();
+        await stopWebXR();
+        activeBackend = 'webxr';
+        frozen = false;
+        launchModal.hidden = true;
+        UI.showStatus('');
+        scanBanner.hidden = false;
+        scanBanner.classList.remove('is-locked');
+        scanFrame.hidden = true;
+
+        xrHandle = await AROpt.startWebXRTabletopAR({
+          THREE,
+          container: arViewport,
+          createModelFn: createD101FlatModel,
+          addLightsFn: addStudioLights,
+          applyStateFn: applyModelState,
+          unitName: 'Dpto. D-101',
+          onBanner: (txt, locked) => {
+            scanBanner.hidden = false;
+            scanBanner.classList.toggle('is-locked', Boolean(locked));
+            scanBannerText.textContent = txt;
+          },
+          onToast: (t) => UI.showToast(t),
+          onEnd: () => {
+            xrHandle = null;
+            if (activeBackend === 'webxr') {
+              activeBackend = 'none';
+              scanBanner.hidden = true;
+              launchModal.hidden = false;
+              refreshButtons();
+            }
+          },
+        });
+        arModel = xrHandle.model;
+        refreshButtons();
+      } catch (err) {
+        await stopWebXR();
+        UI.showStatus('');
+        UI.showToast('Usando AR Hoja Impresa...');
+        isStartingAR = false;
+        if (btnXR) btnXR.disabled = false;
+        return startMindARMode();
+      } finally {
+        isStartingAR = false;
+        if (btnXR) btnXR.disabled = false;
+      }
+    }
+
     async function startMindARMode() {
       if (isStartingAR) return;
       isStartingAR = true; UI.showError(''); UI.showStatus('⏳ Cargando visor AR y solicitando permiso de cámara...');
       btnStartCameraAR.disabled = true; btnStartCameraAR.querySelector('span').textContent = '⏳ Iniciando Cámara AR...';
       try {
         if (!navigator.mediaDevices?.getUserMedia) throw new Error('Abre el enlace en Chrome o Safari para usar la cámara.');
-        await ensureCoreLoaded(); stopPreview();
+        await ensureCoreLoaded(); stopPreview(); await stopWebXR();
         arViewport.hidden = false; activeBackend = 'mindar'; frozen = false; targetFoundOnce = false; refreshButtons();
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
@@ -489,12 +568,14 @@
     }
 
     UI.handlers = {
+      startWebXR: () => startWebXRMode(),
       startCameraAR: () => startMindARMode(),
       startPreview3D: () => startPreviewMode(),
-      setMode: (m) => { if (!m) return; currentMode = m; applyModelState(activeBackend === 'mindar' ? arModel : pModel); refreshButtons(); UI.showToast('Vista: ' + (MODE_NAMES[m] || m)); },
-      toggleLabels: () => { labelsVisible = !labelsVisible; applyModelState(activeBackend === 'mindar' ? arModel : pModel); refreshButtons(); UI.showToast(labelsVisible ? 'Cotas activadas' : 'Cotas ocultas'); },
-      toggleRoof: () => { roofVisible = !roofVisible; applyModelState(activeBackend === 'mindar' ? arModel : pModel); refreshButtons(); UI.showToast(roofVisible ? 'Techo visible' : 'Techo oculto'); },
+      setMode: (m) => { if (!m) return; currentMode = m; applyModelState((activeBackend === 'mindar' || activeBackend === 'webxr') ? arModel : pModel); refreshButtons(); UI.showToast('Vista: ' + (MODE_NAMES[m] || m)); },
+      toggleLabels: () => { labelsVisible = !labelsVisible; applyModelState((activeBackend === 'mindar' || activeBackend === 'webxr') ? arModel : pModel); refreshButtons(); UI.showToast(labelsVisible ? 'Cotas activadas' : 'Cotas ocultas'); },
+      toggleRoof: () => { roofVisible = !roofVisible; applyModelState((activeBackend === 'mindar' || activeBackend === 'webxr') ? arModel : pModel); refreshButtons(); UI.showToast(roofVisible ? 'Techo visible' : 'Techo oculto'); },
       toggleFreeze: () => {
+        if (activeBackend === 'webxr' && xrHandle) { xrHandle.relocate(); return; }
         if (activeBackend !== 'mindar' || !arHolder || !arAnchor) return;
         if (!frozen && !targetFoundOnce) { UI.showToast('Primero apunta a la hoja A4'); return; }
         frozen = !frozen;
@@ -502,7 +583,7 @@
         else { arHolder.position.set(cfg.n1CenterX, cfg.n1CenterY, 0); arHolder.scale.setScalar(cfg.metersToArScale); if (arGestures) arGestures.reset(); else { arHolder.rotation.set(Math.PI / 2, 0, 0); if (arModel) arModel.root.rotation.y = 0; } scanBannerText.textContent = 'Siguiendo la hoja impresa D-101...'; UI.showToast('Siguiendo hoja impresa'); }
         refreshButtons();
       },
-      switchMode: () => { if (activeBackend === 'mindar') startPreviewMode(); else startMindARMode(); },
+      switchMode: () => { if (activeBackend === 'mindar' || activeBackend === 'webxr') startPreviewMode(); else startMindARMode(); },
     };
 
     window.addEventListener('resize', () => {

@@ -372,6 +372,9 @@
       <div class="launch-status" id="launchStatus" hidden></div>
       <div class="launch-err" id="launchError" hidden></div>
       <div class="launch-cta-stack">
+        <button type="button" class="cta-primary" id="btnStartWebXR" style="background:linear-gradient(135deg,#14b8a6 0%,#0f766e 100%);color:#fff;box-shadow:0 8px 24px rgba(20,184,166,0.35);">
+          <span>✨ AR Ultra Estable 6-DOF (Mesa / Hoja · Sin Temblor)</span>
+        </button>
         <button type="button" class="cta-primary" id="btnStartCameraAR">
           <span>Activar Cámara AR (Hoja Impresa)</span>
         </button>
@@ -508,6 +511,7 @@
         }
       }
 
+      bindTap(document.getElementById('btnStartWebXR'), function () { dispatch('startWebXR'); });
       bindTap(document.getElementById('btnStartCameraAR'), function () { dispatch('startCameraAR'); });
       bindTap(document.getElementById('btnStartPreview3D'), function () { dispatch('startPreview3D'); });
       bindTap(document.getElementById('btnStartTabletopAR'), function () { dispatch('startTabletopAR'); });
@@ -583,6 +587,7 @@
     // MindAR state
     let mindarThree = null, arModel = null, arHolder = null, arAnchor = null, arFrozenGroup = null;
     let AROpt = null, arGestures = null, lastBatchStats = null;
+    let xrHandle = null;
 
     const MODE_NAMES = {
       stacked: 'Apilado',
@@ -607,7 +612,7 @@
       }
       const mod = await import('./c501-ar-model.js?v=18');
       createC501DuplexModel = mod.createC501DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=1');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=2');
 
       try {
         const r = await fetch('./c501-ar-config.json?v=3');
@@ -631,10 +636,10 @@
       btnToggleLabels.classList.toggle('is-on', labelsVisible);
       btnToggleRoof.textContent = roofVisible ? 'Techo: ON' : 'Techo: OFF';
       btnToggleRoof.classList.toggle('is-on', roofVisible);
-      btnToggleFreeze.textContent = frozen ? 'Seguir hoja' : 'Fijar';
+      btnToggleFreeze.textContent = activeBackend === 'webxr' ? 'Reubicar' : (frozen ? 'Seguir hoja' : 'Fijar');
       btnToggleFreeze.classList.toggle('is-on', frozen);
-      btnSwitchMode.textContent = activeBackend === 'mindar' ? 'Modo 3D' : 'Cámara AR';
-      btnToggleFreeze.hidden = activeBackend !== 'mindar';
+      btnSwitchMode.textContent = (activeBackend === 'mindar' || activeBackend === 'webxr') ? 'Modo 3D' : 'Cámara AR';
+      btnToggleFreeze.hidden = (activeBackend !== 'mindar' && activeBackend !== 'webxr');
       hudSubLabel.textContent = activeBackend === 'mindar'
         ? 'Cámara WebAR · Hoja Impresa A4'
         : 'Vista 3D CAD 1:1 · Sobre Hoja Virtual';
@@ -681,7 +686,7 @@
       btnStartPreview3D.disabled = true;
       try {
         await ensureCoreLoaded();
-        await stopMindAR();
+        await stopWebXR(); await stopMindAR();
         launchModal.hidden = true;
         UI.showStatus('');
         previewViewport.hidden = false;
@@ -756,6 +761,80 @@
       }
     }
 
+    
+    async function stopWebXR() {
+      if (xrHandle) {
+        const h = xrHandle;
+        xrHandle = null;
+        try { await h.stop(); } catch (_) {}
+      }
+    }
+
+    async function startWebXRMode() {
+      if (isStartingAR) return;
+      isStartingAR = true;
+      UI.showError('');
+      UI.showStatus('⏳ Iniciando AR Ultra Estable 6-DOF (ARCore)...');
+      const btnXR = document.getElementById('btnStartWebXR');
+      if (btnXR) btnXR.disabled = true;
+      try {
+        await ensureCoreLoaded();
+        const supported = await AROpt.isWebXRARSupported();
+        if (!supported) {
+          isStartingAR = false;
+          if (btnXR) btnXR.disabled = false;
+          UI.showToast('ARCore 6-DOF no disponible aquí · Abriendo AR Hoja Impresa...');
+          return startMindARMode();
+        }
+        stopPreview();
+        await stopMindAR();
+        await stopWebXR();
+        activeBackend = 'webxr';
+        frozen = false;
+        launchModal.hidden = true;
+        UI.showStatus('');
+        scanBanner.hidden = false;
+        scanBanner.classList.remove('is-locked');
+        scanFrame.hidden = true;
+
+        xrHandle = await AROpt.startWebXRTabletopAR({
+          THREE,
+          container: arViewport,
+          createModelFn: createC501DuplexModel,
+          addLightsFn: addStudioLights,
+          applyStateFn: applyModelState,
+          unitName: 'Dpto. C-501',
+          onBanner: (txt, locked) => {
+            scanBanner.hidden = false;
+            scanBanner.classList.toggle('is-locked', Boolean(locked));
+            scanBannerText.textContent = txt;
+          },
+          onToast: (t) => UI.showToast(t),
+          onEnd: () => {
+            xrHandle = null;
+            if (activeBackend === 'webxr') {
+              activeBackend = 'none';
+              scanBanner.hidden = true;
+              launchModal.hidden = false;
+              refreshButtons();
+            }
+          },
+        });
+        arModel = xrHandle.model;
+        refreshButtons();
+      } catch (err) {
+        await stopWebXR();
+        UI.showStatus('');
+        UI.showToast('Usando AR Hoja Impresa...');
+        isStartingAR = false;
+        if (btnXR) btnXR.disabled = false;
+        return startMindARMode();
+      } finally {
+        isStartingAR = false;
+        if (btnXR) btnXR.disabled = false;
+      }
+    }
+
     async function startMindARMode() {
       if (isStartingAR) return;
       isStartingAR = true;
@@ -772,8 +851,7 @@
           );
         }
 
-        await ensureCoreLoaded();
-        stopPreview();
+        await ensureCoreLoaded(); stopPreview(); await stopWebXR();
         arViewport.hidden = false;
         activeBackend = 'mindar';
         frozen = false;
@@ -905,6 +983,7 @@
 
     // Registrar handlers en el puente táctil inmediato
     UI.handlers = {
+      startWebXR: () => startWebXRMode(),
       startCameraAR: () => startMindARMode(),
       startPreview3D: () => startPreviewMode(),
       startTabletopAR: async () => {
@@ -916,23 +995,24 @@
       setMode: (nextMode) => {
         if (!nextMode) return;
         currentMode = nextMode;
-        applyModelState(activeBackend === 'mindar' ? arModel : pModel);
+        applyModelState((activeBackend === 'mindar' || activeBackend === 'webxr') ? arModel : pModel);
         refreshButtons();
         UI.showToast('Vista: ' + (MODE_NAMES[nextMode] || nextMode));
       },
       toggleLabels: () => {
         labelsVisible = !labelsVisible;
-        applyModelState(activeBackend === 'mindar' ? arModel : pModel);
+        applyModelState((activeBackend === 'mindar' || activeBackend === 'webxr') ? arModel : pModel);
         refreshButtons();
         UI.showToast(labelsVisible ? 'Cotas activadas' : 'Cotas ocultas');
       },
       toggleRoof: () => {
         roofVisible = !roofVisible;
-        applyModelState(activeBackend === 'mindar' ? arModel : pModel);
+        applyModelState((activeBackend === 'mindar' || activeBackend === 'webxr') ? arModel : pModel);
         refreshButtons();
         UI.showToast(roofVisible ? 'Techo visible' : 'Techo oculto');
       },
       toggleFreeze: () => {
+        if (activeBackend === 'webxr' && xrHandle) { xrHandle.relocate(); return; }
         if (activeBackend !== 'mindar' || !arHolder || !arAnchor) return;
         if (!frozen && !targetFoundOnce) {
           UI.showToast('Primero apunta a la hoja A4 para fijar la maqueta');
@@ -960,7 +1040,7 @@
         refreshButtons();
       },
       switchMode: () => {
-        if (activeBackend === 'mindar') startPreviewMode();
+        if (activeBackend === 'mindar' || activeBackend === 'webxr') startPreviewMode();
         else startMindARMode();
       },
     };
