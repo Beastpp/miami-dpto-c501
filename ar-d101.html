@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AR Dpto. D-101 Flat + Terraza · Maqueta 3D sobre Hoja Impresa | Proyecto MIAMI</title>
   <meta name="description" content="Visualiza en Realidad Aumentada 3D el Departamento Flat D-101 (118.98 m², 2 Dorm. + Gran Terraza Privada, Vista Parque 100%) del Proyecto MIAMI apuntando la cámara de tu celular a la hoja impresa o pruébalo en 3D interactivo." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <script async src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.min.js"></script>
   <script type="importmap">
   {
@@ -33,7 +34,7 @@
       overscroll-behavior: none;
     }
     #arViewport, #previewViewport { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-    #arViewport { z-index: 1; background: #000; isolation: isolate; }
+    #arViewport { z-index: 1; background: #000; isolation: isolate; touch-action: none; }
     #arViewport video { z-index: 1 !important; pointer-events: none !important; }
     #arViewport canvas { z-index: 2 !important; pointer-events: none !important; }
     #previewViewport { z-index: 2; background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%); }
@@ -307,6 +308,7 @@
     let frozen = false, targetFoundOnce = false, isStartingAR = false, arDragBound = false;
     let pRenderer = null, pScene = null, pCamera = null, pControls = null, pModel = null, pRaf = 0;
     let mindarThree = null, arModel = null, arHolder = null, arAnchor = null, arFrozenGroup = null;
+    let AROpt = null, arGestures = null, lastBatchStats = null;
 
     const MODE_NAMES = { full: 'Completo 3D', low: 'Corte Bajo', walls: 'Solo Muros CAD' };
 
@@ -316,7 +318,9 @@
       try { OrbitControls = (await import('three/addons/controls/OrbitControls.js')).OrbitControls; }
       catch (_) { OrbitControls = (await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls; }
       createD101FlatModel = (await import('./d101-ar-model.js?v=7')).createD101FlatModel;
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=1');
       try { const r = await fetch('./d101-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
+      AROpt.preloadARAssets('./d101-target.mind?v=1');
     }
 
     function applyModelState(m) {
@@ -366,17 +370,18 @@
           const w = previewViewport.clientWidth || window.innerWidth, h = previewViewport.clientHeight || window.innerHeight;
           pCamera = new THREE.PerspectiveCamera(42, w / h, 0.2, 85);
           pCamera.position.set(11.8, 12.6, 13.8);
-          pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-          pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+          AROpt.tuneRendererForMobile(THREE, pRenderer, false);
           pRenderer.setSize(w, h);
-          if (THREE.SRGBColorSpace) pRenderer.outputColorSpace = THREE.SRGBColorSpace;
           previewViewport.appendChild(pRenderer.domElement);
 
           pControls = new OrbitControls(pCamera, pRenderer.domElement);
           pControls.enableDamping = true; pControls.dampingFactor = 0.08;
-          pControls.target.set(0, 0.9, 0); pControls.minDistance = 4; pControls.maxDistance = 36; pControls.maxPolarAngle = Math.PI * 0.48;
+          pControls.target.set(0, 0.9, 0); pControls.minDistance = 2.2; pControls.maxDistance = 36; pControls.maxPolarAngle = Math.PI * 0.48;
 
-          pModel = createD101FlatModel(THREE); pScene.add(pModel.root);
+          pModel = createD101FlatModel(THREE);
+          lastBatchStats = AROpt.optimizeARModel(THREE, pModel);
+          pScene.add(pModel.root);
 
           const sheetW_m = 1.0 / cfg.metersToArScale, sheetH_m = cfg.a4Aspect / cfg.metersToArScale;
           const sheetMesh = new THREE.Mesh(new THREE.PlaneGeometry(sheetW_m, sheetH_m), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.92, metalness: 0.0 }));
@@ -416,10 +421,10 @@
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
           container: arViewport, imageTargetSrc: './d101-target.mind?v=1',
-          filterMinCF: 0.001, filterBeta: 0.02, warmupTolerance: 5, missTolerance: 35, uiScanning: 'no', uiLoading: 'no',
+          ...AROpt.MINDAR_OPTIMAL_CONFIG,
         });
         const { renderer, scene, camera } = mindarThree;
-        if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+        AROpt.tuneRendererForMobile(THREE, renderer, true);
         addStudioLights(scene);
 
         arFrozenGroup = new THREE.Group(); arFrozenGroup.visible = false; scene.add(arFrozenGroup);
@@ -428,30 +433,36 @@
         arHolder.position.set(cfg.n1CenterX, cfg.n1CenterY, 0);
         arHolder.scale.setScalar(cfg.metersToArScale);
         arHolder.rotation.set(Math.PI / 2, 0, 0);
-        arModel = createD101FlatModel(THREE); arModel.root.position.y = 0.145;
+        arModel = createD101FlatModel(THREE);
+        lastBatchStats = AROpt.optimizeARModel(THREE, arModel);
+        arModel.root.position.y = 0.145;
         arHolder.add(arModel.root); arFrozenGroup.add(arHolder);
         applyModelState(arModel);
 
-        let isTrackingLive = false, hasSyncedPose = false, hasPlayedRise = false, lastSeenMs = 0;
-        const GRACE_HOLD_MS = 1800, _tPos = new THREE.Vector3(), _tQuat = new THREE.Quaternion(), _tScale = new THREE.Vector3();
+        const poseTracker = AROpt.createAdaptivePoseTracker(THREE);
+        let isTrackingLive = false, hasPlayedRise = false, lastSeenMs = 0;
+        const GRACE_HOLD_MS = 450;
         scanBanner.hidden = false; scanBanner.classList.remove('is-locked');
         scanBannerText.textContent = 'Apunta la cámara a toda la hoja A4 impresa de D-101...'; scanFrame.hidden = false;
 
         arAnchor.onTargetFound = () => {
-          targetFoundOnce = true; isTrackingLive = true; lastSeenMs = performance.now(); arFrozenGroup.visible = true;
+          const now = performance.now();
+          if (now - lastSeenMs > 220) poseTracker.reset();
+          targetFoundOnce = true; isTrackingLive = true; lastSeenMs = now; arFrozenGroup.visible = true;
           if (!hasPlayedRise && arModel?.playRiseAnimation) { hasPlayedRise = true; arModel.playRiseAnimation(); }
-          if (!frozen) { arModel.root.rotation.y = 0; scanBanner.classList.add('is-locked'); scanBannerText.textContent = 'Hoja D-101 fijada 1:1 · Gira con suavidad o toca Fijar'; scanFrame.hidden = true; }
+          if (!frozen) {
+            if (arGestures) arGestures.reset();
+            scanBanner.classList.add('is-locked'); scanBannerText.textContent = 'Hoja D-101 sincronizada 1:1 · Toca Fijar para rotar/zoom'; scanFrame.hidden = true;
+          }
         };
         arAnchor.onTargetLost = () => {
           isTrackingLive = false;
-          if (!frozen) { scanBanner.classList.remove('is-locked'); scanBannerText.textContent = 'Manteniendo maqueta · Vuelve a encuadrar la hoja A4...'; }
+          if (!frozen) { scanBanner.classList.remove('is-locked'); scanBannerText.textContent = 'Encuadra toda la hoja A4 para seguir...'; }
         };
 
         if (!arDragBound) {
-          arDragBound = true; let dragging = false, lastX = 0;
-          arViewport.addEventListener('pointerdown', (e) => { if (frozen) { dragging = true; lastX = e.clientX; } });
-          window.addEventListener('pointermove', (e) => { if (frozen && dragging && arModel) { arModel.root.rotation.y += (e.clientX - lastX) * 0.008; lastX = e.clientX; } });
-          window.addEventListener('pointerup', () => { dragging = false; });
+          arDragBound = true;
+          arGestures = AROpt.bindARInspectGestures(arViewport, () => ({ frozen, arModel, arHolder }));
         }
 
         await mindarThree.start(); launchModal.hidden = true; UI.showStatus(''); UI.showToast('Cámara AR activa · Apunta a la hoja A4');
@@ -460,14 +471,9 @@
           const dt = Math.min(0.05, clk.getDelta());
           if (!frozen && arAnchor && arFrozenGroup) {
             if (isTrackingLive && arAnchor.group.visible) {
-              arAnchor.group.updateMatrixWorld(true); arAnchor.group.matrixWorld.decompose(_tPos, _tQuat, _tScale);
-              if (Number.isFinite(_tPos.x)) {
-                arFrozenGroup.visible = true; lastSeenMs = performance.now();
-                if (!hasSyncedPose) { arFrozenGroup.position.copy(_tPos); arFrozenGroup.quaternion.copy(_tQuat); arFrozenGroup.scale.copy(_tScale); hasSyncedPose = true; }
-                else { const s = Math.min(1, dt * 22); arFrozenGroup.position.lerp(_tPos, s); arFrozenGroup.quaternion.slerp(_tQuat, s); arFrozenGroup.scale.lerp(_tScale, s); }
-              }
-            } else if (hasSyncedPose && (performance.now() - lastSeenMs) > GRACE_HOLD_MS) {
-              arFrozenGroup.visible = false; hasSyncedPose = false; scanFrame.hidden = false; scanBannerText.textContent = 'Encuadra nuevamente toda la hoja A4 impresa...';
+              if (poseTracker.update(arAnchor.group, arFrozenGroup, dt)) { arFrozenGroup.visible = true; lastSeenMs = performance.now(); }
+            } else if (poseTracker.isSynced() && (performance.now() - lastSeenMs) > GRACE_HOLD_MS) {
+              arFrozenGroup.visible = false; poseTracker.reset(); scanFrame.hidden = false; scanBannerText.textContent = 'Encuadra nuevamente toda la hoja A4 impresa...';
             }
           }
           if (arModel) arModel.updateAnimation(dt);
@@ -492,8 +498,8 @@
         if (activeBackend !== 'mindar' || !arHolder || !arAnchor) return;
         if (!frozen && !targetFoundOnce) { UI.showToast('Primero apunta a la hoja A4'); return; }
         frozen = !frozen;
-        if (frozen) { arFrozenGroup.visible = true; scanBanner.hidden = false; scanBanner.classList.add('is-locked'); scanBannerText.textContent = 'Maqueta fija · Arrastra para rotar'; scanFrame.hidden = true; UI.showToast('Maqueta fijada'); }
-        else { arHolder.position.set(cfg.n1CenterX, cfg.n1CenterY, 0); arHolder.scale.setScalar(cfg.metersToArScale); arHolder.rotation.set(Math.PI / 2, 0, 0); if (arModel) arModel.root.rotation.y = 0; scanBannerText.textContent = 'Siguiendo la hoja impresa D-101...'; UI.showToast('Siguiendo hoja impresa'); }
+        if (frozen) { arFrozenGroup.visible = true; scanBanner.hidden = false; scanBanner.classList.add('is-locked'); scanBannerText.textContent = 'Maqueta fija · 1 dedo rota/inclina · 2 dedos zoom'; scanFrame.hidden = true; UI.showToast('Fija: 1 dedo rota · 2 dedos zoom'); }
+        else { arHolder.position.set(cfg.n1CenterX, cfg.n1CenterY, 0); arHolder.scale.setScalar(cfg.metersToArScale); if (arGestures) arGestures.reset(); else { arHolder.rotation.set(Math.PI / 2, 0, 0); if (arModel) arModel.root.rotation.y = 0; } scanBannerText.textContent = 'Siguiendo la hoja impresa D-101...'; UI.showToast('Siguiendo hoja impresa'); }
         refreshButtons();
       },
       switchMode: () => { if (activeBackend === 'mindar') startPreviewMode(); else startMindARMode(); },
@@ -519,7 +525,7 @@
           pControls.update(); pRenderer.render(pScene, pCamera);
         }
       },
-      getState: () => ({ backend: activeBackend, mode: currentMode, labelsVisible, roofVisible, frozen, ready: UI.ready }),
+      getState: () => ({ backend: activeBackend, mode: currentMode, labelsVisible, roofVisible, frozen, ready: UI.ready, batchStats: lastBatchStats, drawCalls: pRenderer ? pRenderer.info.render.calls : 0 }),
     };
 
     UI.ready = true; UI.showStatus(''); refreshButtons();
