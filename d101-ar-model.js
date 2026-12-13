@@ -752,26 +752,26 @@ export function createD101FlatModel(THREE) {
     const doors = numDoors || Math.max(1, Math.round(span / 0.40));
     const step = span / doors;
     if (faceDir === "+X") {
-      addBox(parent, x0, x1 - doorT, y0, y1, z0, z1, mats.closetWhite);
-      addBox(parent, x1 - doorT - 0.003, x1 - doorT + 0.001, y0 + 0.005, y1 - 0.005, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x0, x1 - doorT - 0.006, y0, y1, z0, z1, mats.closetWhite);
+      addBox(parent, x1 - doorT - 0.005, x1 - doorT - 0.001, y0 + 0.005, y1 - 0.005, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
       for (let i = 0; i < doors; i++) {
         addBox(parent, x1 - doorT, x1, y0 + 0.004, y1 - 0.004, z0 + i * step + gap * 0.5, z0 + (i + 1) * step - gap * 0.5, mats.cabinetWhiteDoor);
       }
     } else if (faceDir === "-X") {
-      addBox(parent, x0 + doorT, x1, y0, y1, z0, z1, mats.closetWhite);
-      addBox(parent, x0 + doorT - 0.001, x0 + doorT + 0.003, y0 + 0.005, y1 - 0.005, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x0 + doorT + 0.006, x1, y0, y1, z0, z1, mats.closetWhite);
+      addBox(parent, x0 + doorT + 0.001, x0 + doorT + 0.005, y0 + 0.005, y1 - 0.005, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
       for (let i = 0; i < doors; i++) {
         addBox(parent, x0, x0 + doorT, y0 + 0.004, y1 - 0.004, z0 + i * step + gap * 0.5, z0 + (i + 1) * step - gap * 0.5, mats.cabinetWhiteDoor);
       }
     } else if (faceDir === "+Z") {
-      addBox(parent, x0, x1, y0, y1, z0, z1 - doorT, mats.closetWhite);
-      addBox(parent, x0 + 0.005, x1 - 0.005, y0 + 0.005, y1 - 0.005, z1 - doorT - 0.003, z1 - doorT + 0.001, mats.cabinetGap);
+      addBox(parent, x0, x1, y0, y1, z0, z1 - doorT - 0.006, mats.closetWhite);
+      addBox(parent, x0 + 0.005, x1 - 0.005, y0 + 0.005, y1 - 0.005, z1 - doorT - 0.005, z1 - doorT - 0.001, mats.cabinetGap);
       for (let i = 0; i < doors; i++) {
         addBox(parent, x0 + i * step + gap * 0.5, x0 + (i + 1) * step - gap * 0.5, y0 + 0.004, y1 - 0.004, z1 - doorT, z1, mats.cabinetWhiteDoor);
       }
     } else if (faceDir === "-Z") {
-      addBox(parent, x0, x1, y0, y1, z0 + doorT, z1, mats.closetWhite);
-      addBox(parent, x0 + 0.005, x1 - 0.005, y0 + 0.005, y1 - 0.005, z0 + doorT - 0.001, z0 + doorT + 0.003, mats.cabinetGap);
+      addBox(parent, x0, x1, y0, y1, z0 + doorT + 0.006, z1, mats.closetWhite);
+      addBox(parent, x0 + 0.005, x1 - 0.005, y0 + 0.005, y1 - 0.005, z0 + doorT + 0.001, z0 + doorT + 0.005, mats.cabinetGap);
       for (let i = 0; i < doors; i++) {
         addBox(parent, x0 + i * step + gap * 0.5, x0 + (i + 1) * step - gap * 0.5, y0 + 0.004, y1 - 0.004, z0, z0 + doorT, mats.cabinetWhiteDoor);
       }
@@ -787,12 +787,12 @@ export function createD101FlatModel(THREE) {
     const step = span / doors;
     if (faceDir === "+X") {
       addBox(parent, x0, x1 - 0.06, yBottom, doorY0, z0 + 0.005, z1 - 0.005, mats.darkWood);
-      addBox(parent, x0, x1 - doorT, doorY0, bodyY1, z0, z1, mats.woodMelamine);
+      addBox(parent, x0, x1 - doorT - 0.006, doorY0, bodyY1, z0, z1, mats.woodMelamine);
       if (topDrop > 0) {
-        addBox(parent, x0, x1 - doorT, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
-        addBox(parent, x0, x1 - doorT, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
+        addBox(parent, x0, x1 - doorT - 0.006, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
+        addBox(parent, x0, x1 - doorT - 0.006, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
       }
-      addBox(parent, x1 - doorT - 0.003, x1 - doorT + 0.001, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x1 - doorT - 0.005, x1 - doorT - 0.001, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
       addBox(parent, x1 - doorT - 0.015, x1 - 0.004, doorY1, yTop, z0, z1, mats.darkFrame);
       for (let i = 0; i < doors; i++) {
         const za = z0 + i * step + gap * 0.5, zb = z0 + (i + 1) * step - gap * 0.5;
@@ -805,12 +805,12 @@ export function createD101FlatModel(THREE) {
       }
     } else if (faceDir === "-X") {
       addBox(parent, x0 + 0.06, x1, yBottom, doorY0, z0 + 0.005, z1 - 0.005, mats.darkWood);
-      addBox(parent, x0 + doorT, x1, doorY0, bodyY1, z0, z1, mats.woodMelamine);
+      addBox(parent, x0 + doorT + 0.006, x1, doorY0, bodyY1, z0, z1, mats.woodMelamine);
       if (topDrop > 0) {
-        addBox(parent, x0 + doorT, x1, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
-        addBox(parent, x0 + doorT, x1, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
+        addBox(parent, x0 + doorT + 0.006, x1, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
+        addBox(parent, x0 + doorT + 0.006, x1, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
       }
-      addBox(parent, x0 + doorT - 0.001, x0 + doorT + 0.003, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x0 + doorT + 0.001, x0 + doorT + 0.005, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
       addBox(parent, x0 + 0.004, x0 + doorT + 0.015, doorY1, yTop, z0, z1, mats.darkFrame);
       for (let i = 0; i < doors; i++) {
         const za = z0 + i * step + gap * 0.5, zb = z0 + (i + 1) * step - gap * 0.5;
@@ -924,19 +924,19 @@ export function createD101FlatModel(THREE) {
   addWall(wallsGroup, 0.00, 13.72, 8.40, 8.60);    // Sur total (0.20 m)
   addWall(wallsGroup, 13.57, 13.72, 0.00, 2.50);   // Este Terraza
   addWall(wallsGroup, 13.57, 13.72, 3.46, 8.60);   // Este Sala-Comedor
-  // Puerta Principal D-101 (MDF Cedro + chapa palanca cromada, abierta 90° hacia interior)
-  addDoor(wallsGroup, 13.55, 2.52, 0.94, Math.PI, 2.08, true);
+  // Puerta Principal D-101 (MDF Cedro + chapa palanca cromada, offset limpio libre de zócalo)
+  addDoor(wallsGroup, 13.55, 2.54, 0.94, Math.PI, 2.08, true);
 
-  // Muro Verde Perimetral Norte Piso 1 estilo B-104 (Sardinel concreto + celosía metálica + cerco vivo verde)
+  // Muro Verde Perimetral Norte Piso 1 estilo B-104 (remetido 1.5 cm de muros laterales -> CERO z-fighting!)
   addWall(wallsGroup, 0.15, 13.57, 0.00, 0.15, 0.28, 0);
-  addBox(wallsGroup, 0.16, 13.56, 0.28, 2.38, 0.02, 0.11, mats.hedgeWall);
-  addBox(wallsGroup, 0.15, 13.57, 2.38, WALL_H, 0.00, 0.15, mats.darkFrame);
-  for (let i = 0; i <= 8; i++) {
+  addBox(wallsGroup, 0.17, 13.55, 0.28, 2.38, 0.02, 0.11, mats.hedgeWall);
+  addBox(wallsGroup, 0.17, 13.55, 2.38, WALL_H - 0.04, 0.015, 0.145, mats.darkFrame);
+  for (let i = 1; i <= 7; i++) {
     const pxPost = 0.15 + (13.42 * i) / 8;
-    addBox(wallsGroup, pxPost - 0.03, pxPost + 0.03, 0.28, WALL_H, 0.00, 0.15, mats.darkFrame);
+    addBox(wallsGroup, pxPost - 0.028, pxPost + 0.028, 0.28, 2.38, 0.015, 0.145, mats.darkFrame);
   }
   for (let h = 0.55; h < 2.35; h += 0.30) {
-    addBox(wallsGroup, 0.15, 13.57, h, h + 0.018, 0.11, 0.135, mats.darkFrame);
+    addBox(wallsGroup, 0.17, 13.55, h, h + 0.018, 0.112, 0.138, mats.darkFrame);
   }
 
   // Fachada Interior Norte (z = 2.14..2.26) — 100% Sistema Nova
@@ -974,7 +974,7 @@ export function createD101FlatModel(THREE) {
   addWall(wallsGroup, 6.18, 6.80, 7.15, 7.27); // Muro Sur B-2 tramo Este (vano puerta hacia Pasillo x = 5.48..6.18!)
   addWall(wallsGroup, 6.68, 6.80, 5.03, 7.27); // Muro Este B-2
   addWall(wallsGroup, 6.68, 7.26, 6.05, 6.99); // Ducto Este B-2 (detrás del clóset SE)
-  addDoor(wallsGroup, 5.50, 7.13, 0.68, Math.PI / 2); // Puerta B-2 desde Pasillo Sur abierta 90° hacia adentro pegada a muro Oeste!
+  addDoor(wallsGroup, 5.525, 7.13, 0.68, Math.PI / 2); // Puerta B-2 desde Pasillo Sur (offset libre de enchape Oeste!)
 
   // Cocina - Lavandería (x = 7.38..9.68, z = 2.26..6.87 -> Pasillo Sur 6.99..8.40 = 1.41 m exactos CAD!)
   addWall(wallsGroup, 7.26, 7.38, 2.26, 6.99); // Muro Oeste Cocina
@@ -1144,7 +1144,7 @@ export function createD101FlatModel(THREE) {
   addZocalo(wallsGroup, 0.15, 0.162, 2.26, 6.43, 0.07, mats.zocaloSPC);    // Oeste Dorm 1
   addZocalo(wallsGroup, 3.34, 4.46, 5.57, 5.582, 0.07, mats.zocaloSPC);    // Retorno Sur continuo clóset Este Dorm 1 hasta espina puerta
   // Dormitorio 2 (SPC h = 7 cm — respeta clóset Oeste y SE)
-  addZocalo(wallsGroup, 7.248, 7.26, 2.26, 5.15, 0.07, mats.zocaloSPC);    // Este Dorm 2 (hasta clóset SE)
+  addZocalo(wallsGroup, 7.248, 7.26, 2.26, 5.03, 0.07, mats.zocaloSPC);    // Este Dorm 2 (hasta clóset SE)
   addZocalo(wallsGroup, 5.36, 6.68, 5.018, 5.03, 0.07, mats.zocaloSPC);    // Exterior Norte B-2 hacia Dorm 2
   addZocalo(wallsGroup, 5.348, 5.36, 5.03, 7.27, 0.07, mats.zocaloSPC);    // Exterior Oeste B-2 continuo hacia paso Dorm 2 y Hall
   // Cocina-Lavandería (Cerámico Marfil h = 10 cm en zonas libres) + Terraza (Cerámico Gris h = 10 cm)

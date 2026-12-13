@@ -650,8 +650,7 @@ export function createC501DuplexModel(THREE) {
   addWall(level1Group, 2.05, 5.05, 7.34, 7.46);
   addWall(level1Group, 2.05, 2.17, 8.22, 8.79);
   addWall(level1Group, 4.46, 4.58, 7.46, 8.79);
-  addBox(level1Group, 4.58, 5.05, 0.00, WALL_H, 7.46, 8.79, mats.wallBody); // Ducto sanitario
-  addBox(level1Group, 4.58, 5.05, WALL_H - 0.035, WALL_H, 7.46, 8.79, mats.wallCap);
+  addWall(level1Group, 4.58, 5.05, 7.46, 8.79, WALL_H); // Ducto sanitario (cap limpio sin solape)
   // Puerta Baño 2: bisagra norte (2.17, 7.46), cerrada hacia +Z (-PI/2), abre hacia SE (+0.98)
   addDoor(level1Group, 2.17, 7.46, 0.75, -Math.PI / 2, 0.98);
 
@@ -1180,16 +1179,16 @@ export function createC501DuplexModel(THREE) {
     const doors = numDoors || Math.max(1, Math.round(span / 0.40));
     const step = span / doors;
     if (faceDir === "+Z") {
-      addBox(parent, x0, x1, y0, y1, z0, z1 - doorT, mats.closetWhite);
-      addBox(parent, x0 + 0.005, x1 - 0.005, y0 + 0.005, y1 - 0.005, z1 - doorT - 0.003, z1 - doorT + 0.001, mats.cabinetGap);
+      addBox(parent, x0, x1, y0, y1, z0, z1 - doorT - 0.006, mats.closetWhite);
+      addBox(parent, x0 + 0.005, x1 - 0.005, y0 + 0.005, y1 - 0.005, z1 - doorT - 0.005, z1 - doorT - 0.001, mats.cabinetGap);
       for (let i = 0; i < doors; i++) {
         const xa = x0 + i * step + gap * 0.5;
         const xb = x0 + (i + 1) * step - gap * 0.5;
         addBox(parent, xa, xb, y0 + 0.004, y1 - 0.004, z1 - doorT, z1, mats.cabinetWhiteDoor);
       }
     } else if (faceDir === "+X") {
-      addBox(parent, x0, x1 - doorT, y0, y1, z0, z1, mats.closetWhite);
-      addBox(parent, x1 - doorT - 0.003, x1 - doorT + 0.001, y0 + 0.005, y1 - 0.005, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x0, x1 - doorT - 0.006, y0, y1, z0, z1, mats.closetWhite);
+      addBox(parent, x1 - doorT - 0.005, x1 - doorT - 0.001, y0 + 0.005, y1 - 0.005, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
       for (let i = 0; i < doors; i++) {
         const za = z0 + i * step + gap * 0.5;
         const zb = z0 + (i + 1) * step - gap * 0.5;
@@ -1213,12 +1212,12 @@ export function createC501DuplexModel(THREE) {
     const step = span / doors;
     if (faceDir === "+X") {
       addBox(parent, x0, x1 - 0.06, yBottom, doorY0, z0 + 0.005, z1 - 0.005, mats.darkWood);
-      addBox(parent, x0, x1 - doorT, doorY0, bodyY1, z0, z1, mats.woodMelamine);
+      addBox(parent, x0, x1 - doorT - 0.006, doorY0, bodyY1, z0, z1, mats.woodMelamine);
       if (topDrop > 0) {
-        addBox(parent, x0, x1 - doorT, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
-        addBox(parent, x0, x1 - doorT, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
+        addBox(parent, x0, x1 - doorT - 0.006, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
+        addBox(parent, x0, x1 - doorT - 0.006, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
       }
-      addBox(parent, x1 - doorT - 0.003, x1 - doorT + 0.001, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x1 - doorT - 0.005, x1 - doorT - 0.001, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
       addBox(parent, x1 - doorT - 0.015, x1 - 0.004, doorY1, yTop, z0, z1, mats.darkFrame);
       for (let i = 0; i < doors; i++) {
         const za = z0 + i * step + gap * 0.5;
@@ -1227,8 +1226,8 @@ export function createC501DuplexModel(THREE) {
       }
     } else if (faceDir === "+Z") {
       addBox(parent, x0 + 0.005, x1 - 0.005, yBottom, doorY0, z0, z1 - 0.06, mats.darkWood);
-      addBox(parent, x0, x1, doorY0, yTop, z0, z1 - doorT, mats.woodMelamine);
-      addBox(parent, x0 + 0.005, x1 - 0.005, doorY0 + 0.005, doorY1, z1 - doorT - 0.003, z1 - doorT + 0.001, mats.cabinetGap);
+      addBox(parent, x0, x1, doorY0, yTop, z0, z1 - doorT - 0.006, mats.woodMelamine);
+      addBox(parent, x0 + 0.005, x1 - 0.005, doorY0 + 0.005, doorY1, z1 - doorT - 0.005, z1 - doorT - 0.001, mats.cabinetGap);
       addBox(parent, x0, x1, doorY1, yTop, z1 - doorT - 0.015, z1 - 0.004, mats.darkFrame);
       for (let i = 0; i < doors; i++) {
         const xa = x0 + i * step + gap * 0.5;
@@ -1454,11 +1453,11 @@ export function createC501DuplexModel(THREE) {
   // Acabados de piso Nivel 2 (Áreas Verdes ENCAJONADAS EN MURO JARDINERA H = 0.30 m, césped fotorrealista y=0.24 m!)
   addFloorBox(level2Group, 0.15, 3.80, 0.00, 0.24, 0.15, 2.88, mats.grass, 2.60, 2.60);         // Área Verde Norte principal
   addFloorBox(level2Group, 3.80, 5.86, 0.00, 0.24, 1.18, 2.23, mats.grass, 2.60, 2.60);         // Área Verde NE
-  addFloorBox(level2Group, 3.80, 4.56, 0.00, 0.24, 2.23, 2.88, mats.grass, 2.60, 2.60);         // Empalme continuo Área Verde NE con Jardinera Este
-  addWall(level2Group, 0.15, 4.56, 2.88, 3.00, 0.30, 0);                                        // Muro encajonado 30 cm Norte Terraza
+  addFloorBox(level2Group, 3.80, 4.44, 0.00, 0.24, 2.23, 2.88, mats.grass, 2.60, 2.60);         // Empalme continuo Área Verde NE con Jardinera Este (sin solape con muro 4.44..4.56)
+  addWall(level2Group, 0.15, 4.44, 2.88, 3.00, 0.30, 0);                                        // Muro encajonado 30 cm Norte Terraza
   addFloorBox(level2Group, 0.15, 4.44, 0.00, 0.015, 3.00, 5.35, mats.greyTile, 2.40, 2.40);     // Terraza (4.29 x 2.35)
   addFloorBox(level2Group, 4.56, 5.05, 0.00, 0.24, 2.35, 5.35, mats.grass, 2.60, 2.60);         // Jardinera Este Terraza (0.50 x 3.00)
-  addWall(level2Group, 4.44, 4.56, 2.35, 5.35, 0.30, 0);                                        // Muro encajonado 30 cm Jardinera Este
+  addWall(level2Group, 4.44, 4.56, 2.88, 5.35, 0.30, 0);                                        // Muro encajonado 30 cm Jardinera Este
   addFloorBox(level2Group, 1.05, 5.05, 0.00, 0.015, 5.35, 8.88, mats.greyTile, 2.40, 2.40);     // Sala de Estar (4.00 x 3.43)
   addFloorBox(level2Group, 0.15, 2.05, 0.00, 0.015, 8.85, 10.21, mats.greyTile, 2.40, 2.40);    // Llegada escalera N2 (1.90 x 1.36)
   addFloorBox(level2Group, 2.17, 5.05, 0.00, 0.016, 8.91, 10.21, mats.greyTile, 2.40, 2.40);    // Baño Vis N2
@@ -1498,9 +1497,8 @@ export function createC501DuplexModel(THREE) {
   addWall(level2Group, 5.05, 5.17, 10.33, 13.43, 1.80); // MURO H=1.80 CAD
   addWall(level2Group, 0.00, 5.17, 13.28, 13.43, WALL_H); // MURO SUR H=2.50 CAD
 
-  // Ducto Este en Sala de Estar alineado verticalmente sobre Ducto Baño 2 N1
-  addBox(level2Group, 4.46, 5.05, 0.015, WALL_H, 7.46, 8.79, mats.wallBody);
-  addBox(level2Group, 4.46, 5.05, WALL_H - 0.035, WALL_H, 7.46, 8.79, mats.wallCap);
+  // Ducto Este en Sala de Estar alineado verticalmente sobre Ducto Baño 2 N1 (cap limpio sin z-fighting!)
+  addWall(level2Group, 4.46, 5.05, 7.46, 8.79, WALL_H);
 
   // Baño Visita Azotea + Puerta + Puerta salida a Lavandería
   addWall(level2Group, 2.05, 5.05, 8.79, 8.91, WALL_H);
@@ -1555,14 +1553,10 @@ export function createC501DuplexModel(THREE) {
   addZocalo(level1Group, 2.17, 5.05, 10.33, 10.342, 0.07, mats.zocaloSPC); // Norte Dorm 1
   addZocalo(level1Group, 5.038, 5.05, 10.33, 12.12, 0.07, mats.zocaloSPC); // Este Dorm 1 (hasta clóset Este)
   addZocalo(level1Group, 0.75, 4.45, 13.268, 13.28, 0.07, mats.zocaloSPC); // Sur Dorm 1 (entre clóset W y clóset E)
-  // N1 Cerámico Marfil (h = 0.10 m) Alacena + Cerámico Gris (h = 0.10 m) Baño 1 & Baño 2
+  // N1 Cerámico Marfil (h = 0.10 m) Alacena (Baños 1 y 2 ya llevan enchape 30×60 piso-techo sin zócalo sobrepuesto)
   addZocalo(level1Group, 3.52, 5.86, 0.85, 0.862, 0.10, mats.zocaloMarfil);
   addZocalo(level1Group, 5.848, 5.86, 0.85, 2.23, 0.10, mats.zocaloMarfil);
   addZocalo(level1Group, 3.52, 5.86, 2.218, 2.23, 0.10, mats.zocaloMarfil);
-  addZocalo(level1Group, 2.17, 3.64, 7.46, 7.472, 0.10, mats.zocaloGris);  // Baño 2 Norte
-  addZocalo(level1Group, 2.17, 3.64, 8.778, 8.79, 0.10, mats.zocaloGris);  // Baño 2 Sur
-  addZocalo(level1Group, 2.17, 4.00, 8.91, 8.922, 0.10, mats.zocaloGris);  // Baño 1 Norte
-  addZocalo(level1Group, 2.17, 4.00, 10.198, 10.21, 0.10, mats.zocaloGris);// Baño 1 Sur
   // Arbustos ornamentales 3D sobre césped encajonado 30 cm (estilo B-504)
   function addGardenShrubC501(parent, cx, cz, scale = 1.0, yBase = 0.24) {
     const g = placeGroup(parent, cx, yBase, cz, 0);
@@ -1595,8 +1589,6 @@ export function createC501DuplexModel(THREE) {
   addZocalo(level2Group, 4.46, 5.05, 7.448, 7.46, 0.10, mats.zocaloGris);  // Cara Norte Ducto Sala Estar N2
   addZocalo(level2Group, 2.05, 4.46, 8.778, 8.79, 0.10, mats.zocaloGris);  // Sur Sala Estar N2 (hasta ducto)
   addZocalo(level2Group, 0.15, 0.162, 8.85, 10.21, 0.10, mats.zocaloGris); // Oeste llegada escalera N2
-  addZocalo(level2Group, 2.17, 4.00, 8.91, 8.922, 0.10, mats.zocaloGris);  // Baño Vis N2 Norte
-  addZocalo(level2Group, 2.17, 4.00, 10.198, 10.21, 0.10, mats.zocaloGris);// Baño Vis N2 Sur
   addZocalo(level2Group, 0.15, 2.76, 13.268, 13.28, 0.10, mats.zocaloMarfil); // Sur Lavandería N2
   addDetailedVanity(level2Group, 2.62, 9.16, 0.84, 0);
   addDetailedToilet(level2Group, 3.38, 9.22, 0);

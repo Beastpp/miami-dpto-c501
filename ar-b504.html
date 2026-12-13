@@ -603,7 +603,7 @@
         const oc = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
         OrbitControls = oc.OrbitControls;
       }
-      const mod = await import('./b504-ar-model.js?v=16');
+      const mod = await import('./b504-ar-model.js?v=17');
       createB504DuplexModel = mod.createB504DuplexModel;
 
       try {
@@ -690,7 +690,7 @@
 
           const w = previewViewport.clientWidth || window.innerWidth;
           const h = previewViewport.clientHeight || window.innerHeight;
-          pCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
+          pCamera = new THREE.PerspectiveCamera(42, w / h, 0.2, 85);
           pCamera.position.set(13.5, 13.5, 14.5);
 
           pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });

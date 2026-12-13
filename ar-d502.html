@@ -306,7 +306,7 @@
       try { THREE = await import('three'); } catch (_) { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); }
       try { OrbitControls = (await import('three/addons/controls/OrbitControls.js')).OrbitControls; }
       catch (_) { OrbitControls = (await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js')).OrbitControls; }
-      createD502DuplexModel = (await import('./d502-ar-model.js?v=9')).createD502DuplexModel;
+      createD502DuplexModel = (await import('./d502-ar-model.js?v=10')).createD502DuplexModel;
       try { const r = await fetch('./d502-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
     }
 
@@ -355,7 +355,7 @@
         if (!pRenderer) {
           pScene = new THREE.Scene(); addStudioLights(pScene);
           const w = previewViewport.clientWidth || window.innerWidth, h = previewViewport.clientHeight || window.innerHeight;
-          pCamera = new THREE.PerspectiveCamera(42, w / h, 0.1, 150);
+          pCamera = new THREE.PerspectiveCamera(42, w / h, 0.2, 85);
           pCamera.position.set(12.2, 15.6, 13.8);
           pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
           pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
