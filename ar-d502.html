@@ -321,7 +321,7 @@
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
       createD502DuplexModel = (await import('./d502-ar-model.js?v=12')).createD502DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=5');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=6');
       try { const r = await fetch('./d502-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
       AROpt.preloadARAssets('./d502-target.mind?v=1');
     }
@@ -403,6 +403,7 @@
             scene: pScene,
             model: pModel,
             sheetMesh,
+            solarConfig: { month: 11, hour: 16.25, intensity: 0.85 },
           });
           new THREE.TextureLoader().load('./d502-hoja-ar-a4.png?v=1', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;

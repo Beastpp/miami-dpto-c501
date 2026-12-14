@@ -620,7 +620,7 @@
       }
       const mod = await import('./c501-ar-model.js?v=19');
       createC501DuplexModel = mod.createC501DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=5');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=6');
 
       try {
         const r = await fetch('./c501-ar-config.json?v=3');
@@ -752,6 +752,7 @@
             scene: pScene,
             model: pModel,
             sheetMesh,
+            solarConfig: { month: 11, hour: 8.5, intensity: 0.82 },
           });
 
           new THREE.TextureLoader().load('./c501-hoja-ar-a4.png?v=4', (tex) => {

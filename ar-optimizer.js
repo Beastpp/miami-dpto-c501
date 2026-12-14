@@ -664,10 +664,51 @@ export function enableRoomEnvironment(THREE, RoomEnvironment, renderer, scene, m
 }
 
 /**
+ * Calcula vector direccional del sol real de Proyecto MIAMI (Surco, Lima):
+ * Lat -12.1252° S, Lon -76.9795° W, UTC-5, Norte Real = 44° NE respecto a -Z local.
+ */
+function computeMiamiSunVector(month = 11, hourFloat = 12.25, radius = 26) {
+  const m = Math.max(1, Math.min(12, Math.round(Number(month) || 11)));
+  const hr = Math.max(0, Math.min(24, Number(hourFloat) ?? 12.25));
+  const latRad = (-12.1252 * Math.PI) / 180;
+  const lonDeg = -76.9795;
+  const dayOfYear = Math.round((m - 0.5) * 30.44);
+  const declDeg = 23.44 * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
+  const declRad = (declDeg * Math.PI) / 180;
+  const bRad = ((2 * Math.PI) / 364) * (dayOfYear - 81);
+  const eotMin = 9.87 * Math.sin(2 * bRad) - 7.53 * Math.cos(bRad) - 1.5 * Math.sin(bRad);
+  const solarHr = hr + ((4 * (lonDeg - (-75.0)) + eotMin) / 60);
+  const haRad = ((solarHr - 12) * 15 * Math.PI) / 180;
+  const sinEl = Math.max(-1, Math.min(1,
+    Math.sin(latRad) * Math.sin(declRad) + Math.cos(latRad) * Math.cos(declRad) * Math.cos(haRad)
+  ));
+  const elRadRaw = Math.asin(sinEl);
+  const cosEl = Math.max(Math.cos(elRadRaw), 1e-4);
+  const cosAz = Math.max(-1, Math.min(1,
+    (Math.sin(declRad) - Math.sin(latRad) * sinEl) / (Math.cos(latRad) * cosEl)
+  ));
+  let azimuthDeg = (Math.acos(cosAz) * 180) / Math.PI;
+  if (Math.sin(haRad) > 0) azimuthDeg = 360 - azimuthDeg;
+
+  // Elevación acotada [18°, 32°] para entrada oblicua realista solo por ventanas y terrazas abiertas
+  const clampedDeg = Math.max(18, Math.min(32, (elRadRaw * 180) / Math.PI));
+  const elRad = (clampedDeg * Math.PI) / 180;
+  const theta = ((azimuthDeg + 44) * Math.PI) / 180;
+  return {
+    x: +(radius * Math.cos(elRad) * Math.sin(theta)).toFixed(3),
+    y: +(radius * Math.sin(elRad)).toFixed(3),
+    z: +(radius * Math.cos(elRad) * (-Math.cos(theta))).toFixed(3),
+    azimuthDeg: +azimuthDeg.toFixed(1),
+    elevationDeg: +clampedDeg.toFixed(1),
+  };
+}
+
+/**
  * Showroom Cinemático en tiempo real para Modo 3D ("Sin Papel"):
  * - Muros 100% sólidos y opacos siempre
- * - Sombras arquitectónicas solares suaves (PCFSoftShadowMap 2048px)
- * - Tone mapping ACESFilmic + iluminación de rebote cálida + RoomEnvironment PMREM
+ * - Techo invisible bloqueador (ShadowRoofCaster): evita sombras solares cenitales dentro de zonas techadas
+ * - Rayos solares geoposicionados (Lat -12.1252°, Norte 44° NE) entrando solo por ventanas y terrazas abiertas
+ * - Tone mapping ACESFilmic + rebote cálido interior + RoomEnvironment PMREM
  * - Fondo de estudio degradado beige cálido a negro obsidiana
  */
 export function enableCinematicShowroom({
@@ -678,6 +719,7 @@ export function enableCinematicShowroom({
   model,
   sheetMesh = null,
   aoMaps = [],
+  solarConfig = null,
 }) {
   if (!renderer || !scene) return;
 
@@ -718,39 +760,86 @@ export function enableCinematicShowroom({
     scene.add(dome);
   }
 
-  // 2) Reemplazar luces básicas por esquema solar cinemático con sombras reales
+  // 2) Esquema lumínico: interior brillante uniforme bajo techo + sol geoposicionado solo por ventanas y terrazas
   for (let i = scene.children.length - 1; i >= 0; i--) {
     const ch = scene.children[i];
     if (ch && ch.isLight) scene.remove(ch);
   }
-  const hemi = new THREE.HemisphereLight(0xfff7ec, 0x73695d, 1.05);
+  const hemi = new THREE.HemisphereLight(0xfffaf2, 0x9c9388, 1.32);
   scene.add(hemi);
 
-  // Luz direccional suave sin barras de sol duras en ambientes techados (terrazas conservan aire libre)
-  const sun = new THREE.DirectionalLight(0xfff2dc, 0.92);
-  sun.position.set(11.5, 14.5, 9.0);
-  sun.castShadow = true;
+  const windowSun = solarConfig?.windowSun !== false;
+  let sx = 11.5, sy = 10.5, sz = 9.0;
+  if (Array.isArray(solarConfig?.sunPos) && solarConfig.sunPos.length === 3) {
+    [sx, sy, sz] = solarConfig.sunPos;
+  } else if (solarConfig && (solarConfig.month != null || solarConfig.hour != null)) {
+    const vec = computeMiamiSunVector(solarConfig.month ?? 11, solarConfig.hour ?? 10.0, 26);
+    sx = vec.x; sy = vec.y; sz = vec.z;
+  }
+
+  const sunIntensity = !windowSun ? 0.25 : (typeof solarConfig?.intensity === 'number' ? solarConfig.intensity : 0.88);
+  const sun = new THREE.DirectionalLight(0xfff0d4, sunIntensity);
+  sun.position.set(sx, sy, sz);
+  sun.castShadow = windowSun && (solarConfig?.castShadow !== false);
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 1.0;
-  sun.shadow.camera.far = 42.0;
-  sun.shadow.camera.left = -11.5;
-  sun.shadow.camera.right = 11.5;
-  sun.shadow.camera.top = 11.5;
-  sun.shadow.camera.bottom = -11.5;
+  sun.shadow.camera.far = 52.0;
+  sun.shadow.camera.left = -12.5;
+  sun.shadow.camera.right = 12.5;
+  sun.shadow.camera.top = 12.5;
+  sun.shadow.camera.bottom = -12.5;
   sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.025;
-  sun.shadow.radius = 5.5;
+  sun.shadow.normalBias = 0.028;
+  sun.shadow.radius = 4.5;
   scene.add(sun);
 
-  const rim = new THREE.DirectionalLight(0xdbe8ff, 0.52);
-  rim.position.set(-10.5, 8.0, -9.0);
+  const rim = new THREE.DirectionalLight(0xeef4ff, 0.42);
+  rim.position.set(-sx, 10.0, -sz);
+  rim.castShadow = false;
   scene.add(rim);
 
-  // 3) Reflejos PMREM + sombras selectivas (muros 100% sólidos proyectan sombra; cristales dejan pasar luz)
+  // 2b) Techo invisible bloqueador de sombras solares sobre áreas techadas (terrazas quedan 100% libres)
+  let shadowRoof = null;
+  if (model && model.roofGroup && model.roofGroup.parent) {
+    const roofParent = model.roofGroup.parent;
+    const prevCaster = roofParent.getObjectByName('ShadowRoofCaster');
+    if (prevCaster) roofParent.remove(prevCaster);
+    if (windowSun && (solarConfig?.castShadow !== false)) {
+      shadowRoof = new THREE.Group();
+      shadowRoof.name = 'ShadowRoofCaster';
+      shadowRoof.position.copy(model.roofGroup.position);
+      shadowRoof.position.y -= 0.02;
+      const casterMat = new THREE.MeshBasicMaterial({
+        colorWrite: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      model.roofGroup.updateWorldMatrix(true, true);
+      model.roofGroup.traverse((o) => {
+        if (o.isMesh && o.geometry) {
+          const clone = new THREE.Mesh(o.geometry, casterMat);
+          clone.position.copy(o.position);
+          clone.rotation.copy(o.rotation);
+          clone.scale.copy(o.scale);
+          clone.castShadow = true;
+          clone.receiveShadow = false;
+          shadowRoof.add(clone);
+        }
+      });
+      roofParent.add(shadowRoof);
+    }
+  }
+
+  // 3) Reflejos PMREM + sombras selectivas (muros y ShadowRoofCaster proyectan sombra; cristales dejan pasar el sol real)
   enableRoomEnvironment(THREE, RoomEnvironment, renderer, scene, model, 0.50);
   if (model && model.root) {
     model.root.traverse((o) => {
       if (!o.isMesh || !o.material) return;
+      if (shadowRoof && (o === shadowRoof || o.parent === shadowRoof)) {
+        o.castShadow = true;
+        o.receiveShadow = false;
+        return;
+      }
       if (o.material.transparent || o.material.isMeshBasicMaterial || (o.name && o.name.includes('AO_'))) {
         o.castShadow = false;
         o.receiveShadow = false;
@@ -817,6 +906,7 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
   let prevRoofVis = false;
   let prevRoofY = 0;
   let savedRoofStates = [];
+  let savedCasterVis = null;
   let savedLabelStates = [];
   const ceilingMat = new THREE.MeshStandardMaterial({
     color: 0xf4f2ee,
@@ -998,6 +1088,11 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
         }
       });
       modelRef.roofGroup.visible = true;
+      const caster = modelRef.roofGroup.parent?.getObjectByName('ShadowRoofCaster');
+      if (caster) {
+        savedCasterVis = caster.visible;
+        caster.visible = false;
+      }
     }
     if (modelRef && modelRef.root) {
       savedLabelStates = [];
@@ -1032,6 +1127,11 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
       savedRoofStates = [];
       modelRef.roofGroup.position.y = prevRoofY;
       modelRef.roofGroup.visible = prevRoofVis;
+      const caster = modelRef.roofGroup.parent?.getObjectByName('ShadowRoofCaster');
+      if (caster && savedCasterVis !== null) {
+        caster.visible = savedCasterVis;
+        savedCasterVis = null;
+      }
     }
     if (savedLabelStates.length) {
       for (const st of savedLabelStates) st.o.visible = st.vis;
