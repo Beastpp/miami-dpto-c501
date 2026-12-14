@@ -752,6 +752,30 @@
             scene: pScene,
             model: pModel,
             sheetMesh,
+            aoMaps: [
+              {
+                name: 'AO_B504_N1',
+                targetGroup: pModel.level1Group,
+                url: './ao-maps/b504-n1-ao.webp?v=1',
+                width: 15.38,
+                depth: 5.87,
+                x: 0.0,
+                y: 0.0215,
+                z: 0.0,
+                opacity: 0.42,
+              },
+              {
+                name: 'AO_B504_N2',
+                targetGroup: pModel.level2Group,
+                url: './ao-maps/b504-n2-ao.webp?v=1',
+                width: 15.38,
+                depth: 7.17,
+                x: 0.0,
+                y: 0.0215,
+                z: -0.65,
+                opacity: 0.42,
+              },
+            ],
             solarConfig: { month: 11, hour: 8.75, intensity: 0.85 },
           });
 

@@ -677,6 +677,17 @@
             scene: pScene,
             model: pModel,
             sheetMesh,
+            aoMaps: [{
+              name: 'AO_B204_N1',
+              targetGroup: pModel.level1Group || pModel.root,
+              url: './ao-maps/b204-n1-ao.webp?v=1',
+              width: 15.38,
+              depth: 5.84,
+              x: 0.0,
+              y: 0.0215,
+              z: 0.0,
+              opacity: 0.42,
+            }],
             solarConfig: { month: 11, hour: 8.75, intensity: 0.85 },
           });
 

@@ -403,6 +403,30 @@
             scene: pScene,
             model: pModel,
             sheetMesh,
+            aoMaps: [
+              {
+                name: 'AO_D502_N1',
+                targetGroup: pModel.level1Group,
+                url: './ao-maps/d502-n1-ao.webp?v=1',
+                width: 16.61,
+                depth: 6.25,
+                x: 0.0,
+                y: 0.0215,
+                z: 0.0,
+                opacity: 0.42,
+              },
+              {
+                name: 'AO_D502_N2',
+                targetGroup: pModel.level2Group,
+                url: './ao-maps/d502-n2-ao.webp?v=1',
+                width: 14.56,
+                depth: 6.25,
+                x: 1.025,
+                y: 0.0215,
+                z: 0.0,
+                opacity: 0.42,
+              },
+            ],
             solarConfig: { month: 11, hour: 16.25, intensity: 0.85 },
           });
           new THREE.TextureLoader().load('./d502-hoja-ar-a4.png?v=1', (tex) => {

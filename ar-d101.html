@@ -412,6 +412,17 @@
             scene: pScene,
             model: pModel,
             sheetMesh,
+            aoMaps: [{
+              name: 'AO_D101_N1',
+              targetGroup: pModel.level1Group || pModel.root,
+              url: './ao-maps/d101-n1-ao.webp?v=1',
+              width: 13.72,
+              depth: 8.60,
+              x: 0.0,
+              y: 0.0215,
+              z: 0.0,
+              opacity: 0.42,
+            }],
             solarConfig: { month: 11, hour: 16.25, intensity: 0.85 },
           });
           new THREE.TextureLoader().load('./d101-hoja-ar-a4.png?v=1', (tex) => {
