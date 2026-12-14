@@ -321,7 +321,7 @@
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
       createD502DuplexModel = (await import('./d502-ar-model.js?v=12')).createD502DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=6');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=7');
       try { const r = await fetch('./d502-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
       AROpt.preloadARAssets('./d502-target.mind?v=1');
     }
@@ -416,8 +416,43 @@
             lookTarget: [-4.00, 1.18, -2.40],
             model: pModel,
             scene: pScene,
+            ceilingConfig: {
+              wallH: 2.49,
+              n1Slabs: [
+                [-6.255, -2.105, -3.125, 3.125],
+                [-2.105, -0.175, -3.125, -0.005],
+                [-2.105, -0.175, 1.895, 3.125],
+                [-0.175, 8.305, -3.125, 3.125],
+              ],
+              ledsN1: [
+                { x: -4.905, z: -2.05, temp: 'warm' },
+                { x: -3.405, z: -2.05, temp: 'warm' },
+                { x: -4.905, z: -0.35, temp: 'warm' },
+                { x: -3.405, z: -0.35, temp: 'warm' },
+                { x: -4.905, z: 1.35, temp: 'warm' },
+                { x: -3.405, z: 1.35, temp: 'warm' },
+                { x: -1.325, z: -2.175, temp: 'neutral' },
+                { x: -1.325, z: -0.875, temp: 'neutral' },
+                { x: 0.655, z: 1.055, temp: 'neutral' },
+                { x: 1.115, z: -1.575, temp: 'warm' },
+                { x: 4.035, z: 0.795, temp: 'neutral' },
+                { x: 3.575, z: -1.775, temp: 'warm' },
+                { x: 1.095, z: 2.275, temp: 'warm' },
+                { x: 4.295, z: 2.275, temp: 'warm' },
+                { x: 7.275, z: 2.025, temp: 'neutral' },
+                { x: 6.095, z: -1.475, temp: 'warm' },
+                { x: 7.245, z: -0.275, temp: 'warm' },
+              ],
+              ledsN2: [
+                { x: -4.905, z: 1.425, temp: 'warm' },
+                { x: -3.105, z: 1.425, temp: 'warm' },
+                { x: -0.905, z: 1.475, temp: 'warm' },
+                { x: 1.295, z: 1.375, temp: 'neutral' },
+              ],
+            },
             onToast: (t) => UI.showToast(t),
           });
+          window.__fpCtrl = fpCtrl;
           fpCtrl.attachButton(btnFirstPerson);
 
           const tick = () => {

@@ -330,7 +330,7 @@
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
       createD101FlatModel = (await import('./d101-ar-model.js?v=8')).createD101FlatModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=6');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=7');
       try { const r = await fetch('./d101-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
       AROpt.preloadARAssets('./d101-target.mind?v=1');
     }
@@ -425,8 +425,29 @@
             lookTarget: [3.42, 1.18, 0.52],
             model: pModel,
             scene: pScene,
+            ceilingConfig: {
+              wallH: 2.49,
+              ledsN1: [
+                { x: -5.11, z: -0.90, temp: 'warm' },
+                { x: -5.11, z: 0.90, temp: 'warm' },
+                { x: -5.11, z: 2.90, temp: 'neutral' },
+                { x: -1.01, z: -0.65, temp: 'warm' },
+                { x: -1.66, z: 2.60, temp: 'neutral' },
+                { x: -2.46, z: 1.10, temp: 'warm' },
+                { x: 0.14, z: 1.10, temp: 'warm' },
+                { x: 1.67, z: -0.85, temp: 'neutral' },
+                { x: 1.67, z: 1.35, temp: 'neutral' },
+                { x: 4.34, z: -0.70, temp: 'warm' },
+                { x: 5.54, z: -0.70, temp: 'warm' },
+                { x: 4.34, z: 0.70, temp: 'warm' },
+                { x: 5.54, z: 0.70, temp: 'warm' },
+                { x: 4.34, z: 2.10, temp: 'warm' },
+                { x: 5.54, z: 2.10, temp: 'warm' },
+              ],
+            },
             onToast: (t) => UI.showToast(t),
           });
+          window.__fpCtrl = fpCtrl;
           fpCtrl.attachButton(btnFirstPerson);
 
           const tick = () => {

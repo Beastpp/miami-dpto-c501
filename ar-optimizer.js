@@ -91,7 +91,6 @@ export function optimizeARModel(THREE, model) {
   model.__optimized = true;
 
   const containers = [
-    model.roofGroup,
     model.wallsGroup,
     model.furnitureGroup,
     model.terraceGroup,
@@ -102,6 +101,7 @@ export function optimizeARModel(THREE, model) {
   const containerSet = new Set(containers);
   const protectedSet = new Set([
     model.root,
+    model.roofGroup,
     ...containers,
     model.labelsGroup,
     model.labelsGroupN1,
@@ -799,6 +799,17 @@ export function enableCinematicShowroom({
   scene.add(rim);
 
   // 2b) Techo invisible bloqueador de sombras solares sobre áreas techadas (terrazas quedan 100% libres)
+  const isDuplex = Boolean((model && model.level1Group && model.level2Group) || solarConfig?.duplexNoN1Shadow);
+  const isDescendantOf = (node, ancestor) => {
+    if (!ancestor) return false;
+    let cur = node;
+    while (cur) {
+      if (cur === ancestor) return true;
+      cur = cur.parent;
+    }
+    return false;
+  };
+
   let shadowRoof = null;
   if (model && model.roofGroup && model.roofGroup.parent) {
     const roofParent = model.roofGroup.parent;
@@ -824,19 +835,47 @@ export function enableCinematicShowroom({
           clone.castShadow = true;
           clone.receiveShadow = false;
           shadowRoof.add(clone);
+
+          // En dúplex: sellar volumen vertical bajo área techada N2 para evitar rayos solares oblicuos dentro de salas/baños N2
+          if (isDuplex) {
+            if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+            const bb = o.geometry.boundingBox;
+            if (bb) {
+              const rx0 = bb.min.x * o.scale.x + o.position.x;
+              const rx1 = bb.max.x * o.scale.x + o.position.x;
+              const rz0 = bb.min.z * o.scale.z + o.position.z;
+              const rz1 = bb.max.z * o.scale.z + o.position.z;
+              const rw = Math.max(0.10, (rx1 - rx0) - 0.08);
+              const rd = Math.max(0.10, (rz1 - rz0) - 0.08);
+              const topY = bb.max.y * o.scale.y + o.position.y;
+              const botY = 0.04;
+              if (topY > botY + 0.1) {
+                const enc = new THREE.Mesh(new THREE.BoxGeometry(rw, topY - botY, rd), casterMat);
+                enc.position.set((rx0 + rx1) * 0.5, (botY + topY) * 0.5, (rz0 + rz1) * 0.5);
+                enc.castShadow = true;
+                enc.receiveShadow = false;
+                shadowRoof.add(enc);
+              }
+            }
+          }
         }
       });
       roofParent.add(shadowRoof);
     }
   }
 
-  // 3) Reflejos PMREM + sombras selectivas (muros y ShadowRoofCaster proyectan sombra; cristales dejan pasar el sol real)
+  // 3) Reflejos PMREM + sombras selectivas (En dúplex: CERO sombra solar en Nivel 1 y área techada N2; sol solo en área libre N2)
   enableRoomEnvironment(THREE, RoomEnvironment, renderer, scene, model, 0.50);
   if (model && model.root) {
     model.root.traverse((o) => {
       if (!o.isMesh || !o.material) return;
       if (shadowRoof && (o === shadowRoof || o.parent === shadowRoof)) {
         o.castShadow = true;
+        o.receiveShadow = false;
+        return;
+      }
+      if (isDuplex && isDescendantOf(o, model.level1Group)) {
+        o.castShadow = false;
         o.receiveShadow = false;
         return;
       }
@@ -849,7 +888,7 @@ export function enableCinematicShowroom({
       }
     });
   }
-  if (sheetMesh) sheetMesh.receiveShadow = true;
+  if (sheetMesh) sheetMesh.receiveShadow = !isDuplex;
 
   // 4) Overlays opcionales de luz global / AO horneada en Blender Cycles
   if (model && Array.isArray(aoMaps)) {
@@ -898,6 +937,7 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
   const onToast = typeof opts.onToast === 'function' ? opts.onToast : null;
   const modelRef = opts.model || null;
   const sceneRef = opts.scene || null;
+  const ceilingConfig = opts.ceilingConfig || null;
 
   let active = false;
   let yaw = 0;
@@ -909,13 +949,110 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
   let savedCasterVis = null;
   let savedLabelStates = [];
   const ceilingMat = new THREE.MeshStandardMaterial({
-    color: 0xf4f2ee,
-    roughness: 0.92,
+    color: 0xf7f5f1,
+    emissive: 0xf4f1eb,
+    emissiveIntensity: 0.28,
+    roughness: 0.94,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
   const fpLight = new THREE.PointLight(0xfff5e6, 1.35, 16, 1.2);
   const keys = Object.create(null);
+
+  // Cielorraso N1 (dúplex) y luminarias LED empotradas MIAMI para vista 1ª Persona
+  let n1CeilingGroup = null;
+  let ledsN1Group = null;
+  let ledsN2Group = null;
+
+  function buildLedFixtureGroup(leds, yPos, groupName) {
+    if (!Array.isArray(leds) || leds.length === 0) return null;
+    const grp = new THREE.Group();
+    grp.name = groupName;
+    grp.visible = false;
+
+    const bezelMat = new THREE.MeshStandardMaterial({ color: 0xe6e4e0, roughness: 0.45, metalness: 0.15 });
+    const lensWarmMat = new THREE.MeshBasicMaterial({ color: 0xfff6e3 });
+    const lensNeutralMat = new THREE.MeshBasicMaterial({ color: 0xf4faff });
+    const haloWarmMat = new THREE.MeshBasicMaterial({
+      color: 0xffe8b8, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide,
+    });
+    const haloNeutralMat = new THREE.MeshBasicMaterial({
+      color: 0xdff0ff, transparent: true, opacity: 0.20, depthWrite: false, side: THREE.DoubleSide,
+    });
+
+    const bezelGeo = new THREE.CylinderGeometry(0.095, 0.095, 0.012, 20);
+    const lensGeo = new THREE.CylinderGeometry(0.072, 0.072, 0.015, 20);
+    const haloGeo = new THREE.CircleGeometry(0.16, 20);
+
+    for (const item of leds) {
+      const lx = item.x ?? 0;
+      const lz = item.z ?? 0;
+      const scaleR = (item.r || 0.095) / 0.095;
+      const isWarm = item.temp !== 'neutral';
+
+      const bezel = new THREE.Mesh(bezelGeo, bezelMat);
+      bezel.position.set(lx, yPos, lz);
+      bezel.scale.set(scaleR, 1, scaleR);
+      bezel.castShadow = false;
+      bezel.receiveShadow = false;
+      grp.add(bezel);
+
+      const lens = new THREE.Mesh(lensGeo, isWarm ? lensWarmMat : lensNeutralMat);
+      lens.position.set(lx, yPos - 0.002, lz);
+      lens.scale.set(scaleR, 1, scaleR);
+      lens.castShadow = false;
+      lens.receiveShadow = false;
+      grp.add(lens);
+
+      const halo = new THREE.Mesh(haloGeo, isWarm ? haloWarmMat : haloNeutralMat);
+      halo.rotation.x = Math.PI / 2;
+      halo.position.set(lx, yPos - 0.011, lz);
+      halo.scale.set(scaleR, scaleR, 1);
+      halo.castShadow = false;
+      halo.receiveShadow = false;
+      grp.add(halo);
+    }
+    return grp;
+  }
+
+  if (ceilingConfig && modelRef) {
+    const wallH = typeof ceilingConfig.wallH === 'number' ? ceilingConfig.wallH : 2.49;
+    const ledY = wallH - 0.024;
+    const n1Parent = modelRef.level1Group || modelRef.root;
+
+    if (n1Parent && Array.isArray(ceilingConfig.n1Slabs) && ceilingConfig.n1Slabs.length > 0) {
+      const prevN1Ceil = n1Parent.getObjectByName('FirstPersonCeilingN1');
+      if (prevN1Ceil) n1Parent.remove(prevN1Ceil);
+      n1CeilingGroup = new THREE.Group();
+      n1CeilingGroup.name = 'FirstPersonCeilingN1';
+      n1CeilingGroup.visible = false;
+      for (const s of ceilingConfig.n1Slabs) {
+        const [x0, x1, z0, z1] = s;
+        const w = Math.max(0.05, x1 - x0);
+        const d = Math.max(0.05, z1 - z0);
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.03, d), ceilingMat);
+        slab.position.set((x0 + x1) * 0.5, wallH - 0.005, (z0 + z1) * 0.5);
+        slab.castShadow = false;
+        slab.receiveShadow = false;
+        n1CeilingGroup.add(slab);
+      }
+      n1Parent.add(n1CeilingGroup);
+    }
+
+    if (n1Parent && Array.isArray(ceilingConfig.ledsN1)) {
+      const prevL1 = n1Parent.getObjectByName('FirstPersonLEDsN1');
+      if (prevL1) n1Parent.remove(prevL1);
+      ledsN1Group = buildLedFixtureGroup(ceilingConfig.ledsN1, ledY, 'FirstPersonLEDsN1');
+      if (ledsN1Group) n1Parent.add(ledsN1Group);
+    }
+
+    if (modelRef.level2Group && Array.isArray(ceilingConfig.ledsN2)) {
+      const prevL2 = modelRef.level2Group.getObjectByName('FirstPersonLEDsN2');
+      if (prevL2) modelRef.level2Group.remove(prevL2);
+      ledsN2Group = buildLedFixtureGroup(ceilingConfig.ledsN2, ledY, 'FirstPersonLEDsN2');
+      if (ledsN2Group) modelRef.level2Group.add(ledsN2Group);
+    }
+  }
 
   let btnEl = null;
   let hintEl = null;
@@ -1083,8 +1220,8 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
         if (o.isMesh) {
           savedRoofStates.push({ o, mat: o.material, cast: o.castShadow, recv: o.receiveShadow });
           o.material = ceilingMat;
-          o.castShadow = true;
-          o.receiveShadow = true;
+          o.castShadow = false;
+          o.receiveShadow = false;
         }
       });
       modelRef.roofGroup.visible = true;
@@ -1094,6 +1231,9 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
         caster.visible = false;
       }
     }
+    if (n1CeilingGroup) n1CeilingGroup.visible = true;
+    if (ledsN1Group) ledsN1Group.visible = true;
+    if (ledsN2Group) ledsN2Group.visible = true;
     if (modelRef && modelRef.root) {
       savedLabelStates = [];
       modelRef.root.traverse((o) => {
@@ -1110,7 +1250,7 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
 
     syncUI();
     onToggle?.(true);
-    onToast?.('Vista 1ª Persona · Techo interior activo · WASD mover · Q↑ / E↓ altura');
+    onToast?.('Vista 1ª Persona · Techo y LEDs MIAMI activos · WASD mover · Q↑ / E↓ altura');
   }
 
   function exit() {
@@ -1118,6 +1258,9 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
     active = false;
     dragPtr = null;
     for (const k of Object.keys(keys)) keys[k] = false;
+    if (n1CeilingGroup) n1CeilingGroup.visible = false;
+    if (ledsN1Group) ledsN1Group.visible = false;
+    if (ledsN2Group) ledsN2Group.visible = false;
     if (modelRef && modelRef.roofGroup) {
       for (const st of savedRoofStates) {
         st.o.material = st.mat;
@@ -1166,6 +1309,14 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
     },
     setKey(code, isDown) {
       keys[code] = Boolean(isDown);
+    },
+    setLook(newYaw, newPitch) {
+      if (typeof newYaw === 'number') yaw = newYaw;
+      if (typeof newPitch === 'number') pitch = Math.max(-1.38, Math.min(1.38, newPitch));
+      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    },
+    getLook() {
+      return { yaw, pitch };
     },
     update(dt = 0.016) {
       if (!active) return false;

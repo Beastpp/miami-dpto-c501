@@ -620,7 +620,7 @@
       }
       const mod = await import('./c501-ar-model.js?v=19');
       createC501DuplexModel = mod.createC501DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=6');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=7');
 
       try {
         const r = await fetch('./c501-ar-config.json?v=3');
@@ -767,8 +767,40 @@
             lookTarget: [1.36, 1.18, -4.14],
             model: pModel,
             scene: pScene,
+            ceilingConfig: {
+              wallH: 2.49,
+              n1Slabs: [
+                [-2.585, 2.585, -6.715, -1.365],
+                [-2.585, -2.435, -1.365, 2.135],
+                [-1.535, 2.585, -1.365, 2.135],
+                [-2.585, 2.585, 2.135, 6.715],
+                [0.785, 3.425, -6.015, -4.365],
+              ],
+              ledsN1: [
+                { x: -1.135, z: -5.535, temp: 'neutral' },
+                { x: 0.265, z: -5.535, temp: 'neutral' },
+                { x: -0.935, z: -3.415, temp: 'warm' },
+                { x: 1.165, z: -3.415, temp: 'warm' },
+                { x: -0.935, z: -1.965, temp: 'warm' },
+                { x: 1.165, z: -1.965, temp: 'warm' },
+                { x: 1.015, z: -0.315, temp: 'warm' },
+                { x: -1.435, z: 0.885, temp: 'neutral' },
+                { x: -0.385, z: 1.485, temp: 'warm' },
+                { x: 1.315, z: 2.535, temp: 'neutral' },
+                { x: -0.835, z: 4.485, temp: 'warm' },
+                { x: 1.015, z: 4.485, temp: 'warm' },
+                { x: 0.015, z: 5.685, temp: 'warm' },
+              ],
+              ledsN2: [
+                { x: -0.785, z: 0.085, temp: 'warm' },
+                { x: 1.015, z: 0.085, temp: 'warm' },
+                { x: 0.115, z: 1.485, temp: 'warm' },
+                { x: -1.435, z: 2.485, temp: 'neutral' },
+              ],
+            },
             onToast: (t) => UI.showToast(t),
           });
+          window.__fpCtrl = fpCtrl;
           fpCtrl.attachButton(btnFirstPerson);
 
           const tick = () => {

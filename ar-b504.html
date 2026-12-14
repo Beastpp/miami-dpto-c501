@@ -620,7 +620,7 @@
       }
       const mod = await import('./b504-ar-model.js?v=19');
       createB504DuplexModel = mod.createB504DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=6');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=7');
 
       try {
         const r = await fetch('./b504-ar-config.json?v=2');
@@ -767,8 +767,42 @@
             lookTarget: [7.0, 1.18, 1.58],
             model: pModel,
             scene: pScene,
+            ceilingConfig: {
+              wallH: 2.49,
+              n1Slabs: [
+                [-7.69, 5.64, -2.935, 2.935],
+                [5.64, 7.69, -2.935, -2.785],
+                [7.54, 7.69, -2.785, -0.985],
+                [5.64, 7.69, -0.985, 2.935],
+              ],
+              ledsN1: [
+                { x: -5.94, z: 0.365, temp: 'warm' },
+                { x: -5.94, z: 1.765, temp: 'warm' },
+                { x: -5.94, z: -1.885, temp: 'neutral' },
+                { x: -2.29, z: 1.565, temp: 'warm' },
+                { x: -2.89, z: -0.835, temp: 'neutral' },
+                { x: 0.51, z: 1.565, temp: 'warm' },
+                { x: 0.61, z: -0.935, temp: 'neutral' },
+                { x: -2.49, z: 0.065, temp: 'warm' },
+                { x: 0.51, z: 0.065, temp: 'warm' },
+                { x: 3.16, z: 0.165, temp: 'neutral' },
+                { x: 3.16, z: 1.865, temp: 'neutral' },
+                { x: 5.41, z: -0.435, temp: 'warm' },
+                { x: 6.61, z: -0.435, temp: 'warm' },
+                { x: 5.41, z: 1.765, temp: 'warm' },
+                { x: 6.61, z: 1.765, temp: 'warm' },
+              ],
+              ledsN2: [
+                { x: 1.71, z: -2.835, temp: 'neutral' },
+                { x: 3.51, z: -2.735, temp: 'neutral' },
+                { x: 5.71, z: -2.635, temp: 'warm' },
+                { x: 5.61, z: -0.035, temp: 'warm' },
+                { x: 6.71, z: 1.165, temp: 'warm' },
+              ],
+            },
             onToast: (t) => UI.showToast(t),
           });
+          window.__fpCtrl = fpCtrl;
           fpCtrl.attachButton(btnFirstPerson);
 
           const tick = () => {
