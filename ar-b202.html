@@ -535,15 +535,15 @@
         const oc = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
         OrbitControls = oc.OrbitControls;
       }
-      const mod = await import('./b202-ar-model.js?v=1');
+      const mod = await import('./b202-ar-model.js?v=2');
       createB202FlatModel = mod.createB202FlatModel;
       if (!AROpt) AROpt = await import('./ar-optimizer.js?v=2');
 
       try {
-        const r = await fetch('./b202-ar-config.json?v=1');
+        const r = await fetch('./b202-ar-config.json?v=2');
         if (r.ok) cfg = await r.json();
       } catch (_) {}
-      AROpt.preloadARAssets('./b202-target.mind?v=1');
+      AROpt.preloadARAssets('./b202-target.mind?v=2');
     }
 
     function applyModelState(m) {
@@ -595,12 +595,12 @@
     }
 
     function addStudioLights(scene) {
-      const hemi = new THREE.HemisphereLight(0xfffaf0, 0x475569, 1.18);
+      const hemi = new THREE.HemisphereLight(0xfff6e8, 0x475569, 0.85);
       scene.add(hemi);
-      const key = new THREE.DirectionalLight(0xfff4e0, 1.35);
+      const key = new THREE.DirectionalLight(0xfff0d8, 0.95);
       key.position.set(8, 16, 10);
       scene.add(key);
-      const fill = new THREE.DirectionalLight(0xdbeafe, 0.55);
+      const fill = new THREE.DirectionalLight(0xdbeafe, 0.34);
       fill.position.set(-10, 9, -8);
       scene.add(fill);
     }
@@ -629,6 +629,7 @@
 
           pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
           AROpt.tuneRendererForMobile(THREE, pRenderer, false);
+          pRenderer.toneMappingExposure = 0.88;
           pRenderer.setSize(w, h);
           previewViewport.appendChild(pRenderer.domElement);
 
@@ -658,7 +659,7 @@
           );
           pScene.add(sheetMesh);
 
-          new THREE.TextureLoader().load('./b202-hoja-ar-a4.png?v=1', (tex) => {
+          new THREE.TextureLoader().load('./b202-hoja-ar-a4.png?v=2', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
             sheetMesh.material.map = tex;
             sheetMesh.material.needsUpdate = true;
@@ -784,12 +785,13 @@
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
           container: arViewport,
-          imageTargetSrc: './b202-target.mind?v=1',
+          imageTargetSrc: './b202-target.mind?v=2',
           ...AROpt.MINDAR_OPTIMAL_CONFIG,
         });
 
         const { renderer, scene, camera } = mindarThree;
         AROpt.tuneRendererForMobile(THREE, renderer, true);
+        renderer.toneMappingExposure = 0.88;
         addStudioLights(scene);
 
         arFrozenGroup = new THREE.Group();

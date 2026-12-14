@@ -47,7 +47,7 @@ function buildTextures(THREE) {
 
   // Enchape cerámico blanco tipo ladrillo 10.7x27 cm (Salpicadero Cocina — Memoria Oficial MIAMI)
   const subwaySpec = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#faf9f6";
+    ctx.fillStyle = "#eae6df";
     ctx.fillRect(0, 0, w, h);
     const rows = 8, rh = h / rows, cols = 3, cw = w / cols;
     for (let r = 0; r < rows; r++) {
@@ -55,12 +55,12 @@ function buildTextures(THREE) {
       const off = (r % 2) * (cw * 0.5);
       for (let c = -1; c <= cols; c++) {
         const x = c * cw + off;
-        const v = 247 + ((r * 3 + c * 5 + 10) % 6);
-        ctx.fillStyle = `rgb(${v},${v - 1},${v - 3})`;
+        const v = 232 + ((r * 3 + c * 5 + 10) % 7);
+        ctx.fillStyle = `rgb(${v},${v - 2},${v - 5})`;
         ctx.fillRect(x + 2, y + 2, cw - 4, rh - 4);
       }
     }
-    ctx.strokeStyle = "#919aa6";
+    ctx.strokeStyle = "#79838f";
     ctx.lineWidth = 4;
     for (let r = 0; r <= rows; r++) {
       const y = r * rh;
@@ -77,17 +77,17 @@ function buildTextures(THREE) {
 
   // Enchape cerámico blanco 30x60 cm (Paredes Baño Principal y Secundario — Memoria Oficial MIAMI)
   const bathTile30x60Spec = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#f7f7f5";
+    ctx.fillStyle = "#e5e3de";
     ctx.fillRect(0, 0, w, h);
     const rows = 4, rh = h / rows, cols = 2, cw = w / cols;
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
-        const v = 245 + ((r + c) % 2) * 3;
-        ctx.fillStyle = `rgb(${v},${v},${v - 2})`;
+        const v = 228 + ((r + c) % 2) * 4;
+        ctx.fillStyle = `rgb(${v},${v},${v - 3})`;
         ctx.fillRect(c * cw + 2, r * rh + 2, cw - 4, rh - 4);
       }
     }
-    ctx.strokeStyle = "#9aa3ae";
+    ctx.strokeStyle = "#7c8692";
     ctx.lineWidth = 4;
     for (let r = 0; r <= rows; r++) {
       ctx.beginPath(); ctx.moveTo(0, r * rh); ctx.lineTo(w, r * rh); ctx.stroke();
@@ -139,31 +139,31 @@ function buildTextures(THREE) {
 
 function makeMaterials(THREE, texs) {
   return {
-    wallBody: new THREE.MeshStandardMaterial({ color: 0xf1eee9, roughness: 0.85, metalness: 0.02 }),
-    wallCap: new THREE.MeshStandardMaterial({ color: 0x5c5a56, roughness: 0.75, metalness: 0.05 }),
-    slabEdge: new THREE.MeshStandardMaterial({ color: 0xd9d4cc, roughness: 0.88, metalness: 0.02 }),
-    woodFloor: new THREE.MeshStandardMaterial({ map: texs.woodMap, bumpMap: texs.woodMap, bumpScale: 0.012, roughness: 0.56, metalness: 0.04 }),
-    greyTile: new THREE.MeshStandardMaterial({ map: texs.greyTileMap, roughness: 0.48, metalness: 0.05 }),
-    ivoryTile: new THREE.MeshStandardMaterial({ map: texs.ivoryTileMap, roughness: 0.44, metalness: 0.04 }),
-    oakWood: new THREE.MeshStandardMaterial({ color: 0xb78452, roughness: 0.52, metalness: 0.04 }),
-    walnutWood: new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.48, metalness: 0.05 }),
-    darkWood: new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.56, metalness: 0.05 }),
-    closetWhite: new THREE.MeshStandardMaterial({ color: 0xf5f3ef, roughness: 0.42, metalness: 0.03 }),
-    cabinetWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xf9f8f5, roughness: 0.36, metalness: 0.04 }),
-    cabinetGap: new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.72, metalness: 0.10 }),
-    woodMelamine: new THREE.MeshStandardMaterial({ map: texs.woodMelMap, roughness: 0.48, metalness: 0.04 }),
-    subwayTile: new THREE.MeshStandardMaterial({ map: texs.subwayMap, roughness: 0.22, metalness: 0.06 }),
-    bathWallTile: new THREE.MeshStandardMaterial({ map: texs.bathWallMap, roughness: 0.20, metalness: 0.06 }),
-    cedarWood: new THREE.MeshStandardMaterial({ color: 0x7b4226, roughness: 0.44, metalness: 0.05 }),
-    glossWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xfefefd, roughness: 0.14, metalness: 0.08 }),
-    zocaloSPC: new THREE.MeshStandardMaterial({ color: 0xa67648, roughness: 0.48, metalness: 0.04 }),
-    zocaloGris: new THREE.MeshStandardMaterial({ color: 0x8e969e, roughness: 0.44, metalness: 0.06 }),
-    zocaloMarfil: new THREE.MeshStandardMaterial({ color: 0xd6cfc0, roughness: 0.44, metalness: 0.05 }),
+    wallBody: new THREE.MeshStandardMaterial({ color: 0xe3ded4, roughness: 0.90, metalness: 0.01 }),
+    wallCap: new THREE.MeshStandardMaterial({ color: 0x4b4945, roughness: 0.78, metalness: 0.04 }),
+    slabEdge: new THREE.MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.90, metalness: 0.02 }),
+    woodFloor: new THREE.MeshStandardMaterial({ map: texs.woodMap, bumpMap: texs.woodMap, bumpScale: 0.012, roughness: 0.60, metalness: 0.03 }),
+    greyTile: new THREE.MeshStandardMaterial({ color: 0xc6ccd4, map: texs.greyTileMap, roughness: 0.52, metalness: 0.04 }),
+    ivoryTile: new THREE.MeshStandardMaterial({ color: 0xe8e1d4, map: texs.ivoryTileMap, roughness: 0.48, metalness: 0.03 }),
+    oakWood: new THREE.MeshStandardMaterial({ color: 0xb78452, roughness: 0.54, metalness: 0.04 }),
+    walnutWood: new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.50, metalness: 0.05 }),
+    darkWood: new THREE.MeshStandardMaterial({ color: 0x453528, roughness: 0.58, metalness: 0.05 }),
+    closetWhite: new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: 0.48, metalness: 0.02 }),
+    cabinetWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xede9e1, roughness: 0.42, metalness: 0.03 }),
+    cabinetGap: new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.74, metalness: 0.10 }),
+    woodMelamine: new THREE.MeshStandardMaterial({ map: texs.woodMelMap, roughness: 0.50, metalness: 0.04 }),
+    subwayTile: new THREE.MeshStandardMaterial({ map: texs.subwayMap, roughness: 0.28, metalness: 0.04 }),
+    bathWallTile: new THREE.MeshStandardMaterial({ map: texs.bathWallMap, roughness: 0.26, metalness: 0.04 }),
+    cedarWood: new THREE.MeshStandardMaterial({ color: 0x7b4226, roughness: 0.46, metalness: 0.05 }),
+    glossWhiteDoor: new THREE.MeshStandardMaterial({ color: 0xf0eee8, roughness: 0.24, metalness: 0.06 }),
+    zocaloSPC: new THREE.MeshStandardMaterial({ color: 0xa67648, roughness: 0.50, metalness: 0.04 }),
+    zocaloGris: new THREE.MeshStandardMaterial({ color: 0x8e969e, roughness: 0.46, metalness: 0.06 }),
+    zocaloMarfil: new THREE.MeshStandardMaterial({ color: 0xcfc7b8, roughness: 0.48, metalness: 0.04 }),
     castIron: new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.78, metalness: 0.35 }),
-    burnerAlum: new THREE.MeshStandardMaterial({ color: 0xc2c8d0, roughness: 0.30, metalness: 0.65 }),
-    porcelain: new THREE.MeshStandardMaterial({ color: 0xfcfcfa, roughness: 0.16, metalness: 0.06 }),
-    porcelainInner: new THREE.MeshStandardMaterial({ color: 0xe6eaee, roughness: 0.22, metalness: 0.06 }),
-    quartz: new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.22, metalness: 0.08 }),
+    burnerAlum: new THREE.MeshStandardMaterial({ color: 0xb8bec6, roughness: 0.34, metalness: 0.62 }),
+    porcelain: new THREE.MeshStandardMaterial({ color: 0xf1efea, roughness: 0.22, metalness: 0.04 }),
+    porcelainInner: new THREE.MeshStandardMaterial({ color: 0xdbe0e5, roughness: 0.26, metalness: 0.05 }),
+    quartz: new THREE.MeshStandardMaterial({ color: 0xeeebe4, roughness: 0.28, metalness: 0.06 }),
     darkFrame: new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.38, metalness: 0.55 }),
     blackFridge: new THREE.MeshStandardMaterial({ color: 0x1a1d21, roughness: 0.28, metalness: 0.36 }),
     blackFridgeHandle: new THREE.MeshStandardMaterial({ color: 0x353b42, roughness: 0.22, metalness: 0.44 }),
@@ -828,6 +828,27 @@ export function createB202FlatModel(THREE) {
           addBox(parent, x1 - doorT, x1, doorY0 + 0.004, doorY1 - 0.004, za, zb, mats.woodMelamine);
         }
       }
+    } else if (faceDir === "-X") {
+      addBox(parent, x0 + 0.06, x1, yBottom, doorY0, z0 + 0.005, z1 - 0.005, mats.darkWood);
+      addBox(parent, x0 + doorT + 0.006, x1, doorY0, bodyY1, z0, z1, mats.woodMelamine);
+      if (topDrop > 0) {
+        addBox(parent, x0 + doorT + 0.006, x1, bodyY1, yTop, z0, z0 + 0.02, mats.woodMelamine);
+        addBox(parent, x0 + doorT + 0.006, x1, bodyY1, yTop, z1 - 0.02, z1, mats.woodMelamine);
+      }
+      addBox(parent, x0 + doorT + 0.001, x0 + doorT + 0.005, doorY0 + 0.005, doorY1, z0 + 0.005, z1 - 0.005, mats.cabinetGap);
+      addBox(parent, x0 + 0.004, x0 + doorT + 0.015, doorY1, yTop, z0, z1, mats.darkFrame);
+      for (let i = 0; i < doors; i++) {
+        const za = z0 + i * step + gap * 0.5;
+        const zb = z0 + (i + 1) * step - gap * 0.5;
+        if (i === drawerIdx) {
+          const h3 = (doorY1 - doorY0) / 3;
+          for (let d = 0; d < 3; d++) {
+            addBox(parent, x0, x0 + doorT, doorY0 + d * h3 + gap * 0.5, doorY0 + (d + 1) * h3 - gap * 0.5, za, zb, mats.woodMelamine);
+          }
+        } else {
+          addBox(parent, x0, x0 + doorT, doorY0 + 0.004, doorY1 - 0.004, za, zb, mats.woodMelamine);
+        }
+      }
     } else if (faceDir === "-Z") {
       addBox(parent, x0 + 0.005, x1 - 0.005, yBottom, doorY0, z0 + 0.06, z1, mats.darkWood);
       addBox(parent, x0, x1, doorY0, bodyY1, z0 + doorT + 0.006, z1, mats.woodMelamine);
@@ -915,14 +936,14 @@ export function createB202FlatModel(THREE) {
   // Piso SPC Roble Natural fotorrealista 1:1 en Sala, Pasillo y Dormitorios
   addFloorBox(level1Group, 2.35, 13.27, 0.00, 0.014, 0.96, 5.86, mats.woodFloor, 2.40, 2.16);
 
-  // Porcelanato gris 60x60 en Baño 2 y Baño 1 (sin cruzar tabiques)
-  addFloorBox(level1Group, 7.46, 8.79, 0.002, 0.016, 1.67, 4.17, mats.greyTile, 2.40, 2.40);  // B-2
-  addFloorBox(level1Group, 8.91, 10.21, 0.002, 0.016, 0.96, 4.62, mats.greyTile, 2.40, 2.40); // B-1
+  // Porcelanato gris 60x60 en Baño 2 y Baño 1 (sin cruzar tabiques ni coplanar con SPC)
+  addFloorBox(level1Group, 7.46, 8.79, 0.002, 0.020, 1.67, 4.17, mats.greyTile, 2.40, 2.40);  // B-2
+  addFloorBox(level1Group, 8.91, 10.21, 0.002, 0.020, 0.96, 4.62, mats.greyTile, 2.40, 2.40); // B-1
 
   // Cerámico marfil 60x60 en Cocina y Lavandería
-  addFloorBox(level1Group, 0.85, 2.23, 0.002, 0.016, 0.15, 2.49, mats.ivoryTile, 2.40, 2.40); // Lavandería
-  addFloorBox(level1Group, 1.48, 2.23, 0.002, 0.016, 2.49, 2.64, mats.ivoryTile, 2.40, 2.40); // Umbral Lav-Cocina
-  addFloorBox(level1Group, 0.15, 2.35, 0.002, 0.016, 2.64, 5.86, mats.ivoryTile, 2.40, 2.40); // Kitchenette
+  addFloorBox(level1Group, 0.85, 2.23, 0.002, 0.020, 0.15, 2.49, mats.ivoryTile, 2.40, 2.40); // Lavandería
+  addFloorBox(level1Group, 1.48, 2.23, 0.002, 0.020, 2.49, 2.64, mats.ivoryTile, 2.40, 2.40); // Umbral Lav-Cocina
+  addFloorBox(level1Group, 0.15, 2.35, 0.002, 0.020, 2.64, 5.86, mats.ivoryTile, 2.40, 2.40); // Kitchenette
 
   // =========================================================================
   // 2. MUROS PERIMETRALES, VENTANAS SISTEMA NOVA Y CELOSÍA
@@ -961,30 +982,31 @@ export function createB202FlatModel(THREE) {
   // =========================================================================
   // 3. TABIQUES INTERIORES Y PUERTAS (100% ABIERTAS A 90°)
   // =========================================================================
-  // Murete bajo barra + remate Sur entre Cocina y Sala (deja paso Norte 0.96 m en z = 2.64..3.60)
-  addWall(wallsGroup, 2.23, 2.35, 3.60, 5.05, 0.86); // Murete soporte barra desayuno
-  addWall(wallsGroup, 2.23, 2.35, 5.05, 5.86);       // Muro remate Sur barra
+  // Sin muro ni barra alta entre Kitchenette y Sala: la U baja de muebles queda abierta hacia la Sala
 
-  // Tabique Sala | Dorm 2 + Dorm 2 muro Sur + puerta 90°
-  addWall(wallsGroup, 5.35, 5.47, 0.96, 5.86);
+  // Tabique Sala | Dorm 2 (termina en z = 4.86 para dejar abierto el pasadizo de 1.00 m!) + Tabique 0.12 clóset Dorm 2
+  addWall(wallsGroup, 5.35, 5.47, 0.96, 4.86);
   addWall(wallsGroup, 5.47, 6.52, 4.74, 4.86);
-  addDoor(wallsGroup, 7.30, 4.74, 0.78, Math.PI / 2); // Abre hacia Norte -Z pegada a muro Este Dorm 2
+  addWall(wallsGroup, 6.52, 6.64, 4.14, 4.86);          // Tabique 0.12 m costado Este clóset Dorm 2
+  addDoor(wallsGroup, 7.30, 4.74, 0.68, Math.PI / 2);   // Puerta Dorm 2 abre 90° Norte pegada a muro Este
 
-  // Tabique Dorm 2 | B-2 & Ducto + Ducto Norte B-2 (addWall limpio sin Z-fighting!)
+  // Tabique Dorm 2 | B-2 & Ducto + Ducto Norte B-2
   addWall(wallsGroup, 7.34, 7.46, 0.96, 4.86);
-  addWall(wallsGroup, 7.46, 8.79, 0.96, 1.55, WALL_H); // Ducto sanitario B-2
-  addWall(wallsGroup, 7.46, 8.79, 1.55, 1.67);         // Muro Norte ducha B-2
-  addWall(wallsGroup, 8.20, 8.79, 4.17, 4.29);         // Muro Sur B-2 (este)
-  addDoor(wallsGroup, 7.50, 4.17, 0.70, Math.PI / 2);  // Puerta B-2 abre hacia Norte pegada muro Oeste
+  addWall(wallsGroup, 7.46, 8.79, 0.96, 1.55, WALL_H);  // Ducto sanitario B-2
+  addWall(wallsGroup, 7.46, 8.79, 1.55, 1.67);          // Muro Norte ducha B-2
+  addWall(wallsGroup, 8.20, 8.79, 4.17, 4.29);          // Muro Sur B-2 (Este)
+  addDoor(wallsGroup, 7.50, 4.17, 0.70, Math.PI / 2);   // Puerta B-2 abre 90° Norte pegada muro Oeste
 
-  // Divisor B-2 | B-1 + B-1 muro Sur + Puerta B-1
-  addWall(wallsGroup, 8.79, 8.91, 0.96, 4.29);
-  addWall(wallsGroup, 8.91, 9.45, 4.62, 4.74);
-  addDoor(wallsGroup, 10.17, 4.62, 0.72, Math.PI / 2); // Puerta B-1 abre hacia Norte pegada muro Este
+  // Divisor B-2 | B-P + B-P muro Sur + Puerta B-P + Puerta ingreso Suite Dorm Principal en x=8.91
+  addWall(wallsGroup, 8.79, 8.91, 0.96, 4.86);
+  addWall(wallsGroup, 8.91, 9.48, 4.62, 4.74);
+  addDoor(wallsGroup, 10.17, 4.62, 0.70, Math.PI / 2);  // Puerta B-P abre 90° Norte pegada muro Este
+  addDoor(wallsGroup, 8.95, 5.82, 0.88, 0);             // Puerta ingreso Suite Dorm 1 abre 90° Este pegada muro Sur
 
-  // Divisor B-1 | Dorm 1 + Puerta ingreso Dorm 1
-  addWall(wallsGroup, 10.21, 10.33, 0.96, 4.94);
-  addDoor(wallsGroup, 10.33, 4.98, 0.86, 0);           // Abre 90° hacia Este dentro Dorm 1
+  // Divisor B-P | Dorm 1 (termina en z = 4.74) + Tabiques 0.12 m costados clósets Dorm 1
+  addWall(wallsGroup, 10.21, 10.33, 0.96, 4.74);
+  addWall(wallsGroup, 11.63, 11.75, 0.96, 1.56);        // Tabique 0.12 m costado Oeste clóset Norte Dorm 1
+  addWall(wallsGroup, 11.14, 11.26, 5.26, 5.86);        // Tabique 0.12 m costado Oeste clóset Sur Dorm 1
 
   // =========================================================================
   // 4. CLÓSETS MELAMINA BLANCA 18mm + TIRADORES ALUMINIO 3D (MEMORIA MIAMI)
@@ -1136,22 +1158,21 @@ export function createB202FlatModel(THREE) {
   addBox(furnitureGroup, 0.16, 0.44, 1.545, 1.56, 3.52, 4.03, mats.warmLed);
   addBox(furnitureGroup, 0.16, 0.44, 1.545, 1.56, 4.67, 5.24, mats.warmLed);
 
-  // Mostrador Sur Cocina (x = 0.76..2.22, z = 5.26..5.85): Poza Inox 3D + Cuarzo con encastre + Muebles altos blancos hasta el techo
-  addLowerCabinetRow(furnitureGroup, 0.76, 2.22, 5.26, 5.85, 0.016, 0.86, "-Z", 3, -1, 0.20);
-  addBox(furnitureGroup, 0.15, 1.24, 0.86, 0.90, 5.26, 5.86, mats.quartz);
-  addBox(furnitureGroup, 1.72, 2.23, 0.86, 0.90, 5.26, 5.86, mats.quartz);
-  addBox(furnitureGroup, 1.24, 1.72, 0.86, 0.90, 5.26, 5.37, mats.quartz);
-  addBox(furnitureGroup, 1.24, 1.72, 0.86, 0.90, 5.73, 5.86, mats.quartz);
-  addWallTilePanel(furnitureGroup, 0.172, 2.23, 0.90, 1.62, 5.838, 5.86, mats.subwayTile, 0.81, 0.856);
-  addLavaderoInox3D(furnitureGroup, 1.48, 5.55, 0.90, Math.PI, 0.48, 0.40, 0.17);
-  addUpperCabinetRow(furnitureGroup, 0.52, 2.22, 5.50, 5.85, 1.56, WALL_H - 0.035, "-Z", 4);
-  addBox(furnitureGroup, 0.54, 2.20, 1.545, 1.56, 5.54, 5.84, mats.warmLed);
+  // Mostrador Sur Cocina (x = 0.76..1.75, z = 5.26..5.85): Poza Inox 3D centrada + Cuarzo con encastre + Muebles altos blancos hasta el techo
+  addLowerCabinetRow(furnitureGroup, 0.76, 1.75, 5.26, 5.85, 0.016, 0.86, "-Z", 2, -1, 0.20);
+  addBox(furnitureGroup, 0.15, 1.01, 0.86, 0.90, 5.26, 5.86, mats.quartz);
+  addBox(furnitureGroup, 1.49, 2.35, 0.86, 0.90, 5.26, 5.86, mats.quartz);
+  addBox(furnitureGroup, 1.01, 1.49, 0.86, 0.90, 5.26, 5.37, mats.quartz);
+  addBox(furnitureGroup, 1.01, 1.49, 0.86, 0.90, 5.73, 5.86, mats.quartz);
+  addWallTilePanel(furnitureGroup, 0.172, 2.35, 0.90, 1.62, 5.838, 5.86, mats.subwayTile, 0.81, 0.856);
+  addLavaderoInox3D(furnitureGroup, 1.25, 5.55, 0.90, Math.PI, 0.48, 0.40, 0.17);
+  addUpperCabinetRow(furnitureGroup, 0.52, 2.35, 5.50, 5.85, 1.56, WALL_H - 0.035, "-Z", 4);
+  addBox(furnitureGroup, 0.54, 2.33, 1.545, 1.56, 5.54, 5.84, mats.warmLed);
 
-  // Barra desayunadora entre Cocina y Sala (x = 1.98..2.60, z = 3.60..5.05) + 2 Banquetas mirando Oeste (-X)
-  addBox(furnitureGroup, 1.98, 2.60, 0.86, 0.90, 3.60, 5.05, mats.quartz);
-  addBox(furnitureGroup, 2.40, 2.52, 0.835, 0.858, 3.65, 5.00, mats.warmLed);
-  addDetailedBarstool(furnitureGroup, 2.68, 4.02, Math.PI / 2);
-  addDetailedBarstool(furnitureGroup, 2.68, 4.65, Math.PI / 2);
+  // Brazo Este U-Kitchenette (x = 1.75..2.35, z = 3.55..5.85): 100% mueble bajo en U con cuarzo, abierto a Sala-Comedor
+  addLowerCabinetRow(furnitureGroup, 1.75, 2.33, 3.55, 5.85, 0.016, 0.86, "-X", 4, -1);
+  addBox(furnitureGroup, 2.33, 2.35, 0.016, 0.86, 3.55, 5.85, mats.closetWhite); // Respaldo limpio hacia Sala
+  addBox(furnitureGroup, 1.75, 2.36, 0.86, 0.90, 3.55, 5.26, mats.quartz);       // Cuarzo continuo brazo Este U
 
   // Lavandería NW: Lavarropa Trébol Amazonas 2.0 Blanco 3D + 1 Lavadora carga frontal
   addLavarropaAmazonas3D(furnitureGroup, 1.13, 0.52, Math.PI / 2);
@@ -1202,26 +1223,40 @@ export function createB202FlatModel(THREE) {
   addDetailedBed(furnitureGroup, 12.16, 3.41, 1.56, 1.96, Math.PI / 2, "both");
 
   // =========================================================================
-  // 8B. ZÓCALOS OFICIALES MEMORIA MIAMI (100% PEGADOS A MURO, CERO SOLAPES)
+  // 8B. ZÓCALOS OFICIALES MEMORIA MIAMI (100% PEGADOS A MURO, CERO CRUCES DE PUERTA)
   // =========================================================================
+  // Sala - Comedor + Pasadizo hacia Dormitorios
   addZocalo(wallsGroup, 2.35, 5.35, 0.96, 0.972, 0.07, mats.zocaloSPC);   // Norte Sala
-  addZocalo(wallsGroup, 5.338, 5.35, 0.96, 5.86, 0.07, mats.zocaloSPC);  // Este Sala
-  addZocalo(wallsGroup, 4.05, 8.91, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala + Pasillo
-  addZocalo(wallsGroup, 2.35, 3.15, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala (antes puerta)
   addZocalo(wallsGroup, 2.35, 2.362, 0.96, 2.64, 0.07, mats.zocaloSPC);  // Oeste TV Sala
+  addZocalo(wallsGroup, 2.35, 2.362, 3.55, 5.848, 0.07, mats.zocaloSPC);  // Respaldo mueble U Kitchenette
+  addZocalo(wallsGroup, 5.338, 5.35, 0.96, 4.86, 0.07, mats.zocaloSPC);  // Este Sala (para en z=4.86, pasillo libre!)
+  addZocalo(wallsGroup, 2.35, 3.15, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala Oeste puerta principal
+  addZocalo(wallsGroup, 4.05, 8.91, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala + Pasadizo hasta puerta Suite
+  addZocalo(wallsGroup, 5.35, 6.64, 4.86, 4.872, 0.07, mats.zocaloSPC);  // Pasillo Norte bajo clóset Dorm 2 (para antes puerta)
+  addZocalo(wallsGroup, 7.46, 7.472, 4.29, 4.86, 0.07, mats.zocaloSPC);  // Pasillo entrada B-2 Oeste
+  addZocalo(wallsGroup, 8.20, 8.79, 4.29, 4.302, 0.07, mats.zocaloSPC);  // Pasillo Norte bajo B-2 (para antes puerta B-2)
+  addZocalo(wallsGroup, 8.778, 8.79, 4.29, 4.86, 0.07, mats.zocaloSPC);  // Pasillo entrada B-2 Este
+
+  // Dormitorio 2
   addZocalo(wallsGroup, 5.47, 7.34, 0.96, 0.972, 0.07, mats.zocaloSPC);  // Norte Dorm 2
   addZocalo(wallsGroup, 5.47, 5.482, 0.96, 4.14, 0.07, mats.zocaloSPC);  // Oeste Dorm 2
   addZocalo(wallsGroup, 7.328, 7.34, 0.96, 4.74, 0.07, mats.zocaloSPC);  // Este Dorm 2
-  addZocalo(wallsGroup, 5.47, 6.52, 4.86, 4.872, 0.07, mats.zocaloSPC);  // Norte Pasillo bajo Dorm 2
-  addZocalo(wallsGroup, 7.46, 8.79, 4.29, 4.302, 0.07, mats.zocaloSPC);  // Norte Pasillo bajo B-2
-  addZocalo(wallsGroup, 8.91, 10.21, 4.74, 4.752, 0.07, mats.zocaloSPC); // Norte Pasillo bajo B-1
-  addZocalo(wallsGroup, 10.33, 11.75, 0.96, 0.972, 0.07, mats.zocaloSPC);// Norte Dorm 1
-  addZocalo(wallsGroup, 10.33, 10.342, 0.96, 4.94, 0.07, mats.zocaloSPC);// Oeste Dorm 1
+  addZocalo(wallsGroup, 6.64, 6.652, 4.14, 4.74, 0.07, mats.zocaloSPC);  // Cara Este tabique clóset Dorm 2
+
+  // Suite Dormitorio Principal
+  addZocalo(wallsGroup, 8.91, 8.922, 4.74, 4.86, 0.07, mats.zocaloSPC);  // Retorno divisor B-2|B-P frente hall
+  addZocalo(wallsGroup, 8.91, 9.48, 4.74, 4.752, 0.07, mats.zocaloSPC);  // Hall Suite bajo B-P (para antes puerta B-P)
+  addZocalo(wallsGroup, 8.91, 11.14, 5.848, 5.86, 0.07, mats.zocaloSPC); // Sur Hall Suite + Dorm 1 hasta tabique clóset
+  addZocalo(wallsGroup, 10.33, 11.63, 0.96, 0.972, 0.07, mats.zocaloSPC);// Norte Dorm 1
+  addZocalo(wallsGroup, 11.618, 11.63, 0.96, 1.56, 0.07, mats.zocaloSPC);// Cara Oeste tabique clóset Norte Dorm 1
+  addZocalo(wallsGroup, 10.33, 10.342, 0.96, 4.74, 0.07, mats.zocaloSPC);// Oeste Dorm 1 (hasta z=4.74)
   addZocalo(wallsGroup, 13.258, 13.27, 1.56, 5.26, 0.07, mats.zocaloSPC);// Este Dorm 1
-  addZocalo(wallsGroup, 10.33, 11.26, 5.848, 5.86, 0.07, mats.zocaloSPC);// Sur Dorm 1
-  // Lavandería Marfil h = 10 cm
+  addZocalo(wallsGroup, 11.128, 11.14, 5.26, 5.86, 0.07, mats.zocaloSPC);// Cara Oeste tabique clóset Sur Dorm 1
+
+  // Lavandería Marfil h = 10 cm (cero cruce puerta Lavandería)
   addZocalo(wallsGroup, 2.218, 2.23, 0.15, 2.49, 0.10, mats.zocaloMarfil);
   addZocalo(wallsGroup, 0.85, 1.48, 2.478, 2.49, 0.10, mats.zocaloMarfil);
+  addZocalo(wallsGroup, 0.85, 0.862, 1.70, 2.49, 0.10, mats.zocaloMarfil);
 
   // =========================================================================
   // 9. TECHO TRASLÚCIDO OPCIONAL & RÓTULOS CAD
