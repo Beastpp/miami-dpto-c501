@@ -23,7 +23,7 @@ if not pathlib.Path(BLENDER_BIN).exists():
     print("Descargando Blender 4.2.3...")
     subprocess.run(["wget", "-q", "-O", tar_path, url_bl], check=True)
     subprocess.run(["tar", "-xf", tar_path, "-C", "/content"], check=True)
-print("Blender listo:", BLENDER_BIN)
+print("Blender listo:", BLENDER_BIN, flush=True)
 
 # 2. Descargar ar-furniture-pro.js + los 6 *-ar-model.js desde GitHub main con cache-busting
 bust = int(time.time())
@@ -108,7 +108,7 @@ async def export_glbs():
                 glb_p = WORK / f"{out_name}.glb"
                 glb_p.write_bytes(base64.b64decode(b64))
                 jobs.append({"key": out_name, "glb": str(glb_p), "cx": lcfg["cx"], "cz": lcfg["cz"], "w": lcfg["w"], "d": lcfg["d"]})
-                print(f"GLB exportado: {out_name} ({glb_p.stat().st_size // 1024} KB)")
+                print(f"GLB exportado: {out_name} ({glb_p.stat().st_size // 1024} KB)", flush=True)
         await br.close()
         return jobs
 
@@ -170,22 +170,26 @@ for job in jobs:
         obj.data.materials.clear()
         obj.data.materials.append(matte)
 
-    # World AO puro con radio corto (0.90 m) -> contacto nítido y suave bajo muebles, muros y sanitarios
-    world = bpy.data.worlds.new("AOWorld")
-    scene.world = world
-    world.use_nodes = True
-    world.light_settings.ao_factor = 1.0
-    world.light_settings.distance = 0.90
-
     # Plano receptor ortográfico en coordenadas exactas del nivel (GLTF +X -> X, GLTF +Z -> -Y)
     cx, cz, w, d = job["cx"], job["cz"], job["w"], job["d"]
     bpy.ops.mesh.primitive_plane_add(size=1.0, location=(cx, -cz, 0.021))
     catcher = bpy.context.active_object
     catcher.scale = (w, d, 1.0)
 
+    # Blender 4.2 AO puro vía ShaderNodeAmbientOcclusion + Emission + EMIT bake
     bake_mat = bpy.data.materials.new("BakeTarget")
     bake_mat.use_nodes = True
     nt = bake_mat.node_tree
+    nt.nodes.clear()
+    ao_node = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao_node.samples = 16
+    ao_node.only_local = False
+    ao_node.inputs["Distance"].default_value = 0.90
+    emit_node = nt.nodes.new("ShaderNodeEmission")
+    out_node = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(ao_node.outputs["AO"], emit_node.inputs["Color"])
+    nt.links.new(emit_node.outputs["Emission"], out_node.inputs["Surface"])
+
     img = bpy.data.images.new(f"ao_{job['key']}", width=1024, height=1024)
     img_node = nt.nodes.new("ShaderNodeTexImage")
     img_node.image = img
@@ -196,15 +200,15 @@ for job in jobs:
     bpy.ops.object.select_all(action='DESELECT')
     catcher.select_set(True)
     bpy.context.view_layer.objects.active = catcher
-    scene.cycles.bake_type = 'AO'
+    scene.cycles.bake_type = 'EMIT'
     scene.render.bake.use_clear = True
-    bpy.ops.object.bake(type='AO')
+    bpy.ops.object.bake(type='EMIT')
 
     out_png = f"/content/bake_ao/{job['key']}-ao-raw.png"
     img.filepath_raw = out_png
     img.file_format = 'PNG'
     img.save()
-    print("BAKED_OK:", out_png)
+    print("BAKED_OK:", out_png, flush=True)
 """
 (WORK / "bake_all.py").write_text(BLENDER_SCRIPT, encoding="utf-8")
 subprocess.run([BLENDER_BIN, "-b", "-P", str(WORK / "bake_all.py")], check=True)
@@ -226,6 +230,6 @@ with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         im = im.resize((tw, th), Image.Resampling.LANCZOS).convert("RGB")
         im.save(webp_p, format="WEBP", quality=84)
         zf.write(webp_p, arcname=webp_p.name)
-        print(f"WEBP {webp_p.name} -> {webp_p.stat().st_size} bytes ({tw}x{th})")
+        print(f"WEBP {webp_p.name} -> {webp_p.stat().st_size} bytes ({tw}x{th})", flush=True)
 
-print("ZIP_READY:", zip_path)
+print("ZIP_READY:", zip_path, flush=True)
