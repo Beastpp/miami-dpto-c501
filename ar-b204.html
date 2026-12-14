@@ -337,6 +337,7 @@
     <div class="tools-row">
       <button type="button" class="tool-btn is-on" id="btnToggleLabels">Cotas: ON</button>
       <button type="button" class="tool-btn" id="btnToggleRoof">Techo: OFF</button>
+      <button type="button" class="tool-btn" id="btnFirstPerson" hidden>1ª Persona</button>
       <button type="button" class="tool-btn" id="btnToggleFreeze" hidden>Fijar</button>
       <button type="button" class="tool-btn" id="btnSwitchMode">Cámara AR</button>
     </div>
@@ -454,6 +455,7 @@
       bindTap(document.getElementById('btnStartPreview3D'), function () { dispatch('startPreview3D'); });
       bindTap(document.getElementById('btnToggleLabels'), function () { dispatch('toggleLabels'); });
       bindTap(document.getElementById('btnToggleRoof'), function () { dispatch('toggleRoof'); });
+      bindTap(document.getElementById('btnFirstPerson'), function () { dispatch('toggleFirstPerson'); });
       bindTap(document.getElementById('btnToggleFreeze'), function () { dispatch('toggleFreeze'); });
       bindTap(document.getElementById('btnSwitchMode'), function () { dispatch('switchMode'); });
 
@@ -476,6 +478,7 @@
 
     let THREE = null;
     let OrbitControls = null;
+    let RoomEnvironment = null;
     let createB204FlatModel = null;
 
     let cfg = {
@@ -497,6 +500,7 @@
     const btnStartPreview3D = document.getElementById('btnStartPreview3D');
     const btnToggleLabels = document.getElementById('btnToggleLabels');
     const btnToggleRoof = document.getElementById('btnToggleRoof');
+    const btnFirstPerson = document.getElementById('btnFirstPerson');
     const btnToggleFreeze = document.getElementById('btnToggleFreeze');
     const btnSwitchMode = document.getElementById('btnSwitchMode');
     const hudSubLabel = document.getElementById('hudSubLabel');
@@ -510,7 +514,7 @@
     let isStartingAR = false;
     let arDragBound = false;
 
-    let pRenderer = null, pScene = null, pCamera = null, pControls = null, pModel = null, pRaf = 0;
+    let pRenderer = null, pScene = null, pCamera = null, pControls = null, pModel = null, pRaf = 0, fpCtrl = null;
     let mindarThree = null, arModel = null, arHolder = null, arAnchor = null, arFrozenGroup = null;
     let AROpt = null, arGestures = null, lastBatchStats = null;
     let xrHandle = null;
@@ -535,9 +539,13 @@
         const oc = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
         OrbitControls = oc.OrbitControls;
       }
-      const mod = await import('./b204-ar-model.js?v=12');
+      if (!RoomEnvironment) {
+        try { RoomEnvironment = (await import('three/addons/environments/RoomEnvironment.js')).RoomEnvironment; }
+        catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
+      }
+      const mod = await import('./b204-ar-model.js?v=13');
       createB204FlatModel = mod.createB204FlatModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=2');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=3');
 
       try {
         const r = await fetch('./b204-ar-config.json?v=1');
@@ -564,6 +572,8 @@
       btnToggleFreeze.textContent = activeBackend === 'webxr' ? 'Reubicar' : (frozen ? 'Seguir hoja' : 'Fijar');
       btnToggleFreeze.classList.toggle('is-on', frozen);
       btnSwitchMode.textContent = (activeBackend === 'mindar' || activeBackend === 'webxr') ? 'Modo 3D' : 'Cámara AR';
+      btnFirstPerson.hidden = (activeBackend !== 'preview');
+      if (fpCtrl && activeBackend !== 'preview' && fpCtrl.isActive()) fpCtrl.exit();
       btnToggleFreeze.hidden = (activeBackend !== 'mindar' && activeBackend !== 'webxr');
       hudSubLabel.textContent = activeBackend === 'mindar'
         ? 'Cámara WebAR · Hoja Impresa A4'
@@ -571,6 +581,7 @@
     }
 
     function stopPreview() {
+      if (fpCtrl && fpCtrl.isActive()) fpCtrl.exit();
       if (pRaf) cancelAnimationFrame(pRaf);
       pRaf = 0;
       if (pRenderer) {
@@ -629,6 +640,7 @@
 
           pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
           AROpt.tuneRendererForMobile(THREE, pRenderer, false);
+          pRenderer.toneMappingExposure = 0.86;
           pRenderer.setSize(w, h);
           previewViewport.appendChild(pRenderer.domElement);
 
@@ -642,6 +654,7 @@
 
           pModel = createB204FlatModel(THREE);
           lastBatchStats = AROpt.optimizeARModel(THREE, pModel);
+          AROpt.enableRoomEnvironment(THREE, RoomEnvironment, pRenderer, pScene, pModel, 0.46);
           pScene.add(pModel.root);
 
           const sheetW_m = 1.0 / cfg.metersToArScale;
@@ -665,11 +678,18 @@
           });
 
           const clk = new THREE.Clock();
+          fpCtrl = AROpt.createFirstPersonController(THREE, pCamera, pControls, pRenderer.domElement, {
+            startPos: [5.86, 1.62, 1.28],
+            lookTarget: [4.60, 1.45, 1.23],
+            onToast: (t) => UI.showToast(t),
+          });
+          fpCtrl.attachButton(btnFirstPerson);
+
           const tick = () => {
             pRaf = requestAnimationFrame(tick);
             const dt = Math.min(0.05, clk.getDelta());
             pModel.updateAnimation(dt);
-            pControls.update();
+            if (!fpCtrl || !fpCtrl.update(dt)) pControls.update();
             pRenderer.render(pScene, pCamera);
           };
           tick();
@@ -916,6 +936,10 @@
         refreshButtons();
         UI.showToast(roofVisible ? 'Techo visible' : 'Techo oculto');
       },
+      toggleFirstPerson: () => {
+        if (activeBackend !== 'preview' || !fpCtrl) return;
+        fpCtrl.toggle();
+      },
       toggleFreeze: () => {
         if (activeBackend === 'webxr' && xrHandle) { xrHandle.relocate(); return; }
         if (activeBackend !== 'mindar' || !arHolder || !arAnchor) return;
@@ -986,6 +1010,8 @@
         ready: UI.ready,
         batchStats: lastBatchStats,
         drawCalls: pRenderer ? pRenderer.info.render.calls : 0,
+        firstPerson: fpCtrl ? fpCtrl.isActive() : false,
+        camPos: pCamera ? [pCamera.position.x, pCamera.position.y, pCamera.position.z] : null,
       }),
     };
 

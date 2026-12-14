@@ -641,3 +641,276 @@ export function preloadARAssets(mindTargetUrl) {
     setTimeout(run, 400);
   }
 }
+
+/**
+ * Aplica reflexión ambiental PMREM (RoomEnvironment) para realismo en cerámica, madera y vidrio.
+ */
+export function enableRoomEnvironment(THREE, RoomEnvironment, renderer, scene, model, envIntensity = 0.55) {
+  if (RoomEnvironment && renderer && scene && !scene.environment) {
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+    } catch (_) {}
+  }
+  if (model && model.root) {
+    model.root.traverse((o) => {
+      if (o.isMesh && o.material && !o.material.transparent && !o.material.isMeshBasicMaterial) {
+        o.material.envMapIntensity = envIntensity;
+        o.material.needsUpdate = true;
+      }
+    });
+  }
+}
+
+/**
+ * Modo Vista en Primera Persona ("Sin Papel" Preview):
+ * - W/S/A/D (o Flechas): recorrer horizontalmente a nivel de mirada
+ * - Q: subir altura de la vista | E: bajar altura de la vista hasta nivel del piso
+ * - Arrastrar mouse / dedo: mirar alrededor | ESC: volver a vista orbital
+ */
+export function createFirstPersonController(THREE, camera, controls, domElement, opts = {}) {
+  const startPos = opts.startPos || [0, 1.62, 0];
+  const lookTarget = opts.lookTarget || [0, 1.45, -2.0];
+  const minY = typeof opts.minY === 'number' ? opts.minY : 0.14;
+  const maxY = typeof opts.maxY === 'number' ? opts.maxY : 6.80;
+  const moveSpeed = typeof opts.moveSpeed === 'number' ? opts.moveSpeed : 2.7;
+  const vertSpeed = typeof opts.vertSpeed === 'number' ? opts.vertSpeed : 1.75;
+  const onToggle = typeof opts.onToggle === 'function' ? opts.onToggle : null;
+  const onToast = typeof opts.onToast === 'function' ? opts.onToast : null;
+
+  let active = false;
+  let yaw = 0;
+  let pitch = 0;
+  let savedOrbit = null;
+  const keys = Object.create(null);
+
+  let btnEl = null;
+  let hintEl = null;
+  let heightEl = null;
+
+  function ensureHintPill() {
+    if (hintEl || typeof document === 'undefined') return hintEl;
+    let existing = document.getElementById('fpWalkHint');
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.id = 'fpWalkHint';
+      existing.hidden = true;
+      existing.style.cssText = [
+        'position:fixed',
+        'left:50%',
+        'transform:translateX(-50%)',
+        'bottom:calc(max(12px, env(safe-area-inset-bottom)) + 104px)',
+        'z-index:9995',
+        'display:flex',
+        'align-items:center',
+        'gap:8px',
+        'flex-wrap:wrap',
+        'justify-content:center',
+        'max-width:calc(100vw - 24px)',
+        'background:rgba(15,23,38,0.92)',
+        'backdrop-filter:blur(12px)',
+        '-webkit-backdrop-filter:blur(12px)',
+        'border:1px solid rgba(226,182,89,0.52)',
+        'border-radius:14px',
+        'padding:7px 12px',
+        'color:#f8fafc',
+        'font-size:11.5px',
+        'font-weight:700',
+        'box-shadow:0 10px 28px rgba(0,0,0,0.45)',
+        'pointer-events:auto',
+      ].join(';');
+      existing.innerHTML =
+        '<span style="color:#fde68a;">🚶 1ª Persona</span>' +
+        '<span style="color:#cbd5e1;font-weight:600;">W S A D recorrer · Arrastrar mirar</span>' +
+        '<button type="button" id="fpBtnQ" style="border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">Q ↑ Subir</button>' +
+        '<button type="button" id="fpBtnE" style="border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.1);color:#fff;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">E ↓ Bajar</button>' +
+        '<span id="fpHeightReadout" style="color:#5eead4;font-variant-numeric:tabular-nums;">Alt: 1.62 m</span>' +
+        '<button type="button" id="fpBtnExit" style="border:1px solid rgba(248,113,113,0.45);background:rgba(239,68,68,0.18);color:#fecaca;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;">Salir (ESC)</button>';
+      document.body.appendChild(existing);
+    }
+    hintEl = existing;
+    heightEl = existing.querySelector('#fpHeightReadout');
+    const bQ = existing.querySelector('#fpBtnQ');
+    const bE = existing.querySelector('#fpBtnE');
+    const bExit = existing.querySelector('#fpBtnExit');
+    const bindHold = (el, code) => {
+      if (!el) return;
+      el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); keys[code] = true; });
+      const clear = () => { keys[code] = false; };
+      el.addEventListener('pointerup', clear);
+      el.addEventListener('pointerleave', clear);
+      el.addEventListener('pointercancel', clear);
+    };
+    bindHold(bQ, 'KeyQ');
+    bindHold(bE, 'KeyE');
+    if (bExit) bExit.addEventListener('click', () => exit());
+    return hintEl;
+  }
+
+  function mapKeyToCode(e) {
+    if (e.code === 'KeyW' || e.key === 'w' || e.key === 'W') return 'KeyW';
+    if (e.code === 'KeyS' || e.key === 's' || e.key === 'S') return 'KeyS';
+    if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A') return 'KeyA';
+    if (e.code === 'KeyD' || e.key === 'd' || e.key === 'D') return 'KeyD';
+    if (e.code === 'KeyQ' || e.key === 'q' || e.key === 'Q') return 'KeyQ';
+    if (e.code === 'KeyE' || e.key === 'e' || e.key === 'E') return 'KeyE';
+    if (e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight') return e.code;
+    return null;
+  }
+
+  const onKeyDown = (e) => {
+    if (!active) return;
+    if (e.code === 'Escape' || e.key === 'Escape') {
+      exit();
+      return;
+    }
+    const c = mapKeyToCode(e);
+    if (c) {
+      keys[c] = true;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    }
+  };
+
+  const onKeyUp = (e) => {
+    const c = mapKeyToCode(e);
+    if (c) keys[c] = false;
+  };
+
+  let dragPtr = null;
+  let lastX = 0;
+  let lastY = 0;
+
+  const onPtrDown = (e) => {
+    if (!active) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, .hud-dock, .hud-top, #fpWalkHint')) return;
+    dragPtr = e.pointerId;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  };
+  const onPtrMove = (e) => {
+    if (!active || dragPtr !== e.pointerId) return;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    yaw -= dx * 0.0052;
+    pitch = Math.max(-1.38, Math.min(1.38, pitch - dy * 0.0044));
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  };
+  const onPtrUp = (e) => {
+    if (dragPtr === e.pointerId) dragPtr = null;
+  };
+
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+  if (domElement) domElement.addEventListener('pointerdown', onPtrDown);
+  window.addEventListener('pointermove', onPtrMove);
+  window.addEventListener('pointerup', onPtrUp);
+  window.addEventListener('pointercancel', onPtrUp);
+
+  function syncUI() {
+    if (btnEl) {
+      btnEl.classList.toggle('is-on', active);
+      btnEl.textContent = active ? '1ª Persona: ON' : '1ª Persona';
+    }
+    const h = ensureHintPill();
+    if (h) h.hidden = !active;
+  }
+
+  function enter() {
+    if (active) return;
+    savedOrbit = {
+      pos: camera.position.clone(),
+      target: controls.target.clone(),
+      fov: camera.fov,
+      near: camera.near,
+    };
+    active = true;
+    controls.enabled = false;
+    camera.position.set(startPos[0], startPos[1], startPos[2]);
+    camera.near = 0.05;
+    camera.fov = 58;
+    camera.updateProjectionMatrix();
+
+    const dx = lookTarget[0] - startPos[0];
+    const dy = lookTarget[1] - startPos[1];
+    const dz = lookTarget[2] - startPos[2];
+    yaw = Math.atan2(-dx, -dz);
+    const horiz = Math.hypot(dx, dz) || 1e-4;
+    pitch = Math.max(-1.35, Math.min(1.35, Math.atan2(dy, horiz)));
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+
+    syncUI();
+    onToggle?.(true);
+    onToast?.('Vista 1ª Persona · WASD mover · Q↑ / E↓ altura');
+  }
+
+  function exit() {
+    if (!active) return;
+    active = false;
+    dragPtr = null;
+    for (const k of Object.keys(keys)) keys[k] = false;
+    if (savedOrbit) {
+      camera.position.copy(savedOrbit.pos);
+      camera.fov = savedOrbit.fov;
+      camera.near = savedOrbit.near;
+      camera.updateProjectionMatrix();
+      controls.target.copy(savedOrbit.target);
+    }
+    controls.enabled = true;
+    controls.update();
+    syncUI();
+    onToggle?.(false);
+  }
+
+  return {
+    isActive: () => active,
+    enter,
+    exit,
+    toggle() {
+      if (active) exit();
+      else enter();
+      return active;
+    },
+    attachButton(btn) {
+      btnEl = btn;
+      syncUI();
+    },
+    setKey(code, isDown) {
+      keys[code] = Boolean(isDown);
+    },
+    update(dt = 0.016) {
+      if (!active) return false;
+      const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
+      const strafe = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+      const vert = (keys.KeyQ ? 1 : 0) - (keys.KeyE ? 1 : 0);
+
+      if (fwd !== 0 || strafe !== 0) {
+        const len = Math.hypot(fwd, strafe) || 1;
+        const nf = fwd / len;
+        const ns = strafe / len;
+        const fx = -Math.sin(yaw);
+        const fz = -Math.cos(yaw);
+        const rx = Math.cos(yaw);
+        const rz = -Math.sin(yaw);
+        camera.position.x += (fx * nf + rx * ns) * moveSpeed * dt;
+        camera.position.z += (fz * nf + rz * ns) * moveSpeed * dt;
+      }
+      if (vert !== 0) {
+        camera.position.y = Math.max(minY, Math.min(maxY, camera.position.y + vert * vertSpeed * dt));
+      }
+      camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      if (heightEl) heightEl.textContent = `Alt: ${camera.position.y.toFixed(2)} m`;
+      return true;
+    },
+    dispose() {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      if (domElement) domElement.removeEventListener('pointerdown', onPtrDown);
+      window.removeEventListener('pointermove', onPtrMove);
+      window.removeEventListener('pointerup', onPtrUp);
+      window.removeEventListener('pointercancel', onPtrUp);
+    },
+  };
+}

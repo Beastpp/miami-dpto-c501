@@ -1,3 +1,5 @@
+import { createProFurniture } from './ar-furniture-pro.js?v=1';
+
 /**
  * Dpto. D-101 Flat + Gran Terraza Privada (2 Dorm · 118.98 m²) — Modelo 3D Arquitectónico CAD-Exacto (Proyecto MIAMI · Torre D)
  * Escala: 1 unidad Three.js = 1 metro real.
@@ -282,6 +284,19 @@ export function createD101FlatModel(THREE) {
   const px = (x) => x - CX;
   const pz = (z) => z - CZ;
 
+  const {
+    addDetailedSofa,
+    addDetailedArmchair,
+    addDetailedDiningChair,
+    addDetailedBarstool,
+    addDetailedDiningTable,
+    addDetailedCoffeeTable,
+    addDetailedTVConsole,
+    addDetailedBed,
+    addDetailedToilet,
+    addDetailedPlant,
+  } = createProFurniture(THREE, mats, px, pz);
+
   function addBox(parent, x0, x1, y0, y1, z0, z1, mat) {
     const w = Math.max(0.005, x1 - x0);
     const h = Math.max(0.005, y1 - y0);
@@ -435,127 +450,7 @@ export function createD101FlatModel(THREE) {
     parent.add(pivot);
   }
 
-  function addDetailedSofa(parent, cx, cz, width, depth, rotY, seatMat = mats.fabricLight, accentMat = mats.fabricWarm) {
-    const g = placeGroup(parent, cx, 0.025, cz, rotY);
-    const legH = 0.11, armW = 0.14, innerW = width - armW * 2;
-    const legGeo = new THREE.CylinderGeometry(0.02, 0.015, legH, 8);
-    for (const lx of [-width * 0.44, width * 0.44]) {
-      for (const lz of [-depth * 0.38, depth * 0.38]) {
-        addPart(g, legGeo, mats.darkWood, lx, legH * 0.5, lz);
-      }
-    }
-    addPart(g, new THREE.BoxGeometry(width, 0.13, depth), seatMat, 0, legH + 0.065, 0);
-    for (const side of [-1, 1]) {
-      const ax = side * (width * 0.5 - armW * 0.5);
-      addPart(g, new THREE.BoxGeometry(armW, 0.36, depth), seatMat, ax, legH + 0.28, 0);
-      addPart(g, new THREE.CylinderGeometry(armW * 0.5, armW * 0.5, depth, 10), seatMat, ax, legH + 0.46, 0, Math.PI / 2, 0, 0);
-    }
-    addPart(g, new THREE.BoxGeometry(innerW + 0.04, 0.46, 0.16), seatMat, 0, legH + 0.36, depth * 0.5 - 0.09);
-    const nSeats = 3, sw = (innerW - 0.04) / nSeats;
-    for (let i = 0; i < nSeats; i++) {
-      const sx = -innerW * 0.5 + sw * (i + 0.5) + 0.02;
-      addPlushCushion(g, sw - 0.02, 0.16, depth - 0.20, mats.fabricCream, sx, legH + 0.21, -0.06);
-      addPlushCushion(g, sw - 0.04, 0.36, 0.17, seatMat, sx, legH + 0.44, depth * 0.5 - 0.22, -0.18, 0, 0);
-    }
-    addPlushCushion(g, 0.32, 0.28, 0.11, accentMat, -innerW * 0.38, legH + 0.40, depth * 0.5 - 0.33, -0.22, 0.38, 0.08);
-    addPlushCushion(g, 0.32, 0.28, 0.11, accentMat,  innerW * 0.38, legH + 0.40, depth * 0.5 - 0.33, -0.22, -0.38, -0.08);
-    return g;
-  }
-
-  function addDetailedArmchair(parent, cx, cz, rotY, fabricMat = mats.fabricCream) {
-    const g = placeGroup(parent, cx, 0.025, cz, rotY);
-    addPart(g, new THREE.CylinderGeometry(0.24, 0.28, 0.05, 16), mats.darkWood, 0, 0.025, 0);
-    addPart(g, new THREE.CylinderGeometry(0.05, 0.06, 0.14, 10), mats.darkWood, 0, 0.11, 0);
-    addPlushCushion(g, 0.60, 0.18, 0.58, fabricMat, 0, 0.27, -0.02);
-    addPlushCushion(g, 0.54, 0.38, 0.14, fabricMat, 0, 0.50, 0.22, -0.14, 0, 0);
-    addPlushCushion(g, 0.14, 0.28, 0.42, fabricMat, -0.27, 0.44, 0.02);
-    addPlushCushion(g, 0.14, 0.28, 0.42, fabricMat,  0.27, 0.44, 0.02);
-    return g;
-  }
-
-  function addDetailedDiningChair(parent, cx, cz, rotY) {
-    const g = placeGroup(parent, cx, 0.015, cz, rotY);
-    const legGeo = new THREE.CylinderGeometry(0.016, 0.012, 0.44, 8);
-    addPart(g, legGeo, mats.oakWood, -0.16, 0.22, -0.16,  0.07, 0,  0.07);
-    addPart(g, legGeo, mats.oakWood,  0.16, 0.22, -0.16,  0.07, 0, -0.07);
-    addPart(g, legGeo, mats.oakWood, -0.16, 0.22,  0.16, -0.07, 0,  0.07);
-    addPart(g, legGeo, mats.oakWood,  0.16, 0.22,  0.16, -0.07, 0, -0.07);
-    addPlushCushion(g, 0.42, 0.07, 0.40, mats.fabricLight, 0, 0.45, 0);
-    const postGeo = new THREE.CylinderGeometry(0.014, 0.015, 0.34, 8);
-    addPart(g, postGeo, mats.oakWood, -0.16, 0.62, 0.18, -0.12, 0, 0);
-    addPart(g, postGeo, mats.oakWood,  0.16, 0.62, 0.18, -0.12, 0, 0);
-    addPlushCushion(g, 0.42, 0.22, 0.07, mats.fabricWarm, 0, 0.72, 0.19, -0.12, 0, 0);
-    return g;
-  }
-
-  function addDetailedCoffeeTable(parent, cx, cz, rx = 0.28, rz = 0.48, h = 0.36) {
-    const g = placeGroup(parent, cx, 0.025, cz, 0);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.04, 24), mats.walnutWood);
-    top.scale.set(rx, 1, rz);
-    top.position.set(0, h, 0);
-    g.add(top);
-    const legGeo = new THREE.CylinderGeometry(0.018, 0.014, h, 8);
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        addPart(g, legGeo, mats.darkWood, sx * rx * 0.56, h * 0.5, sz * rz * 0.54);
-      }
-    }
-    addPart(g, new THREE.BoxGeometry(0.20, 0.024, 0.15), mats.closetWhite, -0.04, h + 0.032, 0.05, 0, 0.22, 0);
-    addPart(g, new THREE.CylinderGeometry(0.045, 0.035, 0.07, 10), mats.terracotta, 0.06, h + 0.055, -0.10);
-    return g;
-  }
-
-  function addDetailedBed(parent, cx, cz, width = 1.62, length = 2.00, rotY = 0, nightstands = "both") {
-    const g = placeGroup(parent, cx, 0.025, cz, rotY);
-    addPart(g, new THREE.BoxGeometry(width + 0.06, 0.24, length + 0.06), mats.fabricCharcoal, 0, 0.16, 0);
-    const headZ = length * 0.5 + 0.05;
-    addPart(g, new THREE.BoxGeometry(width + 0.12, 1.04, 0.08), mats.fabricCharcoal, 0, 0.54, headZ);
-    const panels = width >= 1.55 ? 7 : 5;
-    const pw = (width + 0.06) / panels;
-    for (let i = 0; i < panels; i++) {
-      const px0 = -(width + 0.06) * 0.5 + pw * (i + 0.5);
-      addPart(g, new THREE.CylinderGeometry(pw * 0.46, pw * 0.46, 1.00, 10), mats.fabricWarm, px0, 0.55, headZ - 0.035);
-    }
-    addPlushCushion(g, width, 0.22, length - 0.04, mats.bedSheet, 0, 0.36, -0.02);
-    addPlushCushion(g, width + 0.06, 0.14, length * 0.72, mats.duvetGrey, 0, 0.45, -length * 0.15);
-    addPlushCushion(g, width + 0.09, 0.11, length * 0.28, mats.fabricCharcoal, 0, 0.49, -length * 0.32);
-    const pOff = width * 0.24;
-    const pW = width >= 1.55 ? 0.62 : 0.48;
-    addPlushCushion(g, pW, 0.16, 0.36, mats.bedSheet, -pOff, 0.53, length * 0.34, 0.24, 0, 0);
-    addPlushCushion(g, pW, 0.16, 0.36, mats.bedSheet,  pOff, 0.53, length * 0.34, 0.24, 0, 0);
-    addPlushCushion(g, pW * 0.78, 0.14, 0.26, mats.fabricWarm, -pOff * 0.9, 0.52, length * 0.19, 0.34, 0.08, 0);
-    addPlushCushion(g, pW * 0.78, 0.14, 0.26, mats.fabricWarm,  pOff * 0.9, 0.52, length * 0.19, 0.34, -0.08, 0);
-
-    const sides = nightstands === "both" ? [-1, 1] : nightstands === "left" ? [-1] : nightstands === "right" ? [1] : [];
-    for (const side of sides) {
-      const nx = side * (width * 0.5 + 0.28);
-      const nz = length * 0.5 - 0.22;
-      addPart(g, new THREE.BoxGeometry(0.40, 0.44, 0.36), mats.darkWood, nx, 0.24, nz);
-      addPart(g, new THREE.BoxGeometry(0.34, 0.15, 0.02), mats.walnutWood, nx, 0.34, nz - 0.185);
-      addPart(g, new THREE.BoxGeometry(0.08, 0.018, 0.025), mats.chrome, nx, 0.34, nz - 0.20);
-      addPart(g, new THREE.CylinderGeometry(0.045, 0.06, 0.14, 12), mats.darkFrame, nx, 0.52, nz);
-      addPart(g, new THREE.CylinderGeometry(0.08, 0.12, 0.14, 14), mats.bedSheet, nx, 0.64, nz);
-    }
-    return g;
-  }
-
-  function addDetailedToilet(parent, cx, cz, rotY = 0) {
-    const g = placeGroup(parent, cx, 0.016, cz, rotY);
-    addPart(g, new THREE.BoxGeometry(0.38, 0.40, 0.17), mats.porcelain, 0, 0.58, -0.22);
-    addPart(g, new THREE.BoxGeometry(0.40, 0.035, 0.19), mats.porcelain, 0, 0.79, -0.22);
-    addPart(g, new THREE.CylinderGeometry(0.026, 0.026, 0.016, 10), mats.chrome, 0, 0.815, -0.22);
-    addPart(g, new THREE.CylinderGeometry(0.14, 0.11, 0.36, 14), mats.porcelain, 0, 0.18, 0.02);
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.16, 16), mats.porcelain);
-    bowl.scale.set(0.95, 1, 1.24);
-    bowl.position.set(0, 0.34, 0.06);
-    g.add(bowl);
-    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 8, 18), mats.porcelain);
-    seat.scale.set(0.95, 1.22, 1);
-    seat.rotation.x = Math.PI / 2;
-    seat.position.set(0, 0.43, 0.06);
-    g.add(seat);
-    return g;
-  }
+  // Mobiliario orgánico y texturas PBR importadas de ./ar-furniture-pro.js
 
   function addDetailedVanity(parent, cx, cz, width, rotY = 0, isGuestBowl = false) {
     const g = placeGroup(parent, cx, 0.016, cz, rotY);
@@ -876,26 +771,7 @@ export function createD101FlatModel(THREE) {
     addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, 0, 0.01, 0.35);
   }
 
-  function addDetailedPlant(parent, cx, cz, scale = 0.85, yBase = 0.02) {
-    const g = placeGroup(parent, cx, yBase, cz, 0);
-    g.scale.setScalar(scale);
-    addPart(g, new THREE.CylinderGeometry(0.18, 0.14, 0.34, 14), mats.terracotta, 0, 0.17, 0);
-    addPart(g, new THREE.CylinderGeometry(0.16, 0.16, 0.02, 12), mats.soil, 0, 0.33, 0);
-    const leafGeo = new THREE.BoxGeometry(0.09, 0.012, 0.44);
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2 + (i % 2) * 0.2;
-      const tier = i % 2;
-      const pivot = new THREE.Group();
-      pivot.position.set(0, 0.34 + tier * 0.08, 0);
-      pivot.rotation.y = a;
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.26, 6), mats.plantLeaf);
-      stem.position.set(0, 0.12, 0.06); stem.rotation.x = 0.4; pivot.add(stem);
-      const blade = new THREE.Mesh(leafGeo, tier === 0 ? mats.plantLeaf : mats.plantLeafLight);
-      blade.position.set(0, 0.28, 0.22); blade.rotation.x = tier === 0 ? 0.55 : 0.92; pivot.add(blade);
-      g.add(pivot);
-    }
-    return g;
-  }
+  // Planta ornamental compacta provista por ./ar-furniture-pro.js
 
   // =========================================================================
   // 1. LOSA BASE Y PISOS ACABADOS (1:1 CAD D-101 · 13.72 × 8.60 m)
@@ -1148,16 +1024,12 @@ export function createD101FlatModel(THREE) {
   sideTbl.position.set(px(10.22), 0.52, pz(6.24)); furnitureGroup.add(sideTbl);
   const sideLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.08, 0.50, 12), mats.darkWood);
   sideLeg.position.set(px(10.22), 0.25, pz(6.24)); furnitureGroup.add(sideLeg);
-  addBox(furnitureGroup, 13.20, 13.55, 0.02, 0.44, 4.02, 5.62, mats.walnutWood);
-  addBox(furnitureGroup, 13.50, 13.55, 0.84, 1.58, 4.18, 5.46, mats.blackGlass);
+  addDetailedTVConsole(furnitureGroup, 13.38, 4.82, 1.60, -Math.PI / 2);
   addDetailedPlant(furnitureGroup, 10.24, 2.84, 0.78, 0.02);
 
   // Comedor redondo 4 sillas (Sur-Este — cada silla mirando 100% al centro de la mesa!)
   const dtX = 11.82, dtZ = 7.42;
-  const dTop = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.045, 28), mats.oakWood);
-  dTop.position.set(px(dtX), 0.76, pz(dtZ)); furnitureGroup.add(dTop);
-  const dPed = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.24, 0.74, 18), mats.walnutWood);
-  dPed.position.set(px(dtX), 0.37, pz(dtZ)); furnitureGroup.add(dPed);
+  addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.56, true);
   addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ - 0.52, -Math.PI * 0.75); // NW -> mira SE hacia mesa
   addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ - 0.52,  Math.PI * 0.75); // NE -> mira SW hacia mesa
   addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ + 0.52, -Math.PI * 0.25); // SW -> mira NE hacia mesa
@@ -1176,7 +1048,7 @@ export function createD101FlatModel(THREE) {
   addDetailedArmchair(furnitureGroup, 12.25, 1.10, Math.PI * 0.58, mats.fabricCream); // Mira SW hacia mesa centro exterior
   addDetailedPlant(furnitureGroup, 0.62, 0.58, 0.75, 0.02);
   addDetailedPlant(furnitureGroup, 5.95, 0.58, 0.72, 0.02);
-  addDetailedPlant(furnitureGroup, 9.15, 0.58, 0.72, 0.02);
+  addDetailedPlant(furnitureGroup, 9.02, 0.58, 0.64, 0.02);
   addDetailedPlant(furnitureGroup, 13.05, 0.58, 0.75, 0.02);
 
   // =========================================================================

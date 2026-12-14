@@ -1,3 +1,5 @@
+import { createProFurniture } from './ar-furniture-pro.js?v=1';
+
 /**
  * Dpto. B-202 Flat (2 Dorm · 69.50 m²) — Modelo 3D Arquitectónico CAD-Exacto (Proyecto MIAMI · Torre B)
  * Escala: 1 unidad Three.js = 1 metro real.
@@ -278,6 +280,19 @@ export function createB202FlatModel(THREE) {
   const px = (x) => x - CX;
   const pz = (z) => z - CZ;
 
+  const {
+    addDetailedSofa,
+    addDetailedArmchair,
+    addDetailedDiningChair,
+    addDetailedBarstool,
+    addDetailedDiningTable,
+    addDetailedCoffeeTable,
+    addDetailedTVConsole,
+    addDetailedBed,
+    addDetailedToilet,
+    addDetailedPlant,
+  } = createProFurniture(THREE, mats, px, pz);
+
   function addBox(parent, x0, x1, y0, y1, z0, z1, mat) {
     const w = Math.max(0.005, x1 - x0);
     const h = Math.max(0.005, y1 - y0);
@@ -486,129 +501,7 @@ export function createB202FlatModel(THREE) {
     return g;
   }
 
-  function addDetailedSofa(parent, cx, cz, width, depth, rotY, seatMat = mats.fabricLight, accentMat = mats.fabricWarm) {
-    const g = placeGroup(parent, cx, 0.025, cz, rotY);
-    const legH = 0.11;
-    const armW = 0.14;
-    const innerW = width - armW * 2;
-    const legGeo = new THREE.CylinderGeometry(0.02, 0.015, legH, 8);
-    for (const lx of [-width * 0.44, width * 0.44]) {
-      for (const lz of [-depth * 0.38, depth * 0.38]) {
-        addPart(g, legGeo, mats.darkWood, lx, legH * 0.5, lz);
-      }
-    }
-    addPart(g, new THREE.BoxGeometry(width, 0.13, depth), seatMat, 0, legH + 0.065, 0);
-    for (const side of [-1, 1]) {
-      const ax = side * (width * 0.5 - armW * 0.5);
-      addPart(g, new THREE.BoxGeometry(armW, 0.36, depth), seatMat, ax, legH + 0.28, 0);
-      addPart(g, new THREE.CylinderGeometry(armW * 0.5, armW * 0.5, depth, 10), seatMat, ax, legH + 0.46, 0, Math.PI / 2, 0, 0);
-    }
-    addPart(g, new THREE.BoxGeometry(innerW + 0.04, 0.46, 0.16), seatMat, 0, legH + 0.36, depth * 0.5 - 0.09);
-    const nSeats = 3;
-    const sw = (innerW - 0.04) / nSeats;
-    for (let i = 0; i < nSeats; i++) {
-      const sx = -innerW * 0.5 + sw * (i + 0.5) + 0.02;
-      addPlushCushion(g, sw - 0.02, 0.16, depth - 0.20, mats.fabricCream, sx, legH + 0.21, -0.06);
-      addPlushCushion(g, sw - 0.04, 0.36, 0.17, seatMat, sx, legH + 0.44, depth * 0.5 - 0.22, -0.18, 0, 0);
-    }
-    addPlushCushion(g, 0.32, 0.28, 0.11, accentMat, -innerW * 0.38, legH + 0.40, depth * 0.5 - 0.33, -0.22, 0.38, 0.08);
-    addPlushCushion(g, 0.32, 0.28, 0.11, accentMat,  innerW * 0.38, legH + 0.40, depth * 0.5 - 0.33, -0.22, -0.38, -0.08);
-    return g;
-  }
-
-  function addDetailedDiningChair(parent, cx, cz, rotY) {
-    const g = placeGroup(parent, cx, 0.015, cz, rotY);
-    const legGeo = new THREE.CylinderGeometry(0.016, 0.012, 0.44, 8);
-    addPart(g, legGeo, mats.oakWood, -0.16, 0.22, -0.16,  0.07, 0,  0.07);
-    addPart(g, legGeo, mats.oakWood,  0.16, 0.22, -0.16,  0.07, 0, -0.07);
-    addPart(g, legGeo, mats.oakWood, -0.16, 0.22,  0.16, -0.07, 0,  0.07);
-    addPart(g, legGeo, mats.oakWood,  0.16, 0.22,  0.16, -0.07, 0, -0.07);
-    addPlushCushion(g, 0.42, 0.07, 0.40, mats.fabricLight, 0, 0.45, 0);
-    const postGeo = new THREE.CylinderGeometry(0.014, 0.015, 0.34, 8);
-    addPart(g, postGeo, mats.oakWood, -0.16, 0.62, 0.18, -0.12, 0, 0);
-    addPart(g, postGeo, mats.oakWood,  0.16, 0.62, 0.18, -0.12, 0, 0);
-    addPlushCushion(g, 0.42, 0.22, 0.07, mats.fabricWarm, 0, 0.72, 0.19, -0.12, 0, 0);
-    return g;
-  }
-
-  function addDetailedBarstool(parent, cx, cz, rotY) {
-    const g = placeGroup(parent, cx, 0.015, cz, rotY);
-    addPart(g, new THREE.CylinderGeometry(0.18, 0.21, 0.025, 16), mats.darkFrame, 0, 0.012, 0);
-    addPart(g, new THREE.CylinderGeometry(0.024, 0.028, 0.62, 12), mats.darkFrame, 0, 0.33, 0);
-    addPart(g, new THREE.CylinderGeometry(0.14, 0.14, 0.014, 14), mats.chrome, 0, 0.24, 0.04);
-    addPlushCushion(g, 0.36, 0.08, 0.36, mats.fabricCream, 0, 0.66, 0);
-    addPlushCushion(g, 0.36, 0.14, 0.08, mats.fabricWarm, 0, 0.74, 0.15, -0.1, 0, 0);
-    return g;
-  }
-
-  function addDetailedCoffeeTable(parent, cx, cz, rx = 0.28, rz = 0.44, h = 0.36) {
-    const g = placeGroup(parent, cx, 0.025, cz, 0);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.04, 24), mats.walnutWood);
-    top.scale.set(rx, 1, rz);
-    top.position.set(0, h, 0);
-    g.add(top);
-    const legGeo = new THREE.CylinderGeometry(0.018, 0.014, h, 8);
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        addPart(g, legGeo, mats.darkWood, sx * rx * 0.56, h * 0.5, sz * rz * 0.54);
-      }
-    }
-    addPart(g, new THREE.BoxGeometry(0.18, 0.024, 0.14), mats.closetWhite, -0.04, h + 0.032, 0.05, 0, 0.22, 0);
-    addPart(g, new THREE.CylinderGeometry(0.042, 0.032, 0.07, 10), mats.terracotta, 0.05, h + 0.055, -0.09);
-    return g;
-  }
-
-  function addDetailedBed(parent, cx, cz, width = 1.60, length = 1.98, rotY = 0, nightstands = "both") {
-    const g = placeGroup(parent, cx, 0.025, cz, rotY);
-    addPart(g, new THREE.BoxGeometry(width + 0.06, 0.24, length + 0.06), mats.fabricCharcoal, 0, 0.16, 0);
-    const headZ = length * 0.5 + 0.05;
-    addPart(g, new THREE.BoxGeometry(width + 0.12, 1.04, 0.08), mats.fabricCharcoal, 0, 0.54, headZ);
-    const panels = width >= 1.50 ? 7 : 5;
-    const pw = (width + 0.06) / panels;
-    for (let i = 0; i < panels; i++) {
-      const px0 = -(width + 0.06) * 0.5 + pw * (i + 0.5);
-      addPart(g, new THREE.CylinderGeometry(pw * 0.46, pw * 0.46, 1.00, 10), mats.fabricWarm, px0, 0.55, headZ - 0.035);
-    }
-    addPlushCushion(g, width, 0.22, length - 0.04, mats.bedSheet, 0, 0.36, -0.02);
-    addPlushCushion(g, width + 0.06, 0.14, length * 0.72, mats.duvetGrey, 0, 0.45, -length * 0.15);
-    addPlushCushion(g, width + 0.09, 0.11, length * 0.28, mats.fabricCharcoal, 0, 0.49, -length * 0.32);
-    const pOff = width * 0.24;
-    const pW = width >= 1.50 ? 0.60 : 0.46;
-    addPlushCushion(g, pW, 0.16, 0.36, mats.bedSheet, -pOff, 0.53, length * 0.34, 0.24, 0, 0);
-    addPlushCushion(g, pW, 0.16, 0.36, mats.bedSheet,  pOff, 0.53, length * 0.34, 0.24, 0, 0);
-    addPlushCushion(g, pW * 0.78, 0.14, 0.26, mats.fabricWarm, -pOff * 0.9, 0.52, length * 0.19, 0.34, 0.08, 0);
-    addPlushCushion(g, pW * 0.78, 0.14, 0.26, mats.fabricWarm,  pOff * 0.9, 0.52, length * 0.19, 0.34, -0.08, 0);
-
-    const sides = nightstands === "both" ? [-1, 1] : nightstands === "left" ? [-1] : nightstands === "right" ? [1] : [];
-    for (const side of sides) {
-      const nx = side * (width * 0.5 + 0.27);
-      const nz = length * 0.5 - 0.22;
-      addPart(g, new THREE.BoxGeometry(0.38, 0.44, 0.34), mats.darkWood, nx, 0.24, nz);
-      addPart(g, new THREE.BoxGeometry(0.32, 0.15, 0.02), mats.walnutWood, nx, 0.34, nz - 0.175);
-      addPart(g, new THREE.BoxGeometry(0.08, 0.018, 0.025), mats.chrome, nx, 0.34, nz - 0.19);
-      addPart(g, new THREE.CylinderGeometry(0.042, 0.058, 0.14, 12), mats.darkFrame, nx, 0.52, nz);
-      addPart(g, new THREE.CylinderGeometry(0.075, 0.115, 0.14, 14), mats.bedSheet, nx, 0.64, nz);
-    }
-    return g;
-  }
-
-  function addDetailedToilet(parent, cx, cz, rotY = 0) {
-    const g = placeGroup(parent, cx, 0.016, cz, rotY);
-    addPart(g, new THREE.BoxGeometry(0.38, 0.40, 0.17), mats.porcelain, 0, 0.58, -0.22);
-    addPart(g, new THREE.BoxGeometry(0.40, 0.035, 0.19), mats.porcelain, 0, 0.79, -0.22);
-    addPart(g, new THREE.CylinderGeometry(0.026, 0.026, 0.016, 10), mats.chrome, 0, 0.815, -0.22);
-    addPart(g, new THREE.CylinderGeometry(0.14, 0.11, 0.36, 14), mats.porcelain, 0, 0.18, 0.02);
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.16, 16), mats.porcelain);
-    bowl.scale.set(0.95, 1, 1.24);
-    bowl.position.set(0, 0.34, 0.06);
-    g.add(bowl);
-    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 8, 18), mats.porcelain);
-    seat.scale.set(0.95, 1.22, 1);
-    seat.rotation.x = Math.PI / 2;
-    seat.position.set(0, 0.43, 0.06);
-    g.add(seat);
-    return g;
-  }
+  // Mobiliario orgánico y texturas PBR importadas de ./ar-furniture-pro.js
 
   function addDetailedVanity(parent, cx, cz, width, rotY = 0) {
     const g = placeGroup(parent, cx, 0.016, cz, rotY);
@@ -901,33 +794,7 @@ export function createB202FlatModel(THREE) {
     return g;
   }
 
-  function addDetailedPlant(parent, cx, cz, scale = 0.85, yBase = 0.02) {
-    const g = placeGroup(parent, cx, yBase, cz, 0);
-    g.scale.setScalar(scale);
-    addPart(g, new THREE.CylinderGeometry(0.18, 0.14, 0.34, 14), mats.terracotta, 0, 0.17, 0);
-    addPart(g, new THREE.CylinderGeometry(0.16, 0.16, 0.02, 12), mats.soil, 0, 0.33, 0);
-    const leafGeo = new THREE.BoxGeometry(0.09, 0.012, 0.44);
-    const frondCount = 10;
-    for (let i = 0; i < frondCount; i++) {
-      const a = (i / frondCount) * Math.PI * 2 + (i % 2) * 0.2;
-      const tier = i % 2;
-      const pivot = new THREE.Group();
-      pivot.position.set(0, 0.34 + tier * 0.08, 0);
-      pivot.rotation.y = a;
-      const tilt = tier === 0 ? 0.55 : 0.92;
-      const mat = tier === 0 ? mats.plantLeaf : mats.plantLeafLight;
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.26, 6), mats.plantLeaf);
-      stem.position.set(0, 0.12, 0.06);
-      stem.rotation.x = 0.4;
-      pivot.add(stem);
-      const blade = new THREE.Mesh(leafGeo, mat);
-      blade.position.set(0, 0.28, 0.22);
-      blade.rotation.x = tilt;
-      pivot.add(blade);
-      g.add(pivot);
-    }
-    return g;
-  }
+  // Planta ornamental compacta provista por ./ar-furniture-pro.js
 
   // =========================================================================
   // 1. LOSA BASE Y PISOS ACABADOS (1:1 CAD B-202 · 13.42 × 6.01 m)
@@ -979,8 +846,8 @@ export function createB202FlatModel(THREE) {
   addWall(wallsGroup, 7.15, 9.05, 0.84, 0.96);
   addWindowSegment(wallsGroup, 9.05, 10.05, 0.84, 0.96, 1.55, WALL_H, 2); // Ventana alta Baño 1
   addWall(wallsGroup, 10.05, 10.50, 0.84, 0.96);
-  addWindowSegment(wallsGroup, 10.50, 11.68, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 1
-  addWall(wallsGroup, 11.68, 13.27, 0.84, 0.96);
+  addWindowSegment(wallsGroup, 10.50, 11.63, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 1
+  addWall(wallsGroup, 11.63, 13.27, 0.84, 0.96);
 
   // =========================================================================
   // 3. TABIQUES INTERIORES Y PUERTAS (100% ABIERTAS A 90°)
@@ -1198,27 +1065,21 @@ export function createB202FlatModel(THREE) {
   // 7. SALA - COMEDOR (x = 2.35..5.35, z = 0.96..5.86)
   // =========================================================================
   // Mueble TV en muro Oeste (x = 2.35, mirando +X Este) + Sofá en muro Este (x = 5.35, mirando -X Oeste)
-  addBox(furnitureGroup, 2.36, 2.74, 0.02, 0.44, 1.15, 2.48, mats.walnutWood);
-  addBox(furnitureGroup, 2.38, 2.43, 0.84, 1.56, 1.25, 2.38, mats.blackGlass);
+  addDetailedTVConsole(furnitureGroup, 2.55, 1.82, 1.38, Math.PI / 2);
   addBox(furnitureGroup, 2.95, 5.15, 0.015, 0.024, 1.08, 3.02, mats.rug);
   addDetailedSofa(furnitureGroup, 4.92, 1.92, 1.76, 0.82, Math.PI / 2); // Respaldo al Este (+X) pegado muro 5.35, frente mira al TV (-X Oeste)
   addDetailedCoffeeTable(furnitureGroup, 3.85, 1.92, 0.26, 0.44, 0.36);
 
   // Comedor redondo 4 sillas (zona Sur Sala)
   const dtX = 4.35, dtZ = 4.42;
-  const dTop = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 0.045, 28), mats.oakWood);
-  dTop.position.set(px(dtX), 0.76, pz(dtZ));
-  furnitureGroup.add(dTop);
-  const dPed = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.21, 0.74, 18), mats.walnutWood);
-  dPed.position.set(px(dtX), 0.37, pz(dtZ));
-  furnitureGroup.add(dPed);
+  addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
     const cx = dtX + Math.cos(a) * 0.56;
     const cz = dtZ + Math.sin(a) * 0.56;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
-  addDetailedPlant(furnitureGroup, 2.55, 2.52, 0.56, 0.02); // Planta junto al mueble TV (pasillo 100% libre)
+  addDetailedPlant(furnitureGroup, 2.56, 2.86, 0.48, 0.02); // Planta junto al mueble TV (despejada de consola y sillas)
 
   // =========================================================================
   // 8. DORMITORIOS (CAMAS ACOLCHADAS REALISTAS 3D)

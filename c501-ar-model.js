@@ -1,3 +1,5 @@
+import { createProFurniture } from './ar-furniture-pro.js?v=1';
+
 /**
  * Dpto. C-501 Dúplex — Modelo 3D Arquitectónico CAD-Exacto (Proyecto MIAMI)
  * Escala: 1 unidad Three.js = 1 metro real.
@@ -378,6 +380,19 @@ export function createC501DuplexModel(THREE) {
   const px = (x) => x - CX;
   const pz = (z) => z - CZ;
 
+  const {
+    addDetailedSofa,
+    addDetailedArmchair,
+    addDetailedDiningChair,
+    addDetailedBarstool,
+    addDetailedDiningTable,
+    addDetailedCoffeeTable,
+    addDetailedTVConsole,
+    addDetailedBed,
+    addDetailedToilet,
+    addDetailedPlant,
+  } = createProFurniture(THREE, mats, px, pz);
+
   function addBox(parent, x0, x1, y0, y1, z0, z1, mat) {
     const w = Math.max(0.005, x1 - x0);
     const h = Math.max(0.005, y1 - y0);
@@ -718,112 +733,7 @@ export function createC501DuplexModel(THREE) {
     return g;
   }
 
-  // Sofá moderno 3 cuerpos con patas, brazos, cojines de asiento, respaldos y cojines decorativos
-  // Orientación local: mira hacia -Z (respaldo en +Z)
-  function addDetailedSofa(parent, cx, cz, width, depth, rotY, seatMat = mats.fabricLight, accentMat = mats.fabricWarm) {
-    const g = placeGroup(parent, cx, 0.025, cz, rotY);
-    const legH = 0.11;
-    const armW = 0.14;
-    const innerW = width - armW * 2;
-    const legGeo = new THREE.CylinderGeometry(0.02, 0.015, legH, 8);
-    for (const lx of [-width * 0.44, width * 0.44]) {
-      for (const lz of [-depth * 0.38, depth * 0.38]) {
-        addPart(g, legGeo, mats.darkWood, lx, legH * 0.5, lz);
-      }
-    }
-    // Base tapizada
-    addPart(g, new THREE.BoxGeometry(width, 0.13, depth), seatMat, 0, legH + 0.065, 0);
-    // Brazos laterales redondeados
-    for (const side of [-1, 1]) {
-      const ax = side * (width * 0.5 - armW * 0.5);
-      addPart(g, new THREE.BoxGeometry(armW, 0.36, depth), seatMat, ax, legH + 0.28, 0);
-      addPart(g, new THREE.CylinderGeometry(armW * 0.5, armW * 0.5, depth, 10), seatMat, ax, legH + 0.46, 0, Math.PI / 2, 0, 0);
-    }
-    // Respaldo estructural
-    addPart(g, new THREE.BoxGeometry(innerW + 0.04, 0.46, 0.16), seatMat, 0, legH + 0.36, depth * 0.5 - 0.09);
-    // 2 cojines de asiento mullidos
-    const nSeats = width > 1.55 ? 2 : 1;
-    const sw = (innerW - 0.04) / nSeats;
-    for (let i = 0; i < nSeats; i++) {
-      const sx = -innerW * 0.5 + sw * (i + 0.5) + 0.02;
-      addPlushCushion(g, sw - 0.02, 0.16, depth - 0.20, mats.fabricCream, sx, legH + 0.21, -0.06);
-      addPlushCushion(g, sw - 0.05, 0.36, 0.17, seatMat, sx, legH + 0.44, depth * 0.5 - 0.22, -0.18, 0, 0);
-    }
-    // Cojines decorativos en los extremos
-    if (width >= 1.45) {
-      addPlushCushion(g, 0.32, 0.28, 0.11, accentMat, -innerW * 0.36, legH + 0.40, depth * 0.5 - 0.33, -0.22, 0.38, 0.08);
-      addPlushCushion(g, 0.32, 0.28, 0.11, accentMat,  innerW * 0.36, legH + 0.40, depth * 0.5 - 0.33, -0.22, -0.38, -0.08);
-    }
-    return g;
-  }
-
-  // Poltrona curva giratoria / lounge interior
-  function addDetailedArmchair(parent, cx, cz, rotY, fabricMat = mats.fabricCream) {
-    const g = placeGroup(parent, cx, 0.025, cz, rotY);
-    addPart(g, new THREE.CylinderGeometry(0.24, 0.28, 0.05, 16), mats.darkWood, 0, 0.025, 0);
-    addPart(g, new THREE.CylinderGeometry(0.05, 0.06, 0.14, 10), mats.darkWood, 0, 0.11, 0);
-    addPlushCushion(g, 0.62, 0.18, 0.60, fabricMat, 0, 0.27, -0.02);
-    // Respaldo envolvente curvo (3 segmentos)
-    addPlushCushion(g, 0.56, 0.38, 0.14, fabricMat, 0, 0.50, 0.23, -0.14, 0, 0);
-    addPlushCushion(g, 0.14, 0.28, 0.44, fabricMat, -0.28, 0.44, 0.02);
-    addPlushCushion(g, 0.14, 0.28, 0.44, fabricMat,  0.28, 0.44, 0.02);
-    return g;
-  }
-
-  // Silla de comedor moderna (4 patas cónicas madera + asiento tapizado + respaldo curvo)
-  function addDetailedDiningChair(parent, cx, cz, rotY) {
-    const g = placeGroup(parent, cx, 0.015, cz, rotY);
-    const legGeo = new THREE.CylinderGeometry(0.016, 0.012, 0.44, 8);
-    addPart(g, legGeo, mats.oakWood, -0.16, 0.22, -0.16,  0.07, 0,  0.07);
-    addPart(g, legGeo, mats.oakWood,  0.16, 0.22, -0.16,  0.07, 0, -0.07);
-    addPart(g, legGeo, mats.oakWood, -0.16, 0.22,  0.16, -0.07, 0,  0.07);
-    addPart(g, legGeo, mats.oakWood,  0.16, 0.22,  0.16, -0.07, 0, -0.07);
-    addPlushCushion(g, 0.42, 0.07, 0.40, mats.fabricLight, 0, 0.45, 0);
-    // Parantes traseros y respaldo curvo
-    const postGeo = new THREE.CylinderGeometry(0.014, 0.015, 0.34, 8);
-    addPart(g, postGeo, mats.oakWood, -0.16, 0.62, 0.18, -0.12, 0, 0);
-    addPart(g, postGeo, mats.oakWood,  0.16, 0.62, 0.18, -0.12, 0, 0);
-    addPlushCushion(g, 0.42, 0.22, 0.07, mats.fabricWarm, 0, 0.72, 0.19, -0.12, 0, 0);
-    return g;
-  }
-
-  // Banqueta de barra cocina (4 patas altas + apoyapiés + asiento + respaldo bajo)
-  function addDetailedBarstool(parent, cx, cz, rotY) {
-    const g = placeGroup(parent, cx, 0.015, cz, rotY);
-    const legGeo = new THREE.CylinderGeometry(0.015, 0.012, 0.62, 8);
-    for (const lx of [-0.14, 0.14]) {
-      for (const lz of [-0.14, 0.14]) {
-        addPart(g, legGeo, mats.oakWood, lx, 0.31, lz);
-      }
-    }
-    // Travesaños apoyapiés
-    addPart(g, new THREE.BoxGeometry(0.28, 0.02, 0.02), mats.darkFrame, 0, 0.22, -0.14);
-    addPart(g, new THREE.BoxGeometry(0.28, 0.02, 0.02), mats.darkFrame, 0, 0.22,  0.14);
-    addPart(g, new THREE.BoxGeometry(0.02, 0.02, 0.28), mats.darkFrame, -0.14, 0.22, 0);
-    addPart(g, new THREE.BoxGeometry(0.02, 0.02, 0.28), mats.darkFrame,  0.14, 0.22, 0);
-    addPlushCushion(g, 0.35, 0.065, 0.34, mats.fabricLight, 0, 0.64, 0);
-    addPlushCushion(g, 0.35, 0.16, 0.06, mats.fabricWarm, 0, 0.76, 0.15, -0.14, 0, 0);
-    return g;
-  }
-
-  // Mesa de centro ovalada/orgánica madera nogal + bandeja/libro decorativo
-  function addDetailedCoffeeTable(parent, cx, cz, rx = 0.42, rz = 0.26, h = 0.36) {
-    const g = placeGroup(parent, cx, 0.025, cz, 0);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.04, 24), mats.walnutWood);
-    top.scale.set(rx, 1, rz);
-    top.position.set(0, h, 0);
-    g.add(top);
-    const legGeo = new THREE.CylinderGeometry(0.018, 0.014, h, 8);
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        addPart(g, legGeo, mats.darkWood, sx * rx * 0.56, h * 0.5, sz * rz * 0.54);
-      }
-    }
-    // Libro + tacita decorativa sobre la mesa
-    addPart(g, new THREE.BoxGeometry(0.22, 0.024, 0.16), mats.closetWhite, -0.07, h + 0.032, 0.02, 0, 0.22, 0);
-    addPart(g, new THREE.CylinderGeometry(0.045, 0.035, 0.07, 10), mats.terracotta, 0.14, h + 0.055, -0.04);
-    return g;
-  }
+  // Mobiliario orgánico y texturas PBR importadas de ./ar-furniture-pro.js
 
   // Mesita auxiliar redonda con lámpara de mesa
   function addSideTableWithLamp(parent, cx, cz, h = 0.52) {
@@ -837,83 +747,7 @@ export function createC501DuplexModel(THREE) {
     return g;
   }
 
-  // Mueble TV flotante + LED cálido + pantalla plana negra
-  function addDetailedTVConsole(parent, cx, cz, width, rotY = 0) {
-    const g = placeGroup(parent, cx, 0.015, cz, rotY);
-    addPart(g, new THREE.BoxGeometry(width, 0.30, 0.34), mats.walnutWood, 0, 0.28, 0);
-    // Divisiones de cajones frontales
-    for (let i = -1; i <= 1; i++) {
-      addPart(g, new THREE.BoxGeometry(width * 0.31, 0.24, 0.015), mats.oakWood, i * width * 0.325, 0.28, 0.175);
-    }
-    // Tira LED cálida inferior
-    addPart(g, new THREE.BoxGeometry(width * 0.94, 0.018, 0.04), mats.warmLed, 0, 0.125, 0.10);
-    // TV pantalla plana con base
-    addPart(g, new THREE.BoxGeometry(0.26, 0.02, 0.14), mats.darkFrame, 0, 0.44, -0.02);
-    addPart(g, new THREE.BoxGeometry(0.04, 0.14, 0.04), mats.darkFrame, 0, 0.51, -0.04);
-    addPart(g, new THREE.BoxGeometry(Math.min(1.18, width * 0.82), 0.64, 0.035), mats.blackGlass, 0, 0.86, -0.05);
-    return g;
-  }
-
-  // Cama Queen 3D acolchada realista (cabecera acanalada + edredón + manta carbón + 4 almohadas + 2 veladores con lámpara)
-  // Orientación: cabecera en +Z (hacia muro Sur), pies en -Z
-  function addDetailedBed(parent, cx, cz, width = 1.68, length = 2.04) {
-    const g = placeGroup(parent, cx, 0.025, cz, 0);
-    // Base tapizada con patas cortas
-    addPart(g, new THREE.BoxGeometry(width + 0.06, 0.24, length + 0.06), mats.fabricCharcoal, 0, 0.16, 0);
-    // Cabecera acanalada (7 paneles verticales mullidos contra +Z)
-    const headZ = length * 0.5 + 0.05;
-    addPart(g, new THREE.BoxGeometry(width + 0.12, 1.06, 0.08), mats.fabricCharcoal, 0, 0.55, headZ);
-    const panels = 7;
-    const pw = (width + 0.06) / panels;
-    for (let i = 0; i < panels; i++) {
-      const px0 = -(width + 0.06) * 0.5 + pw * (i + 0.5);
-      addPart(g, new THREE.CylinderGeometry(pw * 0.46, pw * 0.46, 1.02, 10), mats.fabricWarm, px0, 0.56, headZ - 0.035);
-    }
-    // Colchón blanco con bordes suaves
-    addPlushCushion(g, width, 0.22, length - 0.04, mats.bedSheet, 0, 0.36, -0.02);
-    // Edredón mullido gris-taupe cubriendo 75% de la cama
-    addPlushCushion(g, width + 0.06, 0.14, length * 0.72, mats.duvetGrey, 0, 0.45, -length * 0.15);
-    // Manta/pie de cama drapeada en tono carbón oscuro (estilo C-501)
-    addPlushCushion(g, width + 0.09, 0.11, length * 0.28, mats.fabricCharcoal, 0, 0.49, -length * 0.32);
-    // 2 almohadas grandes blancas atrás + 2 almohadas taupe delante
-    addPlushCushion(g, 0.66, 0.16, 0.38, mats.bedSheet, -0.40, 0.53, length * 0.34, 0.24, 0, 0);
-    addPlushCushion(g, 0.66, 0.16, 0.38, mats.bedSheet,  0.40, 0.53, length * 0.34, 0.24, 0, 0);
-    addPlushCushion(g, 0.52, 0.15, 0.28, mats.fabricWarm, -0.36, 0.52, length * 0.19, 0.34, 0.08, 0);
-    addPlushCushion(g, 0.52, 0.15, 0.28, mats.fabricWarm,  0.36, 0.52, length * 0.19, 0.34, -0.08, 0);
-    // 2 Mesas de noche (veladores) con cajón + lámpara
-    for (const side of [-1, 1]) {
-      const nx = side * (width * 0.5 + 0.34);
-      const nz = length * 0.5 - 0.22;
-      addPart(g, new THREE.BoxGeometry(0.46, 0.44, 0.40), mats.darkWood, nx, 0.24, nz);
-      addPart(g, new THREE.BoxGeometry(0.40, 0.16, 0.02), mats.walnutWood, nx, 0.34, nz - 0.205);
-      addPart(g, new THREE.BoxGeometry(0.10, 0.018, 0.025), mats.chrome, nx, 0.34, nz - 0.22);
-      // Lámpara de velador
-      addPart(g, new THREE.CylinderGeometry(0.05, 0.07, 0.16, 12), mats.darkFrame, nx, 0.54, nz);
-      addPart(g, new THREE.CylinderGeometry(0.09, 0.13, 0.16, 14), mats.bedSheet, nx, 0.67, nz);
-    }
-    return g;
-  }
-
-  // Inodoro 3D realista (tanque pegado a muro en -Z local, taza ovalada hacia +Z local)
-  function addDetailedToilet(parent, cx, cz, rotY = 0) {
-    const g = placeGroup(parent, cx, 0.016, cz, rotY);
-    // Tanque trasero
-    addPart(g, new THREE.BoxGeometry(0.38, 0.40, 0.17), mats.porcelain, 0, 0.58, -0.22);
-    addPart(g, new THREE.BoxGeometry(0.40, 0.035, 0.19), mats.porcelain, 0, 0.79, -0.22);
-    addPart(g, new THREE.CylinderGeometry(0.026, 0.026, 0.016, 10), mats.chrome, 0, 0.815, -0.22);
-    // Pedestal y taza ovalada
-    addPart(g, new THREE.CylinderGeometry(0.14, 0.11, 0.36, 14), mats.porcelain, 0, 0.18, 0.02);
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.14, 0.16, 16), mats.porcelain);
-    bowl.scale.set(0.95, 1, 1.24);
-    bowl.position.set(0, 0.34, 0.06);
-    g.add(bowl);
-    const seat = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.032, 8, 18), mats.porcelain);
-    seat.scale.set(0.95, 1.22, 1);
-    seat.rotation.x = Math.PI / 2;
-    seat.position.set(0, 0.43, 0.06);
-    g.add(seat);
-    return g;
-  }
+  // Cama, consola TV e inodoro provistos por ./ar-furniture-pro.js
 
   // Vanitorio Memoria MIAMI: tablero cuarzo blanco + ovalín empotrar (baños) o bowl sobreponer (visita) + grifería monocomando cromada curva + espejo LED
   function addDetailedVanity(parent, cx, cz, width, rotY = 0, isGuestBowl = false) {
@@ -1097,35 +931,7 @@ export function createC501DuplexModel(THREE) {
     }
   }
 
-  // Planta tropical / palmera en maceta cerámica (múltiples hojas arqueadas 3D, cero bloques/bolas)
-  function addDetailedPlant(parent, cx, cz, scale = 1.0, yBase = 0.02) {
-    const g = placeGroup(parent, cx, yBase, cz, 0);
-    g.scale.setScalar(scale);
-    addPart(g, new THREE.CylinderGeometry(0.18, 0.14, 0.34, 14), mats.terracotta, 0, 0.17, 0);
-    addPart(g, new THREE.CylinderGeometry(0.16, 0.16, 0.02, 12), mats.soil, 0, 0.33, 0);
-    const leafGeo = new THREE.BoxGeometry(0.09, 0.012, 0.44);
-    const frondCount = 11;
-    for (let i = 0; i < frondCount; i++) {
-      const a = (i / frondCount) * Math.PI * 2 + (i % 2) * 0.2;
-      const tier = i % 2;
-      const pivot = new THREE.Group();
-      pivot.position.set(0, 0.34 + tier * 0.08, 0);
-      pivot.rotation.y = a;
-      const tilt = tier === 0 ? 0.55 : 0.92;
-      const mat = tier === 0 ? mats.plantLeaf : mats.plantLeafLight;
-      // Tallo + hoja arqueada en 2 tramos
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.012, 0.28, 6), mats.plantLeaf);
-      stem.position.set(0, 0.12, 0.06);
-      stem.rotation.x = 0.4;
-      pivot.add(stem);
-      const blade = new THREE.Mesh(leafGeo, mat);
-      blade.position.set(0, 0.28, 0.24);
-      blade.rotation.x = tilt;
-      pivot.add(blade);
-      g.add(pivot);
-    }
-    return g;
-  }
+  // Planta ornamental compacta provista por ./ar-furniture-pro.js
 
   // Sillón lounge exterior moderno (estructura madera/metal + cojín beige + respaldo inclinado)
   function addDetailedOutdoorLounge(parent, cx, cz, rotY = 0) {
@@ -1366,12 +1172,7 @@ export function createC501DuplexModel(THREE) {
   // Sala-Comedor: mesa redonda centrada y holgada + 4 sillas pegadas a la mesa + mueble TV + alfombra + sofá 3 cuerpos + mesa centro ovalada + mesita auxiliar
   const diningX = 1.86;
   const diningZ = 4.02;
-  const tbl = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.045, 28), mats.oakWood);
-  tbl.position.set(px(diningX), 0.76, pz(diningZ));
-  level1Group.add(tbl);
-  const tblLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.16, 0.74, 16), mats.walnutWood);
-  tblLeg.position.set(px(diningX), 0.37, pz(diningZ));
-  level1Group.add(tblLeg);
+  addDetailedDiningTable(level1Group, diningX, diningZ, 0.52, false);
   addDetailedPlant(level1Group, diningX, diningZ, 0.34, 0.785);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
