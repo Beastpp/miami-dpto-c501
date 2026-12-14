@@ -61,19 +61,24 @@ window.exportUnitGLB = async (file, fnName, levelMode) => {
   if (m.setLabelsVisible) m.setLabelsVisible(false);
   if (m.setRoofVisible) m.setRoofVisible(false);
   m.root.updateMatrixWorld(true);
-  // Ocultar alfombras y cristales para cero manchas oscuras
+  // Ocultar alfombras/cristales y reemplazar materiales con blanco sin texturas para export GLB limpio y veloz
   const target = (levelMode === 'n2' && m.level2Group) ? m.level2Group : (m.level1Group || m.root);
+  const plainMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
   const toHide = [];
   target.traverse((o) => {
     if (o.isSprite || o.isLine) { toHide.push(o); return; }
-    if (o.isMesh && o.material) {
-      if (o.material.transparent) toHide.push(o);
-      if (o.material.roughness >= 0.955) toHide.push(o);
+    if (o.isMesh) {
+      const mat = o.material;
+      if (mat && !Array.isArray(mat)) {
+        if (mat.transparent) toHide.push(o);
+        if (mat.roughness >= 0.955) toHide.push(o);
+      }
+      o.material = plainMat;
     }
   });
   toHide.forEach(o => { o.visible = false; });
   const exporter = new GLTFExporter();
-  const ab = await exporter.parseAsync(target, { binary: true });
+  const ab = await exporter.parseAsync(target, { binary: true, onlyVisible: true });
   const bytes = new Uint8Array(ab);
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) {
