@@ -1,4 +1,4 @@
-import { createProFurniture } from './ar-furniture-pro.js?v=1';
+import { createProFurniture } from './ar-furniture-pro.js?v=2';
 
 /**
  * Dpto. C-501 Dúplex — Modelo 3D Arquitectónico CAD-Exacto (Proyecto MIAMI)

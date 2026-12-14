@@ -1,4 +1,4 @@
-import { createProFurniture } from './ar-furniture-pro.js?v=1';
+import { createProFurniture } from './ar-furniture-pro.js?v=2';
 
 /**
  * Dpto. D-502 Dúplex con Ascensor Directo TK (3 Dorm + Estar · 179.97 m²) — Modelo 3D CAD-Exacto (Proyecto MIAMI · Torre D)

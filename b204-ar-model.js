@@ -1,4 +1,4 @@
-import { createProFurniture } from './ar-furniture-pro.js?v=1';
+import { createProFurniture } from './ar-furniture-pro.js?v=2';
 
 /**
  * Dpto. B-204 Flat (3 Dorm · 88.49 m²) — Modelo 3D Arquitectónico CAD-Exacto (Proyecto MIAMI · Torre B)

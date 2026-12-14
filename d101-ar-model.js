@@ -1,4 +1,4 @@
-import { createProFurniture } from './ar-furniture-pro.js?v=1';
+import { createProFurniture } from './ar-furniture-pro.js?v=2';
 
 /**
  * Dpto. D-101 Flat + Gran Terraza Privada (2 Dorm · 118.98 m²) — Modelo 3D Arquitectónico CAD-Exacto (Proyecto MIAMI · Torre D)

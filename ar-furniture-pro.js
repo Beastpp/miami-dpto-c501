@@ -401,19 +401,19 @@ export function createProFurniture(THREE, mats, px, pz) {
     addPart(g, legGeo, wood, -0.17, 0.22,  0.16, -0.08, 0,  0.07);
     addPart(g, legGeo, wood,  0.17, 0.22,  0.16, -0.08, 0, -0.07);
 
-    // Cruz estructural bajo asiento
-    addPart(g, makeRoundedBoxGeo(THREE, 0.34, 0.025, 0.32, 0.04, 0.005), wood, 0, 0.41, 0);
+    // Cruz estructural bajo asiento + bastidor trasero hasta los parantes
+    addPart(g, makeRoundedBoxGeo(THREE, 0.36, 0.026, 0.37, 0.04, 0.005), wood, 0, 0.41, 0.02);
     // Asiento acolchado suavemente contorneado
     addPart(g, makeSoftCushionGeo(THREE, 0.43, 0.065, 0.42, 0.10), mats.fabricLight || mats.fabricCream, 0, 0.455, -0.01);
 
-    // Soportes traseros inclinados + respaldo semicircular curvo envolvente
-    const postGeo = new THREE.CylinderGeometry(0.015, 0.017, 0.34, 10);
-    addPart(g, postGeo, wood, -0.17, 0.60, 0.18, -0.14, 0, 0);
-    addPart(g, postGeo, wood,  0.17, 0.60, 0.18, -0.14, 0, 0);
-
-    // Respaldo curvo (arco tapizado suave)
+    // Respaldo tapizado AL FRENTE (hacia el usuario) con leve inclinación ergonómica hacia atrás
     const backGeo = makeSoftCushionGeo(THREE, 0.44, 0.22, 0.065, 0.06);
-    addPart(g, backGeo, mats.fabricWarm || mats.fabricLight, 0, 0.72, 0.20, -0.14, 0, 0);
+    addPart(g, backGeo, mats.fabricWarm || mats.fabricLight, 0, 0.73, 0.172, 0.12, 0, 0);
+
+    // Soportes de madera DETRÁS del cojín de respaldo (nacen del bastidor trasero)
+    const postGeo = new THREE.CylinderGeometry(0.014, 0.016, 0.36, 10);
+    addPart(g, postGeo, wood, -0.155, 0.60, 0.214, 0.12, 0, 0);
+    addPart(g, postGeo, wood,  0.155, 0.60, 0.214, 0.12, 0, 0);
     return g;
   }
 
@@ -432,7 +432,7 @@ export function createProFurniture(THREE, mats, px, pz) {
     }
     addPart(g, new THREE.CylinderGeometry(0.16, 0.16, 0.016, 16), mats.chrome || frame, 0, 0.25, 0);
     addPart(g, makeSoftCushionGeo(THREE, 0.39, 0.075, 0.38, 0.11), mats.fabricCream || mats.fabricLight, 0, 0.66, -0.01);
-    addPart(g, makeSoftCushionGeo(THREE, 0.38, 0.16, 0.065, 0.06), mats.fabricWarm || mats.fabricLight, 0, 0.76, 0.17, -0.12, 0, 0);
+    addPart(g, makeSoftCushionGeo(THREE, 0.38, 0.16, 0.065, 0.06), mats.fabricWarm || mats.fabricLight, 0, 0.76, 0.17, 0.10, 0, 0);
     return g;
   }
 

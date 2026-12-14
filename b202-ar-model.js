@@ -1,4 +1,4 @@
-import { createProFurniture } from './ar-furniture-pro.js?v=1';
+import { createProFurniture } from './ar-furniture-pro.js?v=2';
 
 /**
  * Dpto. B-202 Flat (2 Dorm · 69.50 m²) — Modelo 3D Arquitectónico CAD-Exacto (Proyecto MIAMI · Torre B)
