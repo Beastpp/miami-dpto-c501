@@ -476,6 +476,7 @@
 
     let THREE = null;
     let OrbitControls = null;
+    let RoomEnvironment = null;
     let createB202FlatModel = null;
 
     let cfg = {
@@ -535,15 +536,26 @@
         const oc = await import('https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js');
         OrbitControls = oc.OrbitControls;
       }
-      const mod = await import('./b202-ar-model.js?v=3');
+      if (!RoomEnvironment) {
+        try {
+          const re = await import('three/addons/environments/RoomEnvironment.js');
+          RoomEnvironment = re.RoomEnvironment;
+        } catch (_) {
+          try {
+            const re = await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js');
+            RoomEnvironment = re.RoomEnvironment;
+          } catch (_) {}
+        }
+      }
+      const mod = await import('./b202-ar-model.js?v=4');
       createB202FlatModel = mod.createB202FlatModel;
       if (!AROpt) AROpt = await import('./ar-optimizer.js?v=2');
 
       try {
-        const r = await fetch('./b202-ar-config.json?v=3');
+        const r = await fetch('./b202-ar-config.json?v=4');
         if (r.ok) cfg = await r.json();
       } catch (_) {}
-      AROpt.preloadARAssets('./b202-target.mind?v=3');
+      AROpt.preloadARAssets('./b202-target.mind?v=4');
     }
 
     function applyModelState(m) {
@@ -605,6 +617,46 @@
       scene.add(fill);
     }
 
+    function applyPhotorealEnvAndAO(renderer, scene, model) {
+      if (RoomEnvironment && renderer && scene && !scene.environment) {
+        try {
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+          pmrem.dispose();
+        } catch (_) {}
+      }
+      if (model && model.root) {
+        model.root.traverse((o) => {
+          if (o.isMesh && o.material && !o.material.transparent && !o.material.isMeshBasicMaterial) {
+            o.material.envMapIntensity = 0.62;
+            o.material.needsUpdate = true;
+          }
+        });
+      }
+      const targetGrp = (model && (model.furnitureGroup || model.root)) || null;
+      if (targetGrp && !targetGrp.getObjectByName('B202_Cycles_AO_Floor')) {
+        const aoMat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.55,
+          blending: THREE.MultiplyBlending,
+          depthWrite: false,
+        });
+        const aoMesh = new THREE.Mesh(new THREE.PlaneGeometry(13.42, 6.01), aoMat);
+        aoMesh.name = 'B202_Cycles_AO_Floor';
+        aoMesh.rotation.x = -Math.PI / 2;
+        aoMesh.position.set(0, 0.0208, 0);
+        aoMesh.visible = false;
+        targetGrp.add(aoMesh);
+        new THREE.TextureLoader().load('./b202-ao-floor.webp?v=5', (tex) => {
+          if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+          aoMat.map = tex;
+          aoMat.needsUpdate = true;
+          aoMesh.visible = true;
+        });
+      }
+    }
+
     async function startPreviewMode() {
       UI.showError('');
       UI.showStatus('Cargando maqueta 3D...');
@@ -629,7 +681,7 @@
 
           pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
           AROpt.tuneRendererForMobile(THREE, pRenderer, false);
-          pRenderer.toneMappingExposure = 0.88;
+          pRenderer.toneMappingExposure = 0.94;
           pRenderer.setSize(w, h);
           previewViewport.appendChild(pRenderer.domElement);
 
@@ -643,6 +695,7 @@
 
           pModel = createB202FlatModel(THREE);
           lastBatchStats = AROpt.optimizeARModel(THREE, pModel);
+          applyPhotorealEnvAndAO(pRenderer, pScene, pModel);
           pScene.add(pModel.root);
 
           const sheetW_m = 1.0 / cfg.metersToArScale;
@@ -659,7 +712,7 @@
           );
           pScene.add(sheetMesh);
 
-          new THREE.TextureLoader().load('./b202-hoja-ar-a4.png?v=3', (tex) => {
+          new THREE.TextureLoader().load('./b202-hoja-ar-a4.png?v=4', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
             sheetMesh.material.map = tex;
             sheetMesh.material.needsUpdate = true;
@@ -785,13 +838,13 @@
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
           container: arViewport,
-          imageTargetSrc: './b202-target.mind?v=3',
+          imageTargetSrc: './b202-target.mind?v=4',
           ...AROpt.MINDAR_OPTIMAL_CONFIG,
         });
 
         const { renderer, scene, camera } = mindarThree;
         AROpt.tuneRendererForMobile(THREE, renderer, true);
-        renderer.toneMappingExposure = 0.88;
+        renderer.toneMappingExposure = 0.94;
         addStudioLights(scene);
 
         arFrozenGroup = new THREE.Group();
@@ -806,6 +859,7 @@
 
         arModel = createB202FlatModel(THREE);
         lastBatchStats = AROpt.optimizeARModel(THREE, arModel);
+        applyPhotorealEnvAndAO(renderer, scene, arModel);
         arModel.root.position.y = 0.145;
         arHolder.add(arModel.root);
         arFrozenGroup.add(arHolder);

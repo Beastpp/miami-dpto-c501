@@ -1172,13 +1172,15 @@ export function createB202FlatModel(THREE) {
   addUpperCabinetRow(furnitureGroup, 0.52, 2.35, 5.50, 5.85, 1.56, WALL_H - 0.035, "-Z", 4);
   addBox(furnitureGroup, 0.54, 2.33, 1.545, 1.56, 5.54, 5.84, mats.warmLed);
 
-  // Brazo Este U-Kitchenette (x = 1.75..2.35, z = 3.55..5.85): 100% mueble bajo en U con voladizo de cuarzo y 2 sillas altas hacia Sala
+  // Brazo Este U-Kitchenette (x = 1.75..2.35, z = 3.55..5.85): 100% mueble bajo en U melamina madera + cuarzo y 2 sillas altas
   addLowerCabinetRow(furnitureGroup, 1.75, 2.33, 3.55, 5.85, 0.016, 0.86, "-X", 4, -1);
-  addBox(furnitureGroup, 2.33, 2.35, 0.016, 0.86, 3.55, 5.85, mats.closetWhite); // Respaldo limpio hacia Sala
-  addBox(furnitureGroup, 1.75, 2.56, 0.86, 0.90, 3.55, 5.26, mats.quartz);       // Cuarzo continuo brazo Este U con voladizo barra
+  addBox(furnitureGroup, 2.27, 2.35, 0.016, 0.11, 3.55, 5.85, mats.darkWood);     // Zócalo oscuro embutido bajo barra Sala
+  addBox(furnitureGroup, 2.33, 2.35, 0.11, 0.86, 3.55, 5.85, mats.woodMelamine);  // Respaldo melamina madera hacia Sala-Comedor
+  addBox(furnitureGroup, 1.75, 2.56, 0.86, 0.90, 3.55, 5.26, mats.quartz);        // Cuarzo continuo brazo Este U con voladizo barra
   addBox(furnitureGroup, 2.38, 2.48, 0.84, 0.858, 3.62, 5.18, mats.warmLed);
   addDetailedBarstool(furnitureGroup, 2.66, 3.98, Math.PI / 2);
   addDetailedBarstool(furnitureGroup, 2.66, 4.66, Math.PI / 2);
+  addDetailedPlant(furnitureGroup, 2.15, 5.05, 0.34, 0.90);
 
   // Lavandería NW: Lavarropa Trébol Amazonas 2.0 Blanco 3D + 1 Lavadora carga frontal
   addLavarropaAmazonas3D(furnitureGroup, 1.13, 0.52, Math.PI / 2);
@@ -1234,7 +1236,6 @@ export function createB202FlatModel(THREE) {
   // Sala - Comedor + Pasadizo hacia Dormitorios
   addZocalo(wallsGroup, 2.35, 5.35, 0.96, 0.972, 0.07, mats.zocaloSPC);   // Norte Sala
   addZocalo(wallsGroup, 2.35, 2.362, 0.96, 2.64, 0.07, mats.zocaloSPC);  // Oeste TV Sala
-  addZocalo(wallsGroup, 2.35, 2.362, 3.55, 5.848, 0.07, mats.zocaloSPC);  // Respaldo mueble U Kitchenette
   addZocalo(wallsGroup, 5.338, 5.35, 0.96, 4.86, 0.07, mats.zocaloSPC);  // Este Sala (para en z=4.86, pasillo libre!)
   addZocalo(wallsGroup, 2.35, 3.15, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala Oeste puerta principal
   addZocalo(wallsGroup, 4.05, 8.91, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala + Pasadizo hasta puerta Suite
