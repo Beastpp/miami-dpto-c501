@@ -737,18 +737,21 @@ export function createB202FlatModel(THREE) {
     return g;
   }
 
-  // Ducha horizontal Norte (mampara cruzando en Z = zGlass, regadera en muro Norte)
-  function addDetailedShowerZ(parent, x0, x1, zGlass, showerWallX, showerWallZ) {
+  // Ducha horizontal o lateral (mampara cruzando en Z = zGlass; regadera en muro "N" o muro "W")
+  function addDetailedShowerZ(parent, x0, x1, zGlass, showerWallX, showerWallZ, wallSide = "N") {
     const midX = (x0 + x1) * 0.5;
     addBox(parent, x0 + 0.01, midX - 0.01, 0.02, 2.02, zGlass - 0.012, zGlass + 0.012, mats.glass);
     addBox(parent, midX + 0.01, x1 - 0.01, 0.02, 2.02, zGlass - 0.012, zGlass + 0.012, mats.glass);
     addBox(parent, x0, x1, 2.00, 2.04, zGlass - 0.02, zGlass + 0.02, mats.chrome);
     addBox(parent, midX - 0.015, midX + 0.015, 0.02, 2.02, zGlass - 0.02, zGlass + 0.02, mats.chrome);
     addBox(parent, midX + 0.10, midX + 0.13, 0.96, 1.18, zGlass - 0.04, zGlass + 0.04, mats.chrome);
-    const sg = placeGroup(parent, showerWallX, 0.02, showerWallZ, 0);
+    const rotY = wallSide === "W" ? Math.PI / 2 : 0;
+    const sg = placeGroup(parent, showerWallX, 0.02, showerWallZ, rotY);
     addPart(sg, new THREE.CylinderGeometry(0.014, 0.014, 0.30, 8), mats.chrome, 0, 2.02, 0.15, Math.PI / 2, 0, 0);
     addPart(sg, new THREE.CylinderGeometry(0.11, 0.11, 0.02, 14), mats.chrome, 0, 1.98, 0.29);
-    addPart(sg, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, 0, 0.01, 0.35);
+    const drainX = wallSide === "W" ? showerWallX + 0.38 : showerWallX;
+    const drainZ = wallSide === "W" ? showerWallZ : showerWallZ + 0.35;
+    addPart(parent, new THREE.CylinderGeometry(0.04, 0.04, 0.01, 10), mats.chrome, px(drainX), 0.03, pz(drainZ));
   }
 
   function addUpperCabinetRow(parent, x0, x1, z0, z1, y0, y1, faceDir, numDoors) {
@@ -997,11 +1000,11 @@ export function createB202FlatModel(THREE) {
   addWall(wallsGroup, 8.20, 8.79, 4.17, 4.29);          // Muro Sur B-2 (Este)
   addDoor(wallsGroup, 7.50, 4.17, 0.70, Math.PI / 2);   // Puerta B-2 abre 90° Norte pegada muro Oeste
 
-  // Divisor B-2 | B-P + B-P muro Sur + Puerta B-P + Puerta ingreso Suite Dorm Principal en x=8.91
-  addWall(wallsGroup, 8.79, 8.91, 0.96, 4.86);
+  // Divisor B-2 | B-P (baja hasta z=5.02 creando jamba 0.28 m bajo B-P) + Puerta B-P + Puerta ingreso Suite x=8.91 (0.84 m)
+  addWall(wallsGroup, 8.79, 8.91, 0.96, 5.02);
   addWall(wallsGroup, 8.91, 9.48, 4.62, 4.74);
   addDoor(wallsGroup, 10.17, 4.62, 0.70, Math.PI / 2);  // Puerta B-P abre 90° Norte pegada muro Este
-  addDoor(wallsGroup, 8.95, 5.82, 0.88, 0);             // Puerta ingreso Suite Dorm 1 abre 90° Este pegada muro Sur
+  addDoor(wallsGroup, 8.91, 5.81, 0.84, 0);             // Puerta ingreso Suite Dorm 1 alineada a x=8.91, abre 90° Este pegada muro Sur
 
   // Divisor B-P | Dorm 1 (termina en z = 4.74) + Tabiques 0.12 m costados clósets Dorm 1
   addWall(wallsGroup, 10.21, 10.33, 0.96, 4.74);
@@ -1087,7 +1090,7 @@ export function createB202FlatModel(THREE) {
   addWallTilePanel(wallsGroup, 10.194, 10.21, 0.02, WALL_H - 0.04, 0.96, 4.62, mats.bathWallTile, 1.20, 1.20);// Este
   addWallTilePanel(wallsGroup, 8.91, 9.45, 0.02, WALL_H - 0.04, 4.604, 4.62, mats.bathWallTile, 1.20, 1.20);  // Sur
   addBox(furnitureGroup, 8.93, 10.19, 0.016, 0.095, 1.84, 1.92, mats.greyTile); // Sardinel B-1
-  addDetailedShowerZ(furnitureGroup, 8.93, 10.19, 1.88, 9.56, 0.98);
+  addDetailedShowerZ(furnitureGroup, 8.93, 10.19, 1.88, 8.93, 1.42, "W"); // Regadera en muro sólido Oeste (no en ventana Norte)
   addDetailedToilet(furnitureGroup, 9.27, 2.42, Math.PI / 2);                 // Tanque pegado muro Oeste
   addDetailedVanity(furnitureGroup, 9.19, 3.45, 0.86, Math.PI / 2);           // Ovalín + LED muro Oeste
 
@@ -1169,10 +1172,13 @@ export function createB202FlatModel(THREE) {
   addUpperCabinetRow(furnitureGroup, 0.52, 2.35, 5.50, 5.85, 1.56, WALL_H - 0.035, "-Z", 4);
   addBox(furnitureGroup, 0.54, 2.33, 1.545, 1.56, 5.54, 5.84, mats.warmLed);
 
-  // Brazo Este U-Kitchenette (x = 1.75..2.35, z = 3.55..5.85): 100% mueble bajo en U con cuarzo, abierto a Sala-Comedor
+  // Brazo Este U-Kitchenette (x = 1.75..2.35, z = 3.55..5.85): 100% mueble bajo en U con voladizo de cuarzo y 2 sillas altas hacia Sala
   addLowerCabinetRow(furnitureGroup, 1.75, 2.33, 3.55, 5.85, 0.016, 0.86, "-X", 4, -1);
   addBox(furnitureGroup, 2.33, 2.35, 0.016, 0.86, 3.55, 5.85, mats.closetWhite); // Respaldo limpio hacia Sala
-  addBox(furnitureGroup, 1.75, 2.36, 0.86, 0.90, 3.55, 5.26, mats.quartz);       // Cuarzo continuo brazo Este U
+  addBox(furnitureGroup, 1.75, 2.56, 0.86, 0.90, 3.55, 5.26, mats.quartz);       // Cuarzo continuo brazo Este U con voladizo barra
+  addBox(furnitureGroup, 2.38, 2.48, 0.84, 0.858, 3.62, 5.18, mats.warmLed);
+  addDetailedBarstool(furnitureGroup, 2.66, 3.98, Math.PI / 2);
+  addDetailedBarstool(furnitureGroup, 2.66, 4.66, Math.PI / 2);
 
   // Lavandería NW: Lavarropa Trébol Amazonas 2.0 Blanco 3D + 1 Lavadora carga frontal
   addLavarropaAmazonas3D(furnitureGroup, 1.13, 0.52, Math.PI / 2);
@@ -1193,7 +1199,7 @@ export function createB202FlatModel(THREE) {
   addBox(furnitureGroup, 2.36, 2.74, 0.02, 0.44, 1.15, 2.48, mats.walnutWood);
   addBox(furnitureGroup, 2.38, 2.43, 0.84, 1.56, 1.25, 2.38, mats.blackGlass);
   addBox(furnitureGroup, 2.95, 5.15, 0.015, 0.024, 1.08, 3.02, mats.rug);
-  addDetailedSofa(furnitureGroup, 4.92, 1.92, 1.76, 0.82, -Math.PI / 2); // Frente +Z local gira a -X (Oeste hacia TV)
+  addDetailedSofa(furnitureGroup, 4.92, 1.92, 1.76, 0.82, Math.PI / 2); // Respaldo al Este (+X) pegado muro 5.35, frente mira al TV (-X Oeste)
   addDetailedCoffeeTable(furnitureGroup, 3.85, 1.92, 0.26, 0.44, 0.36);
 
   // Comedor redondo 4 sillas (zona Sur Sala)
@@ -1210,7 +1216,7 @@ export function createB202FlatModel(THREE) {
     const cz = dtZ + Math.sin(a) * 0.56;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
-  addDetailedPlant(furnitureGroup, 5.02, 5.45, 0.76, 0.02);
+  addDetailedPlant(furnitureGroup, 2.55, 2.52, 0.56, 0.02); // Planta junto al mueble TV (pasillo 100% libre)
 
   // =========================================================================
   // 8. DORMITORIOS (CAMAS ACOLCHADAS REALISTAS 3D)
@@ -1235,7 +1241,7 @@ export function createB202FlatModel(THREE) {
   addZocalo(wallsGroup, 5.35, 6.64, 4.86, 4.872, 0.07, mats.zocaloSPC);  // Pasillo Norte bajo clóset Dorm 2 (para antes puerta)
   addZocalo(wallsGroup, 7.46, 7.472, 4.29, 4.86, 0.07, mats.zocaloSPC);  // Pasillo entrada B-2 Oeste
   addZocalo(wallsGroup, 8.20, 8.79, 4.29, 4.302, 0.07, mats.zocaloSPC);  // Pasillo Norte bajo B-2 (para antes puerta B-2)
-  addZocalo(wallsGroup, 8.778, 8.79, 4.29, 4.86, 0.07, mats.zocaloSPC);  // Pasillo entrada B-2 Este
+  addZocalo(wallsGroup, 8.778, 8.79, 4.29, 5.02, 0.07, mats.zocaloSPC);  // Pasillo entrada B-2 Este hasta jamba z=5.02
 
   // Dormitorio 2
   addZocalo(wallsGroup, 5.47, 7.34, 0.96, 0.972, 0.07, mats.zocaloSPC);  // Norte Dorm 2
@@ -1244,7 +1250,8 @@ export function createB202FlatModel(THREE) {
   addZocalo(wallsGroup, 6.64, 6.652, 4.14, 4.74, 0.07, mats.zocaloSPC);  // Cara Este tabique clóset Dorm 2
 
   // Suite Dormitorio Principal
-  addZocalo(wallsGroup, 8.91, 8.922, 4.74, 4.86, 0.07, mats.zocaloSPC);  // Retorno divisor B-2|B-P frente hall
+  addZocalo(wallsGroup, 8.79, 8.91, 5.02, 5.032, 0.07, mats.zocaloSPC);  // Punta Sur tabique B-2|B-P frente puerta Suite
+  addZocalo(wallsGroup, 8.91, 8.922, 4.74, 5.02, 0.07, mats.zocaloSPC);  // Retorno divisor B-2|B-P frente hall
   addZocalo(wallsGroup, 8.91, 9.48, 4.74, 4.752, 0.07, mats.zocaloSPC);  // Hall Suite bajo B-P (para antes puerta B-P)
   addZocalo(wallsGroup, 8.91, 11.14, 5.848, 5.86, 0.07, mats.zocaloSPC); // Sur Hall Suite + Dorm 1 hasta tabique clóset
   addZocalo(wallsGroup, 10.33, 11.63, 0.96, 0.972, 0.07, mats.zocaloSPC);// Norte Dorm 1
