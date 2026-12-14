@@ -545,7 +545,7 @@
       }
       const mod = await import('./b204-ar-model.js?v=13');
       createB204FlatModel = mod.createB204FlatModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=4');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=5');
 
       try {
         const r = await fetch('./b204-ar-config.json?v=1');
@@ -688,7 +688,9 @@
           const clk = new THREE.Clock();
           fpCtrl = AROpt.createFirstPersonController(THREE, pCamera, pControls, pRenderer.domElement, {
             startPos: [5.86, 1.62, 1.28],
-            lookTarget: [4.60, 1.45, 1.23],
+            lookTarget: [4.60, 1.18, 1.23],
+            model: pModel,
+            scene: pScene,
             onToast: (t) => UI.showToast(t),
           });
           fpCtrl.attachButton(btnFirstPerson);

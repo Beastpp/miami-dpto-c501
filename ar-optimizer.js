@@ -684,7 +684,7 @@ export function enableCinematicShowroom({
   if (THREE.ACESFilmicToneMapping) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
   }
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.00;
   if (renderer.shadowMap) {
     renderer.shadowMap.enabled = true;
     if (THREE.PCFSoftShadowMap) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -723,10 +723,11 @@ export function enableCinematicShowroom({
     const ch = scene.children[i];
     if (ch && ch.isLight) scene.remove(ch);
   }
-  const hemi = new THREE.HemisphereLight(0xfff4e2, 0x564c40, 0.62);
+  const hemi = new THREE.HemisphereLight(0xfff7ec, 0x73695d, 1.05);
   scene.add(hemi);
 
-  const sun = new THREE.DirectionalLight(0xfff0d2, 2.15);
+  // Luz direccional suave sin barras de sol duras en ambientes techados (terrazas conservan aire libre)
+  const sun = new THREE.DirectionalLight(0xfff2dc, 0.92);
   sun.position.set(11.5, 14.5, 9.0);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -738,10 +739,10 @@ export function enableCinematicShowroom({
   sun.shadow.camera.bottom = -11.5;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.025;
-  sun.shadow.radius = 2.4;
+  sun.shadow.radius = 5.5;
   scene.add(sun);
 
-  const rim = new THREE.DirectionalLight(0xd8e5ff, 0.36);
+  const rim = new THREE.DirectionalLight(0xdbe8ff, 0.52);
   rim.position.set(-10.5, 8.0, -9.0);
   scene.add(rim);
 
@@ -799,18 +800,31 @@ export function enableCinematicShowroom({
  */
 export function createFirstPersonController(THREE, camera, controls, domElement, opts = {}) {
   const startPos = opts.startPos || [0, 1.62, 0];
-  const lookTarget = opts.lookTarget || [0, 1.45, -2.0];
+  const lookTarget = opts.lookTarget || [0, 1.18, -2.0];
   const minY = typeof opts.minY === 'number' ? opts.minY : 0.14;
   const maxY = typeof opts.maxY === 'number' ? opts.maxY : 6.80;
   const moveSpeed = typeof opts.moveSpeed === 'number' ? opts.moveSpeed : 2.7;
   const vertSpeed = typeof opts.vertSpeed === 'number' ? opts.vertSpeed : 1.75;
   const onToggle = typeof opts.onToggle === 'function' ? opts.onToggle : null;
   const onToast = typeof opts.onToast === 'function' ? opts.onToast : null;
+  const modelRef = opts.model || null;
+  const sceneRef = opts.scene || null;
 
   let active = false;
   let yaw = 0;
   let pitch = 0;
   let savedOrbit = null;
+  let prevRoofVis = false;
+  let prevRoofY = 0;
+  let savedRoofStates = [];
+  let savedLabelStates = [];
+  const ceilingMat = new THREE.MeshStandardMaterial({
+    color: 0xf4f2ee,
+    roughness: 0.92,
+    metalness: 0.0,
+    side: THREE.DoubleSide,
+  });
+  const fpLight = new THREE.PointLight(0xfff5e6, 1.35, 16, 1.2);
   const keys = Object.create(null);
 
   let btnEl = null;
@@ -969,9 +983,39 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
     pitch = Math.max(-1.35, Math.min(1.35, Math.atan2(dy, horiz)));
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
 
+    // En 1ª Persona encender techo sólido opaco solo sobre ambientes techados (terrazas siguen al cielo)
+    if (modelRef && modelRef.roofGroup) {
+      prevRoofVis = modelRef.roofGroup.visible;
+      prevRoofY = modelRef.roofGroup.position.y;
+      modelRef.roofGroup.position.y = prevRoofY - 0.02;
+      savedRoofStates = [];
+      modelRef.roofGroup.traverse((o) => {
+        if (o.isMesh) {
+          savedRoofStates.push({ o, mat: o.material, cast: o.castShadow, recv: o.receiveShadow });
+          o.material = ceilingMat;
+          o.castShadow = true;
+          o.receiveShadow = true;
+        }
+      });
+      modelRef.roofGroup.visible = true;
+    }
+    if (modelRef && modelRef.root) {
+      savedLabelStates = [];
+      modelRef.root.traverse((o) => {
+        if ((o.name && o.name.startsWith('Cotas_')) || o.isSprite) {
+          savedLabelStates.push({ o, vis: o.visible });
+          o.visible = false;
+        }
+      });
+    }
+    if (sceneRef) {
+      fpLight.position.set(startPos[0], startPos[1] + 0.25, startPos[2]);
+      if (!fpLight.parent) sceneRef.add(fpLight);
+    }
+
     syncUI();
     onToggle?.(true);
-    onToast?.('Vista 1ª Persona · WASD mover · Q↑ / E↓ altura');
+    onToast?.('Vista 1ª Persona · Techo interior activo · WASD mover · Q↑ / E↓ altura');
   }
 
   function exit() {
@@ -979,6 +1023,21 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
     active = false;
     dragPtr = null;
     for (const k of Object.keys(keys)) keys[k] = false;
+    if (modelRef && modelRef.roofGroup) {
+      for (const st of savedRoofStates) {
+        st.o.material = st.mat;
+        st.o.castShadow = st.cast;
+        st.o.receiveShadow = st.recv;
+      }
+      savedRoofStates = [];
+      modelRef.roofGroup.position.y = prevRoofY;
+      modelRef.roofGroup.visible = prevRoofVis;
+    }
+    if (savedLabelStates.length) {
+      for (const st of savedLabelStates) st.o.visible = st.vis;
+      savedLabelStates = [];
+    }
+    if (fpLight.parent) fpLight.parent.remove(fpLight);
     if (savedOrbit) {
       camera.position.copy(savedOrbit.pos);
       camera.fov = savedOrbit.fov;
@@ -1029,6 +1088,9 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
         camera.position.y = Math.max(minY, Math.min(maxY, camera.position.y + vert * vertSpeed * dt));
       }
       camera.rotation.set(pitch, yaw, 0, 'YXZ');
+      if (sceneRef) {
+        fpLight.position.set(camera.position.x, camera.position.y + 0.25, camera.position.z);
+      }
       if (heightEl) heightEl.textContent = `Alt: ${camera.position.y.toFixed(2)} m`;
       return true;
     },
