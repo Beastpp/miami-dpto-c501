@@ -664,6 +664,134 @@ export function enableRoomEnvironment(THREE, RoomEnvironment, renderer, scene, m
 }
 
 /**
+ * Showroom Cinemático en tiempo real para Modo 3D ("Sin Papel"):
+ * - Muros 100% sólidos y opacos siempre
+ * - Sombras arquitectónicas solares suaves (PCFSoftShadowMap 2048px)
+ * - Tone mapping ACESFilmic + iluminación de rebote cálida + RoomEnvironment PMREM
+ * - Fondo de estudio degradado beige cálido a negro obsidiana
+ */
+export function enableCinematicShowroom({
+  THREE,
+  RoomEnvironment,
+  renderer,
+  scene,
+  model,
+  sheetMesh = null,
+  aoMaps = [],
+}) {
+  if (!renderer || !scene) return;
+
+  if (THREE.ACESFilmicToneMapping) {
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  }
+  renderer.toneMappingExposure = 1.02;
+  if (renderer.shadowMap) {
+    renderer.shadowMap.enabled = true;
+    if (THREE.PCFSoftShadowMap) renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
+
+  // 1) Cúpula de estudio degradada (horizonte cálido arriba -> obsidiana abajo)
+  const prevDome = scene.getObjectByName('StudioSkyDome');
+  if (prevDome) scene.remove(prevDome);
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 512;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0.00, '#dfd4bf');
+    grad.addColorStop(0.32, '#bfb19a');
+    grad.addColorStop(0.42, '#8b7e6b');
+    grad.addColorStop(0.50, '#363029');
+    grad.addColorStop(0.58, '#08090c');
+    grad.addColorStop(1.00, '#040507');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 512);
+    const skyTex = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) skyTex.colorSpace = THREE.SRGBColorSpace;
+    const dome = new THREE.Mesh(
+      new THREE.SphereGeometry(41, 32, 20),
+      new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false })
+    );
+    dome.name = 'StudioSkyDome';
+    dome.renderOrder = -10;
+    scene.add(dome);
+  }
+
+  // 2) Reemplazar luces básicas por esquema solar cinemático con sombras reales
+  for (let i = scene.children.length - 1; i >= 0; i--) {
+    const ch = scene.children[i];
+    if (ch && ch.isLight) scene.remove(ch);
+  }
+  const hemi = new THREE.HemisphereLight(0xfff4e2, 0x564c40, 0.62);
+  scene.add(hemi);
+
+  const sun = new THREE.DirectionalLight(0xfff0d2, 2.15);
+  sun.position.set(11.5, 14.5, 9.0);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.near = 1.0;
+  sun.shadow.camera.far = 42.0;
+  sun.shadow.camera.left = -11.5;
+  sun.shadow.camera.right = 11.5;
+  sun.shadow.camera.top = 11.5;
+  sun.shadow.camera.bottom = -11.5;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.radius = 2.4;
+  scene.add(sun);
+
+  const rim = new THREE.DirectionalLight(0xd8e5ff, 0.36);
+  rim.position.set(-10.5, 8.0, -9.0);
+  scene.add(rim);
+
+  // 3) Reflejos PMREM + sombras selectivas (muros 100% sólidos proyectan sombra; cristales dejan pasar luz)
+  enableRoomEnvironment(THREE, RoomEnvironment, renderer, scene, model, 0.50);
+  if (model && model.root) {
+    model.root.traverse((o) => {
+      if (!o.isMesh || !o.material) return;
+      if (o.material.transparent || o.material.isMeshBasicMaterial || (o.name && o.name.includes('AO_'))) {
+        o.castShadow = false;
+        o.receiveShadow = false;
+      } else {
+        o.receiveShadow = true;
+        o.castShadow = (o.material.roughness == null || o.material.roughness < 0.95);
+      }
+    });
+  }
+  if (sheetMesh) sheetMesh.receiveShadow = true;
+
+  // 4) Overlays opcionales de luz global / AO horneada en Blender Cycles
+  if (model && Array.isArray(aoMaps)) {
+    for (const cfg of aoMaps) {
+      const targetGrp = cfg.targetGroup || model.furnitureGroup || model.root;
+      if (!targetGrp || targetGrp.getObjectByName(cfg.name)) continue;
+      const aoMat = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: cfg.opacity ?? 0.50,
+        blending: THREE.MultiplyBlending,
+        depthWrite: false,
+      });
+      const aoMesh = new THREE.Mesh(new THREE.PlaneGeometry(cfg.width, cfg.depth), aoMat);
+      aoMesh.name = cfg.name;
+      aoMesh.rotation.x = -Math.PI / 2;
+      aoMesh.position.set(cfg.x ?? 0, cfg.y ?? 0.0208, cfg.z ?? 0);
+      aoMesh.visible = false;
+      aoMesh.castShadow = false;
+      aoMesh.receiveShadow = false;
+      targetGrp.add(aoMesh);
+      new THREE.TextureLoader().load(cfg.url, (tex) => {
+        if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        aoMat.map = tex;
+        aoMat.needsUpdate = true;
+        aoMesh.visible = true;
+      });
+    }
+  }
+}
+
+/**
  * Modo Vista en Primera Persona ("Sin Papel" Preview):
  * - W/S/A/D (o Flechas): recorrer horizontalmente a nivel de mirada
  * - Q: subir altura de la vista | E: bajar altura de la vista hasta nivel del piso

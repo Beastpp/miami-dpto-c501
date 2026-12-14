@@ -43,7 +43,7 @@
     #arViewport canvas { z-index: 2 !important; pointer-events: none !important; }
     #previewViewport {
       z-index: 2;
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%);
+      background: #06070a;
     }
     .mindar-ui-overlay {
       pointer-events: none !important;
@@ -552,7 +552,7 @@
       }
       const mod = await import('./b202-ar-model.js?v=5');
       createB202FlatModel = mod.createB202FlatModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=3');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=4');
 
       try {
         const r = await fetch('./b202-ar-config.json?v=4');
@@ -701,7 +701,6 @@
 
           pModel = createB202FlatModel(THREE);
           lastBatchStats = AROpt.optimizeARModel(THREE, pModel);
-          applyPhotorealEnvAndAO(pRenderer, pScene, pModel);
           pScene.add(pModel.root);
 
           const sheetW_m = 1.0 / cfg.metersToArScale;
@@ -717,6 +716,24 @@
             cfg.n1CenterY / cfg.metersToArScale
           );
           pScene.add(sheetMesh);
+
+          AROpt.enableCinematicShowroom({
+            THREE,
+            RoomEnvironment,
+            renderer: pRenderer,
+            scene: pScene,
+            model: pModel,
+            sheetMesh,
+            aoMaps: [{
+              targetGroup: pModel.furnitureGroup || pModel.root,
+              url: './b202-ao-floor.webp?v=5',
+              width: 13.42,
+              depth: 6.01,
+              y: 0.0208,
+              name: 'B202_Cycles_AO_Floor',
+              opacity: 0.48,
+            }],
+          });
 
           new THREE.TextureLoader().load('./b202-hoja-ar-a4.png?v=4', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;

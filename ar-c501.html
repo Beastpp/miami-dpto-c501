@@ -43,7 +43,7 @@
     #arViewport canvas { z-index: 2 !important; pointer-events: none !important; }
     #previewViewport {
       z-index: 2;
-      background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%);
+      background: #06070a;
     }
     .mindar-ui-overlay {
       pointer-events: none !important;
@@ -620,7 +620,7 @@
       }
       const mod = await import('./c501-ar-model.js?v=19');
       createC501DuplexModel = mod.createC501DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=3');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=4');
 
       try {
         const r = await fetch('./c501-ar-config.json?v=3');
@@ -729,7 +729,6 @@
 
           pModel = createC501DuplexModel(THREE);
           lastBatchStats = AROpt.optimizeARModel(THREE, pModel);
-          AROpt.enableRoomEnvironment(THREE, RoomEnvironment, pRenderer, pScene, pModel, 0.46);
           pScene.add(pModel.root);
 
           const sheetW_m = 1.0 / cfg.metersToArScale;
@@ -745,6 +744,15 @@
             cfg.n1CenterY / cfg.metersToArScale
           );
           pScene.add(sheetMesh);
+
+          AROpt.enableCinematicShowroom({
+            THREE,
+            RoomEnvironment,
+            renderer: pRenderer,
+            scene: pScene,
+            model: pModel,
+            sheetMesh,
+          });
 
           new THREE.TextureLoader().load('./c501-hoja-ar-a4.png?v=4', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;

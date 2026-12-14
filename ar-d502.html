@@ -30,7 +30,7 @@
     #arViewport { z-index: 1; background: #000; isolation: isolate; touch-action: none; }
     #arViewport video { z-index: 1 !important; pointer-events: none !important; }
     #arViewport canvas { z-index: 2 !important; pointer-events: none !important; }
-    #previewViewport { z-index: 2; background: radial-gradient(circle at 50% 35%, #1e293b 0%, #0f172a 65%, #070b14 100%); }
+    #previewViewport { z-index: 2; background: #06070a; }
     .mindar-ui-overlay { pointer-events: none !important; z-index: 5 !important; }
     [hidden] { display: none !important; }
     button, a { touch-action: manipulation; -webkit-user-select: none; user-select: none; pointer-events: auto; }
@@ -321,7 +321,7 @@
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
       createD502DuplexModel = (await import('./d502-ar-model.js?v=12')).createD502DuplexModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=3');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=4');
       try { const r = await fetch('./d502-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
       AROpt.preloadARAssets('./d502-target.mind?v=1');
     }
@@ -388,7 +388,6 @@
 
           pModel = createD502DuplexModel(THREE);
           lastBatchStats = AROpt.optimizeARModel(THREE, pModel);
-          AROpt.enableRoomEnvironment(THREE, RoomEnvironment, pRenderer, pScene, pModel, 0.46);
           pScene.add(pModel.root);
 
           const sheetW_m = 1.0 / cfg.metersToArScale, sheetH_m = cfg.a4Aspect / cfg.metersToArScale;
@@ -396,6 +395,15 @@
           sheetMesh.rotation.x = -Math.PI / 2;
           sheetMesh.position.set(-cfg.n1CenterX / cfg.metersToArScale, -0.146, cfg.n1CenterY / cfg.metersToArScale);
           pScene.add(sheetMesh);
+
+          AROpt.enableCinematicShowroom({
+            THREE,
+            RoomEnvironment,
+            renderer: pRenderer,
+            scene: pScene,
+            model: pModel,
+            sheetMesh,
+          });
           new THREE.TextureLoader().load('./d502-hoja-ar-a4.png?v=1', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
             sheetMesh.material.map = tex; sheetMesh.material.needsUpdate = true;
