@@ -467,23 +467,24 @@ export function createA503DuplexModel(THREE) {
 
   function addDetailedVanity(parent, cx, cz, width, rotY = 0, hasCabinet = true) {
     const g = placeGroup(parent, cx, 0.016, cz, rotY);
-    if (hasCabinet) addPart(g, new THREE.BoxGeometry(width, 0.54, 0.42), mats.oakWood, 0, 0.47, 0);
-    addPart(g, new THREE.BoxGeometry(width + 0.02, 0.04, 0.44), mats.quartz, 0, 0.76, 0);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.016, 10, 24), mats.porcelain);
-    rim.rotation.x = Math.PI / 2; rim.scale.set(1.20, 0.86, 1); rim.position.set(0, 0.786, 0.025); g.add(rim);
-    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.022, 22), mats.porcelainInner);
-    inner.scale.set(1.18, 1, 0.84); inner.position.set(0, 0.775, 0.025); g.add(inner);
+    if (hasCabinet) addPart(g, new THREE.BoxGeometry(width, 0.54, 0.44), mats.oakWood, 0, 0.47, 0);
+    addPart(g, new THREE.BoxGeometry(width + 0.02, 0.04, 0.46), mats.quartz, 0, 0.76, 0);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.016, 10, 24), mats.porcelain);
+    rim.rotation.x = Math.PI / 2; rim.scale.set(1.22, 0.88, 1); rim.position.set(0, 0.786, 0.025); g.add(rim);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.125, 0.022, 22), mats.porcelainInner);
+    inner.scale.set(1.20, 1, 0.86); inner.position.set(0, 0.775, 0.025); g.add(inner);
     addPart(g, new THREE.CylinderGeometry(0.024, 0.024, 0.008, 14), mats.chrome, 0, 0.787, 0.025);
-    addPart(g, new THREE.CylinderGeometry(0.022, 0.024, 0.01, 14), mats.chrome, 0, 0.785, -0.15);
-    addPart(g, new THREE.CylinderGeometry(0.015, 0.017, 0.13, 14), mats.chrome, 0, 0.85, -0.15);
+    addPart(g, new THREE.CylinderGeometry(0.022, 0.024, 0.01, 14), mats.chrome, 0, 0.785, -0.155);
+    addPart(g, new THREE.CylinderGeometry(0.015, 0.017, 0.13, 14), mats.chrome, 0, 0.85, -0.155);
     const spoutCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.90, -0.15),
-      new THREE.Vector3(0, 0.96, -0.10),
-      new THREE.Vector3(0, 0.93, -0.02),
+      new THREE.Vector3(0, 0.90, -0.155),
+      new THREE.Vector3(0, 0.93, -0.105),
+      new THREE.Vector3(0, 0.905, -0.045),
     ]);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 12, 0.009, 10, false), mats.chrome));
-    addPart(g, new THREE.BoxGeometry(width * 0.90, 0.76, 0.014), mats.warmLed, 0, 1.48, -0.195);
-    addPart(g, new THREE.BoxGeometry(width * 0.84, 0.70, 0.012), mats.mirrorGlass, 0, 1.48, -0.184);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 14, 0.010, 10, false), mats.chrome));
+    addPart(g, new THREE.BoxGeometry(0.012, 0.012, 0.065), mats.chrome, 0, 0.925, -0.13, -0.22, 0, 0);
+    addPart(g, new THREE.BoxGeometry(width * 0.86, 0.76, 0.025), mats.warmLed, 0, 1.48, -0.215);
+    addPart(g, new THREE.BoxGeometry(width * 0.82, 0.72, 0.03), mats.mirrorGlass, 0, 1.48, -0.205);
   }
 
   function addDetailedShowerX(parent, xGlass, z0, z1, showerWallX, showerWallZ, headDir = "W") {
@@ -928,7 +929,7 @@ export function createA503DuplexModel(THREE) {
   addBox(level1Group, 3.54, 3.62, 0.016, 0.095, 0.15, 1.63, mats.greyTile);
   addDetailedShowerX(level1Group, 3.58, 0.16, 1.62, 2.73, 0.89, "W");
   addDetailedToilet(level1Group, 4.02, 0.458, 0);
-  addDetailedVanity(level1Group, 4.68, 0.37, 0.66, 0, true);
+  addDetailedVanity(level1Group, 4.68, 0.39, 0.66, 0, true);
 
   addWallTilePanel(level1Group, 1.88, 5.08, 0.02, WALL_H - 0.04, 8.01, 8.026, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 1.88, 5.08, 0.02, WALL_H - 0.04, 9.294, 9.31, mats.bathWallTile, 1.20, 1.20);
@@ -939,7 +940,7 @@ export function createA503DuplexModel(THREE) {
   addBox(level1Group, 4.14, 4.22, 0.016, 0.095, 8.01, 9.31, mats.greyTile);
   addDetailedShowerX(level1Group, 4.18, 8.02, 9.30, 4.63, 8.03, "N");
   addDetailedToilet(level1Group, 3.45, 9.002, Math.PI);
-  addDetailedVanity(level1Group, 2.52, 9.09, 0.72, Math.PI, false);
+  addDetailedVanity(level1Group, 2.52, 9.07, 0.72, Math.PI, true);
 
   // 1.7 Dormitorios N1
   addBox(level1Group, 2.95, 4.82, 0.015, 0.024, 5.40, 7.65, mats.rug);
@@ -1075,7 +1076,7 @@ export function createA503DuplexModel(THREE) {
   addBox(level2Group, 0.15, 1.48, 0.016, 0.095, 9.64, 9.72, mats.greyTile); // Sardinel ducha Norte B-V
   addDetailedShowerZ(level2Group, 9.68, 0.16, 1.47, 0.82, 8.89, "N");       // Doble mampara + regadera muro Norte
   addDetailedToilet(level2Group, 0.48, 10.12, Math.PI / 2);      // Inodoro pegado enchape Oeste
-  addDetailedVanity(level2Group, 0.39, 10.88, 0.58, Math.PI / 2, false); // Vanitorio pared Oeste libre de puerta 0.74..1.46
+  addDetailedVanity(level2Group, 0.39, 10.88, 0.58, Math.PI / 2, true); // Vanitorio con mueble completo libre de puerta 0.74..1.46
 
   // Fachada Este Terraza (x = 5.08..5.20, z = 6.65..11.41): ALFEIZER H = 0.60 + BARANDA CRISTAL H = 1.20 m CAD
   addWall(level2Group, 5.08, 5.20, 6.65, 11.41, 0.60, 0);

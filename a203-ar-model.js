@@ -945,7 +945,7 @@ export function createA203FlatModel(THREE) {
   addBox(furnitureGroup, 4.14, 4.22, 0.016, 0.095, 8.01, 9.31, mats.greyTile);                            // Sardinel B-2
   addDetailedShowerX(furnitureGroup, 4.18, 8.02, 9.30, 4.63, 8.03, "N");                                   // Doble mampara + regadera muro Norte
   addDetailedToilet(furnitureGroup, 3.45, 9.002, Math.PI);                                                 // Inodoro pegado muro Sur
-  addDetailedVanity(furnitureGroup, 2.52, 9.09, 0.72, Math.PI, false);                                     // Tablero flotante cuarzo B-2 + ovalín + LED muro Sur
+  addDetailedVanity(furnitureGroup, 2.52, 9.07, 0.72, Math.PI, true);                                      // Vanitorio mueble roble B-2 + cuarzo + ovalín + LED muro Sur
 
   // =========================================================================
   // 6. COCINA & LAVANDERÍA (MEMORIA MIAMI: CERO MUEBLE ALTO SOBRE REFRI)
