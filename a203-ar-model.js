@@ -1068,37 +1068,39 @@ export function createA203FlatModel(THREE) {
   addDetailedBed(furnitureGroup, 2.80, 4.12, 1.56, 1.96, 0, "both");
 
   // =========================================================================
-  // 8B. ZÓCALOS OFICIALES MEMORIA MIAMI (100% PEGADOS A MURO, CERO CRUCES DE PUERTA)
+  // 8B. ZÓCALOS OFICIALES MEMORIA MIAMI (1 mm FUERA DE MURO, CERO Z-FIGHTING, CERO CRUCES)
   // =========================================================================
   // Dormitorio 1
-  addZocalo(wallsGroup, 0.15, 0.162, 2.38, 6.16, 0.07, mats.zocaloSPC);   // Oeste Dorm 1 (desde clóset Norte hasta hoja puerta abierta 90°)
-  addZocalo(wallsGroup, 1.15, 5.08, 5.168, 5.18, 0.07, mats.zocaloSPC);   // Sur Dorm 1 (muro divisor con Dorm 2; paso Oeste libre)
-  addZocalo(wallsGroup, 5.068, 5.08, 2.38, 5.18, 0.07, mats.zocaloSPC);   // Este Dorm 1 (bajo ventana Dorm 1)
+  addZocalo(wallsGroup, 0.151, 0.165, 2.38, 6.16, 0.07, mats.zocaloSPC);   // Oeste Dorm 1 (desde clóset Norte hasta hoja puerta abierta 90°)
+  addZocalo(wallsGroup, 4.22, 4.28, 1.781, 1.795, 0.07, mats.zocaloSPC);   // Jamba Norte Dorm 1 entre clóset y vano Baño 1
+  addZocalo(wallsGroup, 5.065, 5.079, 1.78, 5.18, 0.07, mats.zocaloSPC);   // Este Dorm 1 completo (incluye nicho ingreso B-P y bajo ventana)
+  addZocalo(wallsGroup, 1.15, 5.065, 5.165, 5.179, 0.07, mats.zocaloSPC);  // Sur Dorm 1 (muro divisor con Dorm 2; paso Oeste 0.15..1.15 libre)
 
-  // Pasillo Oeste + Acceso Dorm 2
-  addZocalo(wallsGroup, 0.15, 0.162, 7.10, 11.98, 0.07, mats.zocaloSPC);  // Oeste Pasillo (sur de puerta Dorm 1 hasta puerta Cedro)
-  addZocalo(wallsGroup, 1.15, 1.162, 5.30, 7.10, 0.07, mats.zocaloSPC);   // Este Pasillo (respaldo tabique Dorm 2)
-  addZocalo(wallsGroup, 1.748, 1.76, 8.75, 9.43, 0.07, mats.zocaloSPC);   // Exterior Oeste B-2 tramo sólido Sur de puerta
-  addZocalo(wallsGroup, 1.35, 1.76, 9.298, 9.31, 0.07, mats.zocaloSPC);   // Retorno pasillo hacia Cocina Norte
-  addZocalo(wallsGroup, 1.338, 1.35, 9.31, 10.30, 0.07, mats.zocaloSPC);  // Exterior Oeste Cocina (Norte puerta Cocina)
-  addZocalo(wallsGroup, 1.338, 1.35, 11.15, 11.96, 0.07, mats.zocaloSPC); // Exterior Oeste Cocina (Sur puerta Cocina)
+  // Pasillo Oeste + Acceso Dorm 2 + Caja B-2 / Cocina
+  addZocalo(wallsGroup, 0.151, 0.165, 7.10, 12.00, 0.07, mats.zocaloSPC);  // Oeste Pasillo (sur de puerta Dorm 1 hasta puerta Cedro)
+  addZocalo(wallsGroup, 1.135, 1.149, 5.18, 7.115, 0.07, mats.zocaloSPC);  // Este Pasillo (fuera del tabique 1.15..1.27, cubre esquina Norte y Sur)
+  addZocalo(wallsGroup, 1.149, 1.270, 7.101, 7.115, 0.07, mats.zocaloSPC); // Remate Sur del tabique Dorm 2 frente al ingreso (z = 7.10)
+  addZocalo(wallsGroup, 1.745, 1.759, 8.75, 9.31, 0.07, mats.zocaloSPC);   // Exterior Oeste B-2 tramo sólido Sur de puerta (termina en retorno 9.31)
+  addZocalo(wallsGroup, 1.35, 1.745, 9.295, 9.309, 0.07, mats.zocaloSPC);  // Retorno pasillo hacia Cocina Norte
+  addZocalo(wallsGroup, 1.335, 1.349, 9.295, 10.30, 0.07, mats.zocaloSPC); // Exterior Oeste Cocina (Norte puerta Cocina)
+  addZocalo(wallsGroup, 1.335, 1.349, 11.15, 11.960, 0.07, mats.zocaloSPC);// Exterior Oeste Cocina (Sur puerta Cocina)
 
   // Dormitorio 2
-  addZocalo(wallsGroup, 1.87, 5.08, 5.30, 5.312, 0.07, mats.zocaloSPC);   // Norte Dorm 2 (desde clóset Oeste)
-  addZocalo(wallsGroup, 5.068, 5.08, 5.30, 7.89, 0.07, mats.zocaloSPC);   // Este Dorm 2 (bajo ventana Dorm 2)
-  addZocalo(wallsGroup, 1.88, 5.08, 7.878, 7.89, 0.07, mats.zocaloSPC);   // Sur Dorm 2 (desde vano puerta Dorm 2)
+  addZocalo(wallsGroup, 1.87, 5.065, 5.301, 5.315, 0.07, mats.zocaloSPC);  // Norte Dorm 2 (desde clóset Oeste)
+  addZocalo(wallsGroup, 5.065, 5.079, 5.30, 7.89, 0.07, mats.zocaloSPC);   // Este Dorm 2 (bajo ventana Dorm 2)
+  addZocalo(wallsGroup, 2.60, 5.065, 7.875, 7.889, 0.07, mats.zocaloSPC);  // Sur Dorm 2 (después de hoja puerta abierta 90° x=1.88..2.60)
 
   // Sala - Comedor (CERO cruce en mampara z = 12.10..15.15 ni puerta principal z = 12.00..12.90)
-  addZocalo(wallsGroup, 0.15, 0.162, 12.90, 15.31, 0.07, mats.zocaloSPC); // Oeste Sala (sur puerta principal)
-  addZocalo(wallsGroup, 0.15, 5.08, 15.298, 15.31, 0.07, mats.zocaloSPC); // Sur Sala
-  addZocalo(wallsGroup, 1.35, 5.08, 11.96, 11.972, 0.07, mats.zocaloSPC); // Norte Sala (muro TV)
-  addZocalo(wallsGroup, 5.068, 5.08, 11.96, 12.10, 0.07, mats.zocaloSPC); // Este Sala tramo Norte (antes mampara)
-  addZocalo(wallsGroup, 5.068, 5.08, 15.15, 15.31, 0.07, mats.zocaloSPC); // Este Sala tramo Sur (después mampara)
+  addZocalo(wallsGroup, 0.151, 0.165, 12.90, 15.295, 0.07, mats.zocaloSPC);// Oeste Sala (sur puerta principal)
+  addZocalo(wallsGroup, 0.151, 5.079, 15.295, 15.309, 0.07, mats.zocaloSPC);// Sur Sala
+  addZocalo(wallsGroup, 1.335, 5.065, 11.961, 11.975, 0.07, mats.zocaloSPC);// Norte Sala (muro TV)
+  addZocalo(wallsGroup, 5.065, 5.079, 11.961, 12.10, 0.07, mats.zocaloSPC); // Este Sala tramo Norte (antes mampara)
+  addZocalo(wallsGroup, 5.065, 5.079, 15.15, 15.295, 0.07, mats.zocaloSPC); // Este Sala tramo Sur (después mampara)
 
   // Cocina-Lavandería Cerámico Marfil h = 10 cm (tramos libres)
-  addZocalo(wallsGroup, 1.47, 1.482, 9.43, 10.30, 0.10, mats.zocaloMarfil);
-  addZocalo(wallsGroup, 4.20, 5.08, 9.43, 9.442, 0.10, mats.zocaloMarfil);
-  addZocalo(wallsGroup, 4.15, 5.08, 11.828, 11.84, 0.10, mats.zocaloMarfil);
+  addZocalo(wallsGroup, 1.471, 1.485, 9.43, 10.30, 0.10, mats.zocaloMarfil);
+  addZocalo(wallsGroup, 4.20, 5.08, 9.431, 9.445, 0.10, mats.zocaloMarfil);
+  addZocalo(wallsGroup, 4.15, 5.08, 11.825, 11.839, 0.10, mats.zocaloMarfil);
 
   // =========================================================================
   // 9. TECHO TRASLÚCIDO OPCIONAL & RÓTULOS CAD
