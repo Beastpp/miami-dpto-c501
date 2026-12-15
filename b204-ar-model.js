@@ -969,13 +969,13 @@ export function createB204FlatModel(THREE) {
   addWall(wallsGroup, 15.23, 15.38, 0.15, 5.84);
 
   // Muro Sur — Fachada Vista Parque 100% (z = 5.72..5.84)
-  addWall(wallsGroup, 0.15, 1.35, 5.72, 5.84);
-  addWindowSegment(wallsGroup, 1.35, 3.25, 5.72, 5.84, 0.92, WALL_H, 2); // Ventana Dorm 1 (respeta clóset Este 0.60m)
-  addWall(wallsGroup, 3.25, 4.95, 5.72, 5.84);
-  addWindowSegment(wallsGroup, 4.95, 6.65, 5.72, 5.84, 0.92, WALL_H, 2); // Ventana Dorm 2
-  addWall(wallsGroup, 6.65, 6.95, 5.72, 5.84);
-  addWindowSegment(wallsGroup, 6.95, 8.65, 5.72, 5.84, 0.92, WALL_H, 2); // Ventana Dorm 3
-  addWall(wallsGroup, 8.65, 9.67, 5.72, 5.84);
+  addWall(wallsGroup, 0.15, 1.00, 5.72, 5.84);
+  addWindowSegment(wallsGroup, 1.00, 2.50, 5.72, 5.84, 0.92, WALL_H, 2); // Ventana Dorm 1 (1.50 m CAD, respeta clóset Este)
+  addWall(wallsGroup, 2.50, 4.80, 5.72, 5.84);
+  addWindowSegment(wallsGroup, 4.80, 6.65, 5.72, 5.84, 0.92, WALL_H, 2); // Ventana Dorm 2 (1.85 m CAD)
+  addWall(wallsGroup, 6.65, 6.85, 5.72, 5.84);
+  addWindowSegment(wallsGroup, 6.85, 8.75, 5.72, 5.84, 0.92, WALL_H, 2); // Ventana Dorm 3 (1.90 m CAD)
+  addWall(wallsGroup, 8.75, 9.67, 5.72, 5.84);
   addCelosia(wallsGroup, 9.67, 11.97, 5.72, 5.84, 0.04, WALL_H);         // Celosía Aluminio Lavandería
   addWall(wallsGroup, 11.97, 12.15, 5.72, 5.84);
   addWindowSegment(wallsGroup, 12.15, 15.15, 5.72, 5.84, 0.04, WALL_H, 3); // Mampara Piso-Techo Sala

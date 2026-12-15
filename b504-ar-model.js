@@ -1000,15 +1000,15 @@ export function createB504DuplexModel(THREE) {
   addDoor(level1Group, 10.50, 1.45, 0.90, 0, -Math.PI * 0.48, 2.08, true); // Puerta Principal Cedro + palanca
 
   // Fachada Sur N1 (z = 7.05..7.17) con ventanas y mampara exactas
-  addWall(level1Group, 0.00, 0.55, 7.05, 7.17);
-  addWindowSegment(level1Group, 0.55, 3.25, 7.05, 7.17, 0.80, WALL_H, 2);   // Ventana Dorm 1
-  addWall(level1Group, 3.25, 4.45, 7.05, 7.17);
-  addWindowSegment(level1Group, 4.45, 6.45, 7.05, 7.17, 0.80, WALL_H, 2);   // Ventana Dorm 2
-  addWall(level1Group, 6.45, 7.15, 7.05, 7.17);
-  addWindowSegment(level1Group, 7.15, 9.15, 7.05, 7.17, 0.80, WALL_H, 2);   // Ventana Dorm 3
-  addWall(level1Group, 9.15, 10.15, 7.05, 7.17);
-  addWindowSegment(level1Group, 10.15, 11.45, 7.05, 7.17, 1.05, WALL_H, 2); // Ventana Cocina
-  addWall(level1Group, 11.45, 12.25, 7.05, 7.17);
+  addWall(level1Group, 0.00, 1.00, 7.05, 7.17);
+  addWindowSegment(level1Group, 1.00, 2.50, 7.05, 7.17, 0.80, WALL_H, 2);   // Ventana Dorm 1 (1.50 m CAD)
+  addWall(level1Group, 2.50, 4.80, 7.05, 7.17);
+  addWindowSegment(level1Group, 4.80, 6.65, 7.05, 7.17, 0.80, WALL_H, 2);   // Ventana Dorm 2 (1.85 m CAD)
+  addWall(level1Group, 6.65, 6.85, 7.05, 7.17);
+  addWindowSegment(level1Group, 6.85, 8.75, 7.05, 7.17, 0.80, WALL_H, 2);   // Ventana Dorm 3 (1.90 m CAD)
+  addWall(level1Group, 8.75, 9.90, 7.05, 7.17);
+  addWindowSegment(level1Group, 9.90, 11.70, 7.05, 7.17, 1.05, WALL_H, 2); // Ventana Cocina (1.80 m CAD)
+  addWall(level1Group, 11.70, 12.25, 7.05, 7.17);
   addWindowSegment(level1Group, 12.25, 15.05, 7.05, 7.17, 0.05, WALL_H, 3); // Mampara Sala-Comedor
   addWall(level1Group, 15.05, 15.38, 7.05, 7.17);
 
@@ -1385,7 +1385,7 @@ export function createB504DuplexModel(THREE) {
 
   // Mampara corrediza piso-techo Sala de Estar <-> Terraza (x = 12.34, z: 3.03..6.23) y Sur Sala Estar (z = 6.23, x: 12.34..15.23)
   addWindowSegment(level2Group, 12.34, 12.46, 3.03, 6.23, 0.04, WALL_H, 3);
-  addWindowSegment(level2Group, 12.34, 15.23, 6.23, 6.35, 0.04, WALL_H, 3);
+  addWindowSegment(level2Group, 12.34, 15.23, 6.23, 6.35, 0.60, WALL_H, 3);
 
   // Baranda cristal templado + pasamanos inox en Nivel 2 rodeando el hueco de escalera (x:13.33..15.23, z:1.45..3.25):
   // - Lado Norte (z=1.45, x=13.33..15.23) + Intersección en L en lado Oeste mitad Norte (x=13.33, z=1.45..2.35 sobre Tramo 1)

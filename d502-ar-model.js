@@ -778,15 +778,15 @@ export function createD502DuplexModel(THREE) {
   // Fachada Norte N1 (Sistema Nova)
   addWall(level1Group, 2.05, 2.55, 0.00, 0.15);
   addWindowSegment(level1Group, 2.55, 5.71, 0.00, 0.15, 0.04, WALL_H, 3); // Mampara Piso-Techo Sala
-  addWall(level1Group, 5.71, 5.95, 0.00, 0.15);
-  addWindowSegment(level1Group, 5.95, 8.00, 0.00, 0.15, 1.05, WALL_H, 2); // Ventana Cocina sobre Poza
-  addWall(level1Group, 8.00, 8.40, 0.00, 0.15);
-  addWindowSegment(level1Group, 8.40, 10.42, 0.00, 0.15, 0.92, WALL_H, 2); // Ventana Dorm 2
-  addWall(level1Group, 10.42, 10.90, 0.00, 0.15);
-  addWindowSegment(level1Group, 10.90, 12.88, 0.00, 0.15, 0.92, WALL_H, 2); // Ventana Dorm 3
-  addWall(level1Group, 12.88, 13.95, 0.00, 0.15); // Muro detrás clóset Oeste Dorm 1
-  addWindowSegment(level1Group, 13.95, 16.10, 0.00, 0.15, 0.92, WALL_H, 2); // Ventana Dorm Principal
-  addWall(level1Group, 16.10, 16.61, 0.00, 0.15);
+  addWall(level1Group, 5.71, 6.05, 0.00, 0.15);
+  addWindowSegment(level1Group, 6.05, 7.95, 0.00, 0.15, 1.05, WALL_H, 2); // Ventana Cocina sobre Poza (1.90 m CAD)
+  addWall(level1Group, 7.95, 9.05, 0.00, 0.15);
+  addWindowSegment(level1Group, 9.05, 10.55, 0.00, 0.15, 0.92, WALL_H, 2); // Ventana Dorm 2 (1.50 m CAD)
+  addWall(level1Group, 10.55, 10.75, 0.00, 0.15);
+  addWindowSegment(level1Group, 10.75, 11.90, 0.00, 0.15, 0.92, WALL_H, 2); // Ventana Dorm 3 (1.15 m CAD)
+  addWall(level1Group, 11.90, 13.80, 0.00, 0.15); // Muro sólido der Dorm 3 + detrás clóset Oeste Dorm 1
+  addWindowSegment(level1Group, 13.80, 15.30, 0.00, 0.15, 0.92, WALL_H, 2); // Ventana Dorm Principal (1.50 m CAD)
+  addWall(level1Group, 15.30, 16.61, 0.00, 0.15);
 
   // Tabiques interiores N1 + Puertas 90° (MEDIDAS CAD 1:1 EXACTAS: 2.09 + 0.55 + 0.12 + 2.02 + 0.12 + 1.00 = 5.90 m!)
   addWall(level1Group, 5.71, 5.83, 0.15, 2.14); // Cocina | Sala (vano puerta 2.14..3.00 = 0.86 m)

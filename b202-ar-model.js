@@ -839,15 +839,15 @@ export function createB202FlatModel(THREE) {
   addWall(wallsGroup, 4.05, 13.27, 5.86, 6.01);
 
   // Fachada Norte Cuerpo Principal (z = 0.84..0.96) — Sistema Nova sin parantes negros intermedios
-  addWall(wallsGroup, 2.35, 2.55, 0.84, 0.96);
-  addWindowSegment(wallsGroup, 2.55, 5.15, 0.84, 0.96, 0.92, WALL_H, 3); // Ventana Sala - Comedor
-  addWall(wallsGroup, 5.15, 5.65, 0.84, 0.96);
-  addWindowSegment(wallsGroup, 5.65, 7.15, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 2
-  addWall(wallsGroup, 7.15, 9.05, 0.84, 0.96);
-  addWindowSegment(wallsGroup, 9.05, 10.05, 0.84, 0.96, 1.55, WALL_H, 2); // Ventana alta Baño 1
-  addWall(wallsGroup, 10.05, 10.50, 0.84, 0.96);
-  addWindowSegment(wallsGroup, 10.50, 11.63, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 1
-  addWall(wallsGroup, 11.63, 13.27, 0.84, 0.96);
+  addWall(wallsGroup, 2.35, 2.85, 0.84, 0.96);
+  addWindowSegment(wallsGroup, 2.85, 5.25, 0.84, 0.96, 0.04, WALL_H, 3); // Mampara/Ventanal Sala - Comedor (2.40 m CAD)
+  addWall(wallsGroup, 5.25, 5.55, 0.84, 0.96);
+  addWindowSegment(wallsGroup, 5.55, 6.90, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 2 (1.35 m CAD)
+  addWall(wallsGroup, 6.90, 9.45, 0.84, 0.96);
+  addWindowSegment(wallsGroup, 9.45, 10.10, 0.84, 0.96, 1.55, WALL_H, 1); // Ventana alta Baño 1 (0.65 m CAD)
+  addWall(wallsGroup, 10.10, 10.45, 0.84, 0.96);
+  addWindowSegment(wallsGroup, 10.45, 11.85, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 1 (1.40 m CAD)
+  addWall(wallsGroup, 11.85, 13.27, 0.84, 0.96);
 
   // =========================================================================
   // 3. TABIQUES INTERIORES Y PUERTAS (100% ABIERTAS A 90°)
@@ -1095,7 +1095,8 @@ export function createB202FlatModel(THREE) {
   // 8B. ZÓCALOS OFICIALES MEMORIA MIAMI (100% PEGADOS A MURO, CERO CRUCES DE PUERTA)
   // =========================================================================
   // Sala - Comedor + Pasadizo hacia Dormitorios
-  addZocalo(wallsGroup, 2.35, 5.35, 0.96, 0.972, 0.07, mats.zocaloSPC);   // Norte Sala
+  addZocalo(wallsGroup, 2.35, 2.85, 0.96, 0.972, 0.07, mats.zocaloSPC);   // Norte Sala tramo Oeste (antes mampara)
+  addZocalo(wallsGroup, 5.25, 5.35, 0.96, 0.972, 0.07, mats.zocaloSPC);   // Norte Sala tramo Este (después mampara)
   addZocalo(wallsGroup, 2.35, 2.362, 0.96, 2.64, 0.07, mats.zocaloSPC);  // Oeste TV Sala
   addZocalo(wallsGroup, 5.338, 5.35, 0.96, 4.86, 0.07, mats.zocaloSPC);  // Este Sala (para en z=4.86, pasillo libre!)
   addZocalo(wallsGroup, 2.35, 3.15, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala Oeste puerta principal

@@ -636,18 +636,18 @@ export function createC501DuplexModel(THREE) {
   addWall(level1Group, 5.86, 6.01, 0.85, 2.35);
   // Sur Alacena: sólido 3.37..5.17 + ventana 5.17..5.86
   addWall(level1Group, 3.37, 5.17, 2.23, 2.35);
-  addWindowSegment(level1Group, 5.17, 5.86, 2.23, 2.35, 1.10, WALL_H, 1);
+  addWall(level1Group, 5.17, 5.86, 2.23, 2.35);
 
   // Muro Este principal (x: 5.05..5.17, z: 2.35..13.43) con mampara y ventanas CAD exactas
   addWindowSegment(level1Group, 5.05, 5.17, 2.35, 2.95, WALL_H, WALL_H, 1); // pilastra norte Sala -> solid
   addWindowSegment(level1Group, 5.05, 5.17, 2.95, 5.35, 0.05, WALL_H, 3);    // Mampara Sala-Comedor
-  addWall(level1Group, 5.05, 5.17, 5.35, 6.20);
-  addWindowSegment(level1Group, 5.05, 5.17, 6.20, 7.34, 0.95, WALL_H, 2);    // Ventana Estudio
-  addWall(level1Group, 5.05, 5.17, 7.34, 8.91);
-  addWindowSegment(level1Group, 5.05, 5.17, 8.91, 9.60, 1.55, WALL_H, 1);    // Ventana alta Baño 1
-  addWall(level1Group, 5.05, 5.17, 9.60, 10.33);
-  addWindowSegment(level1Group, 5.05, 5.17, 10.33, 12.10, 0.80, WALL_H, 2);  // Ventana Dorm Principal
-  addWall(level1Group, 5.05, 5.17, 12.10, 13.43);
+  addWall(level1Group, 5.05, 5.17, 5.35, 6.00);
+  addWindowSegment(level1Group, 5.05, 5.17, 6.00, 7.25, 0.95, WALL_H, 2);    // Ventana Estudio (1.25 m CAD)
+  addWall(level1Group, 5.05, 5.17, 7.25, 8.91);
+  addWindowSegment(level1Group, 5.05, 5.17, 8.91, 9.51, 1.55, WALL_H, 1);    // Ventana alta Baño 1 (0.60 m CAD)
+  addWall(level1Group, 5.05, 5.17, 9.51, 10.55);
+  addWindowSegment(level1Group, 5.05, 5.17, 10.55, 12.40, 0.80, WALL_H, 2);  // Ventana Dorm Principal (1.85 m CAD)
+  addWall(level1Group, 5.05, 5.17, 12.40, 13.43);
 
   // Muro Sur exterior (z: 13.28..13.43)
   addWall(level1Group, 0.00, 5.17, 13.28, 13.43);
@@ -1362,10 +1362,8 @@ export function createC501DuplexModel(THREE) {
   addWall(level2Group, 0.15, 1.17, 5.35, 5.47, WALL_H); // Pilar oeste escalera
   addWindowSegment(level2Group, 1.17, 5.05, 5.35, 5.47, 0.02, WALL_H, 4);
 
-  // Muro Este Sala Estar (con ventana) + Ducto + Baño Vis + Área Verde Sur (H=1.80)
-  addWall(level2Group, 5.05, 5.17, 5.35, 5.75, WALL_H);
-  addWindowSegment(level2Group, 5.05, 5.17, 5.75, 7.46, 0.85, WALL_H, 2);
-  addWall(level2Group, 5.05, 5.17, 7.46, 8.91, WALL_H);
+  // Muro Este Sala Estar sólido (sin ventana inexistente en CAD) + Ducto + Baño Vis + Área Verde Sur (H=1.80)
+  addWall(level2Group, 5.05, 5.17, 5.35, 8.91, WALL_H);
   addWindowSegment(level2Group, 5.05, 5.17, 8.91, 9.60, 1.55, WALL_H, 1);
   addWall(level2Group, 5.05, 5.17, 9.60, 10.33, WALL_H);
   addWall(level2Group, 5.05, 5.17, 10.33, 13.43, 1.80); // MURO H=1.80 CAD

@@ -378,6 +378,19 @@ export function createD101FlatModel(THREE) {
     }
   }
 
+  function addCelosia(parent, x0, x1, z0, z1, y0 = 0.04, y1 = WALL_H) {
+    const cz = (z0 + z1) * 0.5;
+    addBox(parent, x0, x0 + 0.04, y0, y1, z0, z1, mats.darkFrame);
+    addBox(parent, x1 - 0.04, x1, y0, y1, z0, z1, mats.darkFrame);
+    addBox(parent, x0, x1, y0, y0 + 0.04, z0, z1, mats.darkFrame);
+    addBox(parent, x0, x1, y1 - 0.04, y1, z0, z1, mats.darkFrame);
+    const slats = 18;
+    for (let i = 1; i < slats; i++) {
+      const sy = y0 + ((y1 - y0) * i) / slats;
+      addBox(parent, x0 + 0.04, x1 - 0.04, sy - 0.018, sy + 0.018, cz - 0.035, cz + 0.035, mats.darkFrame);
+    }
+  }
+
   function addWallTilePanel(parent, x0, x1, y0, y1, z0, z1, mat, tileW = 0.81, tileH = 0.856) {
     const w = Math.max(0.005, x1 - x0);
     const h = Math.max(0.005, y1 - y0);
@@ -821,9 +834,10 @@ export function createD101FlatModel(THREE) {
   addWall(wallsGroup, 0.15, 0.30, 2.14, 2.26);
   addWindowSegment(wallsGroup, 0.30, 3.34, 2.14, 2.26, 0.04, WALL_H, 3); // Mampara Piso-Techo Dorm 1 (3.19 m libre CAD)
   addWall(wallsGroup, 3.34, 4.65, 2.14, 2.26);                           // Muro detrás clósets espalda-espalda (0.55+0.12+0.55)
-  addWindowSegment(wallsGroup, 4.65, 7.26, 2.14, 2.26, 0.85, WALL_H, 2); // Ventana Sistema Nova Dorm 2
-  addWall(wallsGroup, 7.26, 7.38, 2.14, 2.26);
-  addWindowSegment(wallsGroup, 7.38, 9.68, 2.14, 2.26, 0.92, WALL_H, 2); // Ventana ventilación Cocina-Lav
+  addWall(wallsGroup, 4.65, 5.45, 2.14, 2.26);                           // Muro sólido izq Dorm 2 (1:1 acotado)
+  addWindowSegment(wallsGroup, 5.45, 6.80, 2.14, 2.26, 0.85, WALL_H, 2); // Ventana exacta 1.35 m Dorm 2
+  addWall(wallsGroup, 6.80, 7.38, 2.14, 2.26);                           // Mocheta der Dorm 2 + divisor Cocina
+  addCelosia(wallsGroup, 7.38, 9.68, 2.14, 2.26, 0.04, WALL_H);          // Celosía Aluminio Negro Lavandería piso a techo
   addWall(wallsGroup, 9.68, 9.80, 2.14, 2.26);
   addWindowSegment(wallsGroup, 9.80, 12.15, 2.14, 2.26, 0.04, WALL_H, 3); // Mampara Piso-Techo Sala
   addWall(wallsGroup, 12.15, 12.27, 2.14, 2.50);                          // Quiebre hall ingreso
