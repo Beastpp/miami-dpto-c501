@@ -646,8 +646,8 @@ export function createC501DuplexModel(THREE) {
   addWall(level1Group, 5.05, 5.17, 7.25, 8.91);
   addWindowSegment(level1Group, 5.05, 5.17, 8.91, 9.51, 1.55, WALL_H, 1);    // Ventana alta Baño 1 (0.60 m CAD)
   addWall(level1Group, 5.05, 5.17, 9.51, 10.55);
-  addWindowSegment(level1Group, 5.05, 5.17, 10.55, 12.40, 0.80, WALL_H, 2);  // Ventana Dorm Principal (1.85 m CAD)
-  addWall(level1Group, 5.05, 5.17, 12.40, 13.43);
+  addWindowSegment(level1Group, 5.05, 5.17, 10.55, 12.00, 0.80, WALL_H, 2);  // Ventana Dorm Principal (termina antes tabique clóset)
+  addWall(level1Group, 5.05, 5.17, 12.00, 13.43);
 
   // Muro Sur exterior (z: 13.28..13.43)
   addWall(level1Group, 0.00, 5.17, 13.28, 13.43);
@@ -678,8 +678,9 @@ export function createC501DuplexModel(THREE) {
   // Puerta Baño 1: bisagra sur (2.17, 10.21), cerrada hacia -Z (PI/2), abre hacia NE (-0.98)
   addDoor(level1Group, 2.17, 10.21, 0.75, Math.PI / 2, -0.98);
 
-  // Dormitorio Principal acceso norte
+  // Dormitorio Principal acceso norte + tabique clóset Este
   addWall(level1Group, 0.15, 1.10, 8.85, 8.97);
+  addWall(level1Group, 4.45, 5.05, 12.00, 12.12); // Tabique 0.12 m costado Norte clóset Este Dorm Principal
   // Puerta Dorm 1: bisagra oeste (1.10, 8.97), cerrada hacia +X (0), abre hacia SE (-0.98)
   addDoor(level1Group, 1.10, 8.97, 0.94, 0, -0.98);
 
@@ -1423,7 +1424,8 @@ export function createC501DuplexModel(THREE) {
   addZocalo(level1Group, 2.038, 2.05, 5.35, 6.45, 0.07, mats.zocaloSPC);   // Oeste tabique Estudio (antes puerta)
   addZocalo(level1Group, 2.038, 2.05, 8.22, 9.45, 0.07, mats.zocaloSPC);   // Tramo sólido entre puertas B-2 y B-1 (CERO cruce de vanos)
   addZocalo(level1Group, 2.17, 5.05, 10.33, 10.342, 0.07, mats.zocaloSPC); // Norte Dorm 1
-  addZocalo(level1Group, 5.038, 5.05, 10.33, 12.12, 0.07, mats.zocaloSPC); // Este Dorm 1 (hasta clóset Este)
+  addZocalo(level1Group, 5.038, 5.05, 10.33, 12.00, 0.07, mats.zocaloSPC); // Este Dorm 1 (hasta tabique clóset Este)
+  addZocalo(level1Group, 4.45, 5.038, 11.988, 12.00, 0.07, mats.zocaloSPC); // Norte tabique clóset Este Dorm 1
   addZocalo(level1Group, 0.75, 4.45, 13.268, 13.28, 0.07, mats.zocaloSPC); // Sur Dorm 1 (entre clóset W y clóset E)
   // N1 Cerámico Marfil (h = 0.10 m) Alacena (Baños 1 y 2 ya llevan enchape 30×60 piso-techo sin zócalo sobrepuesto)
   addZocalo(level1Group, 3.52, 5.86, 0.85, 0.862, 0.10, mats.zocaloMarfil);

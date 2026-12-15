@@ -984,9 +984,9 @@ export function createB204FlatModel(THREE) {
   // =========================================================================
   // 3. TABIQUES INTERIORES Y PUERTAS (100% ABIERTAS A 90°)
   // =========================================================================
-  // Baño Principal (B-P)
+  // Baño Principal (B-P) + tabique clóset Norte Dorm 1
   addWall(wallsGroup, 0.15, 2.58, 1.48, 1.60);
-  addWall(wallsGroup, 2.48, 2.58, 0.98, 1.60);
+  addWall(wallsGroup, 2.48, 2.58, 0.98, 2.16);
   addDoor(wallsGroup, 2.48, 0.19, 0.78, Math.PI);
 
   // Puerta de acceso a Dormitorio Principal (en pasillo Norte, offset libre de zócalo)
@@ -999,9 +999,9 @@ export function createB204FlatModel(THREE) {
   addWall(wallsGroup, 4.23, 5.02, 1.45, 1.57);
   addWall(wallsGroup, 4.90, 5.02, 1.05, 1.57);
   addWall(wallsGroup, 4.90, 6.15, 1.25, 1.37);
-  addWall(wallsGroup, 3.45, 6.15, 2.85, 2.97);
+  addWall(wallsGroup, 3.35, 6.15, 2.85, 2.97);
   addWall(wallsGroup, 3.57, 4.28, 2.28, 2.85);
-  addWall(wallsGroup, 6.03, 6.15, 2.08, 2.97);
+  addWall(wallsGroup, 6.03, 6.15, 2.08, 3.52); // Incluye tabique 0.12 m costado Este clóset Dorm 2
   addDoor(wallsGroup, 6.03, 1.39, 0.70, Math.PI);
 
   // Dormitorios 2 y 3 (tabiques + puertas 90°)
@@ -1010,8 +1010,8 @@ export function createB204FlatModel(THREE) {
   addDoor(wallsGroup, 6.69, 2.28, 0.80, -Math.PI / 2);
   addDoor(wallsGroup, 6.89, 2.28, 0.80, -Math.PI / 2);
 
-  // Baño de Visita (B-V) + Ducto Cocina
-  addWall(wallsGroup, 7.55, 7.67, 1.25, 2.62);
+  // Baño de Visita (B-V) + Ducto Cocina + tabique clóset Oeste Dorm 3
+  addWall(wallsGroup, 7.55, 7.67, 1.25, 3.18);
   addWall(wallsGroup, 7.55, 8.02, 1.25, 1.37);
   addWall(wallsGroup, 8.74, 9.67, 1.25, 1.37);
   addDoor(wallsGroup, 8.72, 1.39, 0.70, -Math.PI / 2);
@@ -1104,8 +1104,8 @@ export function createB204FlatModel(THREE) {
   }
   addClosetMIAMI(furnitureGroup, 0.15, 2.48, 1.60, 2.16, "+Z", 4, 2.30); // Clóset Norte Dorm 1
   addClosetMIAMI(furnitureGroup, 3.35, 3.95, 2.97, 5.72, "-X", 4, 2.30); // Clóset Este Dorm 1
-  addClosetMIAMI(furnitureGroup, 4.07, 6.08, 2.97, 3.52, "+Z", 4, 2.30); // Clóset Dorm 2
-  addClosetMIAMI(furnitureGroup, 7.56, 9.55, 2.62, 3.18, "+Z", 4, 2.30); // Clóset Dorm 3
+  addClosetMIAMI(furnitureGroup, 4.07, 6.03, 2.97, 3.52, "+Z", 4, 2.30); // Clóset Dorm 2
+  addClosetMIAMI(furnitureGroup, 7.67, 9.55, 2.62, 3.18, "+Z", 4, 2.30); // Clóset Dorm 3
 
   // =========================================================================
   // 5. BAÑOS (ENCHAPE CERÁMICO BLANCO 30x60 + SARDINEL + DOBLE MAMPARA + ESPEJOS LED)
@@ -1307,11 +1307,11 @@ export function createB204FlatModel(THREE) {
   addZocalo(wallsGroup, 3.45, 4.35, 1.238, 1.25, 0.07, mats.zocaloSPC);    // Norte B-2 tramo Oeste
   addZocalo(wallsGroup, 5.02, 6.15, 1.238, 1.25, 0.07, mats.zocaloSPC);    // Norte B-2 tramo Este
   addZocalo(wallsGroup, 3.438, 3.45, 1.25, 2.97, 0.07, mats.zocaloSPC);    // Oeste B-2 (pasillo Dorm 1)
-  addZocalo(wallsGroup, 6.15, 6.162, 2.08, 2.97, 0.07, mats.zocaloSPC);    // Este B-2 (solo tramo sólido sur de puerta)
+  addZocalo(wallsGroup, 6.15, 6.162, 2.08, 3.52, 0.07, mats.zocaloSPC);    // Este B-2 + tabique clóset Dorm 2
   // Caras exteriores B-V y Ducto Cocina hacia pasillo (respetando 100% vano puerta B-V 8.02..8.74)
   addZocalo(wallsGroup, 7.55, 8.02, 1.238, 1.25, 0.07, mats.zocaloSPC);    // Norte B-V jamba Oeste
   addZocalo(wallsGroup, 8.74, 10.35, 1.238, 1.25, 0.07, mats.zocaloSPC);   // Norte B-V + Ducto Cocina
-  addZocalo(wallsGroup, 7.538, 7.55, 1.25, 2.62, 0.07, mats.zocaloSPC);    // Oeste B-V (hall dormitorios)
+  addZocalo(wallsGroup, 7.538, 7.55, 1.25, 3.18, 0.07, mats.zocaloSPC);    // Oeste B-V + tabique clóset Dorm 3
   // Dormitorio 1 (SPC h = 7 cm — respeta clóset Norte y clóset Este x=3.35..3.95)
   addZocalo(wallsGroup, 0.15, 0.162, 2.16, 5.72, 0.07, mats.zocaloSPC);    // Oeste Dorm 1
   addZocalo(wallsGroup, 0.15, 3.35, 5.708, 5.72, 0.07, mats.zocaloSPC);    // Sur Dorm 1 (hasta clóset Este)

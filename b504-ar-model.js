@@ -1015,7 +1015,7 @@ export function createB504DuplexModel(THREE) {
   // Tabiques interiores Nivel 1
   // 1) Baño 1 + Ducto 1 + acceso suite Dorm 1
   addWall(level1Group, 0.15, 2.62, 3.13, 3.25); // Sur Baño 1
-  addWall(level1Group, 2.50, 2.62, 2.25, 3.25); // Este Baño 1 (tramo sur)
+  addWall(level1Group, 2.50, 2.62, 2.25, 3.81); // Este Baño 1 + tabique 0.12 m costado Este clóset Dorm 1
   addDoor(level1Group, 2.50, 1.49, 0.78, -Math.PI / 2, -Math.PI * 0.48); // Puerta Baño 1 abre hacia adentro (libre de enchape norte)
   // Ducto sanitario 1 (extremo oeste Baño 1 — cap limpio sin z-fighting)
   addWall(level1Group, 0.15, 0.58, 2.45, 3.13, WALL_H);
@@ -1028,7 +1028,7 @@ export function createB504DuplexModel(THREE) {
 
   // 2) Baño 2 + Ducto 2 (SW de Baño 2; muro Este en x=5.75..5.87 dejando 0.86 m libre exacto para puerta Dorm 2)
   addWall(level1Group, 4.07, 4.98, 2.45, 2.57); // Norte Baño 2 (tramo oeste)
-  addWall(level1Group, 5.75, 5.87, 2.45, 4.10); // Este Baño 2 (alineado con fin clóset Dorm 2)
+  addWall(level1Group, 5.75, 5.87, 2.45, 4.66); // Este Baño 2 + tabique 0.12 m costado Este clóset Dorm 2
   addWall(level1Group, 4.07, 5.87, 3.98, 4.10); // Sur Baño 2
   addDoor(level1Group, 5.71, 2.57, 0.72, Math.PI, Math.PI * 0.48); // Puerta Baño 2 abre hacia adentro (libre de enchape este)
   // Ducto 2 (SW de Baño 2 — cap limpio sin z-fighting)
@@ -1042,7 +1042,7 @@ export function createB504DuplexModel(THREE) {
   addDoor(level1Group, 6.885, 4.10, 0.84, -Math.PI / 2, 0);
 
   // 4) Baño Visita N1 (1.78 m interior CAD: x=7.83..9.61) + Ducto 3
-  addWall(level1Group, 7.71, 7.83, 2.45, 4.10); // Oeste Baño Visita (deja 0.86 m libre exacto para Dorm 3)
+  addWall(level1Group, 7.71, 7.83, 2.45, 4.66); // Oeste Baño Visita + tabique 0.12 m costado Oeste clóset Dorm 3
   addWall(level1Group, 7.71, 8.05, 2.45, 2.57); // Norte Baño Visita (jamba)
   addWall(level1Group, 8.85, 9.67, 2.45, 2.57); // Norte Baño Visita (tramo este)
   addWall(level1Group, 7.71, 9.67, 3.98, 4.10); // Sur Baño Visita
@@ -1177,13 +1177,13 @@ export function createB504DuplexModel(THREE) {
   addDetailedToilet(level1Group, 5.02, 3.66, Math.PI);
   addDetailedVanity(level1Group, 5.44, 3.72, 0.52, Math.PI);
 
-  // Dormitorio 2: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=4.09..5.85 -> 0.88 m paso libre) + Cama Plaza y Media
-  addClosetMIAMI(level1Group, 4.09, 5.85, 4.12, 4.66, "+Z", 3, 2.24);
+  // Dormitorio 2: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=4.07..5.75) + Cama Plaza y Media
+  addClosetMIAMI(level1Group, 4.07, 5.75, 4.10, 4.66, "+Z", 3, 2.24);
   addBox(level1Group, 4.55, 6.65, 0.015, 0.03, 5.30, 6.88, mats.rug);
   addDetailedBed(level1Group, 5.66, 6.18, 1.05, 1.90, Math.PI / 2, "right"); // Plaza y media, cabecera al Este
 
-  // Dormitorio 3: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=7.73..9.53 -> 0.88 m paso libre) + Cama Plaza y Media
-  addClosetMIAMI(level1Group, 7.73, 9.53, 4.12, 4.66, "+Z", 3, 2.24);
+  // Dormitorio 3: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=7.83..9.55) + Cama Plaza y Media
+  addClosetMIAMI(level1Group, 7.83, 9.55, 4.10, 4.66, "+Z", 3, 2.24);
   addBox(level1Group, 6.95, 9.05, 0.015, 0.03, 5.30, 6.88, mats.rug);
   addDetailedBed(level1Group, 7.92, 6.18, 1.05, 1.90, -Math.PI / 2, "left"); // Plaza y media, cabecera al Oeste
 
@@ -1299,10 +1299,10 @@ export function createB504DuplexModel(THREE) {
   addZocalo(level1Group, 4.07, 10.50, 1.45, 1.462, 0.07, mats.zocaloSPC);  // Norte Pasillo
   // Caras exteriores B-2 y B-V hacia pasillo (respetando 100% vanos de puertas)
   addZocalo(level1Group, 4.07, 4.98, 2.438, 2.45, 0.07, mats.zocaloSPC);   // Norte Baño 2 (tramo sólido oeste puerta)
-  addZocalo(level1Group, 5.87, 5.882, 2.45, 4.10, 0.07, mats.zocaloSPC);   // Este Baño 2 (hall dormitorios)
+  addZocalo(level1Group, 5.87, 5.882, 2.45, 4.66, 0.07, mats.zocaloSPC);   // Este Baño 2 + tabique clóset Dorm 2
   addZocalo(level1Group, 7.71, 8.05, 2.438, 2.45, 0.07, mats.zocaloSPC);   // Norte Baño Visita (jamba oeste)
   addZocalo(level1Group, 8.85, 9.67, 2.438, 2.45, 0.07, mats.zocaloSPC);   // Norte Baño Visita (tramo este)
-  addZocalo(level1Group, 7.698, 7.71, 2.45, 4.10, 0.07, mats.zocaloSPC);   // Oeste Baño Visita (hall dormitorios)
+  addZocalo(level1Group, 7.698, 7.71, 2.45, 4.66, 0.07, mats.zocaloSPC);   // Oeste Baño Visita + tabique clóset Dorm 3
   addZocalo(level1Group, 0.15, 0.162, 3.81, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 1 (desde fin clóset Norte)
   addZocalo(level1Group, 0.15, 3.35, 7.038, 7.05, 0.07, mats.zocaloSPC);   // Sur Dorm 1 (hasta clóset Este)
   addZocalo(level1Group, 4.07, 4.082, 4.68, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 2

@@ -846,18 +846,17 @@ export function createB202FlatModel(THREE) {
   addWall(wallsGroup, 6.90, 9.45, 0.84, 0.96);
   addWindowSegment(wallsGroup, 9.45, 10.10, 0.84, 0.96, 1.55, WALL_H, 1); // Ventana alta Baño 1 (0.65 m CAD)
   addWall(wallsGroup, 10.10, 10.45, 0.84, 0.96);
-  addWindowSegment(wallsGroup, 10.45, 11.85, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 1 (1.40 m CAD)
-  addWall(wallsGroup, 11.85, 13.27, 0.84, 0.96);
+  addWindowSegment(wallsGroup, 10.45, 11.63, 0.84, 0.96, 0.92, WALL_H, 2); // Ventana Dorm 1 (1.18 m, termina en tabique clóset x=11.63)
+  addWall(wallsGroup, 11.63, 13.27, 0.84, 0.96);
 
   // =========================================================================
   // 3. TABIQUES INTERIORES Y PUERTAS (100% ABIERTAS A 90°)
   // =========================================================================
   // Sin muro ni barra alta entre Kitchenette y Sala: la U baja de muebles queda abierta hacia la Sala
 
-  // Tabique Sala | Dorm 2 (termina en z = 4.86 para dejar abierto el pasadizo de 1.00 m!) + Tabique 0.12 clóset Dorm 2
+  // Tabique Sala | Dorm 2 (termina en z = 4.86 para dejar abierto el pasadizo de 1.00 m!)
   addWall(wallsGroup, 5.35, 5.47, 0.96, 4.86);
   addWall(wallsGroup, 5.47, 6.52, 4.74, 4.86);
-  addWall(wallsGroup, 6.52, 6.64, 4.14, 4.86);          // Tabique 0.12 m costado Este clóset Dorm 2
   addDoor(wallsGroup, 7.30, 4.74, 0.68, Math.PI / 2);   // Puerta Dorm 2 abre 90° Norte pegada a muro Este
 
   // Tabique Dorm 2 | B-2 & Ducto + Ducto Norte B-2
@@ -1101,7 +1100,7 @@ export function createB202FlatModel(THREE) {
   addZocalo(wallsGroup, 5.338, 5.35, 0.96, 4.86, 0.07, mats.zocaloSPC);  // Este Sala (para en z=4.86, pasillo libre!)
   addZocalo(wallsGroup, 2.35, 3.15, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala Oeste puerta principal
   addZocalo(wallsGroup, 4.05, 8.91, 5.848, 5.86, 0.07, mats.zocaloSPC);  // Sur Sala + Pasadizo hasta puerta Suite
-  addZocalo(wallsGroup, 5.35, 6.64, 4.86, 4.872, 0.07, mats.zocaloSPC);  // Pasillo Norte bajo clóset Dorm 2 (para antes puerta)
+  addZocalo(wallsGroup, 5.35, 6.52, 4.86, 4.872, 0.07, mats.zocaloSPC);  // Pasillo Norte bajo clóset Dorm 2 (para antes puerta)
   addZocalo(wallsGroup, 7.46, 7.472, 4.29, 4.86, 0.07, mats.zocaloSPC);  // Pasillo entrada B-2 Oeste
   addZocalo(wallsGroup, 8.20, 8.79, 4.29, 4.302, 0.07, mats.zocaloSPC);  // Pasillo Norte bajo B-2 (para antes puerta B-2)
   addZocalo(wallsGroup, 8.778, 8.79, 4.29, 5.02, 0.07, mats.zocaloSPC);  // Pasillo entrada B-2 Este hasta jamba z=5.02
@@ -1110,7 +1109,6 @@ export function createB202FlatModel(THREE) {
   addZocalo(wallsGroup, 5.47, 7.34, 0.96, 0.972, 0.07, mats.zocaloSPC);  // Norte Dorm 2
   addZocalo(wallsGroup, 5.47, 5.482, 0.96, 4.14, 0.07, mats.zocaloSPC);  // Oeste Dorm 2
   addZocalo(wallsGroup, 7.328, 7.34, 0.96, 4.74, 0.07, mats.zocaloSPC);  // Este Dorm 2
-  addZocalo(wallsGroup, 6.64, 6.652, 4.14, 4.74, 0.07, mats.zocaloSPC);  // Cara Este tabique clóset Dorm 2
 
   // Suite Dormitorio Principal
   addZocalo(wallsGroup, 8.79, 8.91, 5.02, 5.032, 0.07, mats.zocaloSPC);  // Punta Sur tabique B-2|B-P frente puerta Suite

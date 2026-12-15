@@ -855,6 +855,7 @@ export function createD101FlatModel(THREE) {
 
   // Baño Principal (B-P: x = 0.15..3.52 [3.37 m], z = 7.10..8.40 [1.30 m]) + Ducto NE exacto (x=2.75..3.64, z=6.50..7.10)
   addWall(wallsGroup, 0.15, 1.95, 6.98, 7.10); // Muro Norte B-P (0.12 m exactos detrás clóset Sur 0.55 m)
+  addWall(wallsGroup, 1.95, 2.07, 6.43, 7.10); // Tabique 0.12 m costado Este clóset Sur Dorm 1 / jamba puerta B-P
   addWall(wallsGroup, 2.75, 3.64, 6.50, 7.10); // Ducto NE B-P (compacto 0.60 m -> deja 0.93 m de paso libre al Dorm 1!)
   addWall(wallsGroup, 3.52, 3.64, 7.10, 8.40); // Muro Este B-P (0.12 m -> Hall 3.64..5.36 = 1.72 m exactos!)
   addDoor(wallsGroup, 2.73, 6.96, 0.76, Math.PI / 2);  // Puerta B-P abierta 90° hacia Norte pegada al ducto
@@ -1078,6 +1079,7 @@ export function createD101FlatModel(THREE) {
   addZocalo(wallsGroup, 3.64, 3.652, 6.50, 8.40, 0.07, mats.zocaloSPC);    // Exterior Este B-P + Ducto hacia Hall
   // Dormitorio 1 (SPC h = 7 cm — respeta clóset Sur y Este)
   addZocalo(wallsGroup, 0.15, 0.162, 2.26, 6.43, 0.07, mats.zocaloSPC);    // Oeste Dorm 1
+  addZocalo(wallsGroup, 2.07, 2.082, 6.43, 7.10, 0.07, mats.zocaloSPC);    // Cara Este tabique clóset Sur Dorm 1
   addZocalo(wallsGroup, 3.34, 4.46, 5.57, 5.582, 0.07, mats.zocaloSPC);    // Retorno Sur continuo clóset Este Dorm 1 hasta espina puerta
   // Dormitorio 2 (SPC h = 7 cm — respeta clóset Oeste y SE)
   addZocalo(wallsGroup, 7.248, 7.26, 2.26, 5.03, 0.07, mats.zocaloSPC);    // Este Dorm 2 (hasta clóset SE)

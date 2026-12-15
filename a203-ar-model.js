@@ -821,7 +821,8 @@ export function createA203FlatModel(THREE) {
 
   // Norte Clóset Dorm 1 (Oeste hasta Ducto) + Sur Baño 1 (con vano puerta 4.28..5.08)
   addWall(wallsGroup, 0.00, 1.98, 1.63, 1.78);
-  addWall(wallsGroup, 1.98, 4.28, 1.63, 1.78);
+  addWall(wallsGroup, 1.98, 4.30, 1.63, 1.78);
+  addWall(wallsGroup, 4.18, 4.30, 1.78, 2.48); // Tabique 0.12 m costado Este clóset Dorm 1
   addDoor(wallsGroup, 5.05, 1.74, 0.72, Math.PI / 2); // Puerta B-P abre 90° Norte pegada muro Este
 
   // Muro Oeste exterior continuo (x = 0.00..0.15) con Puerta Principal Cedro + palanca (z = 12.00..12.90)
@@ -850,14 +851,15 @@ export function createA203FlatModel(THREE) {
   // =========================================================================
   // 3. TABIQUES INTERIORES Y PUERTAS (100% ABIERTAS A 90°, CERO CHOQUES)
   // =========================================================================
-  // Divisor Dorm 1 | Dorm 2 (pasillo Oeste 1.00 m libre en x = 0.15..1.15)
-  addWall(wallsGroup, 1.15, 5.08, 5.18, 5.30);
-  addWall(wallsGroup, 1.15, 1.27, 5.30, 7.10);          // Muro Oeste Dorm 2 / Este Pasillo Dorm 1
+  // Divisor Dorm 1 | Dorm 2 (pasillo Oeste libre x = 0.15..1.07 + tabique T invertida ┴)
+  addWall(wallsGroup, 1.29, 5.08, 5.18, 5.30);
+  addWall(wallsGroup, 1.29, 1.41, 5.30, 7.00);          // Tabique vertical Oeste Dorm 2 detrás clóset
+  addWall(wallsGroup, 1.07, 2.01, 7.00, 7.12);          // Barra T invertida: mocheta Oeste + cierre Sur clóset Dorm 2
   addDoor(wallsGroup, 0.17, 7.08, 0.90, Math.PI / 2);   // Puerta ingreso Suite Dorm 1 abre 90° Norte pegada muro Oeste
 
   // Divisor Dorm 2 | Baño 2 + puerta Dorm 2 + caja B-2
-  addWall(wallsGroup, 1.88, 5.08, 7.89, 8.01);          // Muro Norte B-2 / Sur Dorm 2 (deja acceso Dorm 2 x=1.15..1.88)
-  addDoor(wallsGroup, 1.88, 7.86, 0.72, 0);             // Puerta Dorm 2 abre 90° Este pegada muro Sur Dorm 2
+  addWall(wallsGroup, 1.76, 5.08, 7.89, 8.01);          // Muro Norte B-2 / Sur Dorm 2 (alinea a muro Oeste B-2 1.76..1.88)
+  addDoor(wallsGroup, 2.01, 7.84, 0.76, 0);             // Puerta Dorm 2 alineada a tip Este tabique T, abre 90° Este
   addWall(wallsGroup, 1.76, 1.88, 8.75, 9.43);          // Muro Oeste B-2 tramo Sur (vano puerta 8.01..8.75)
   addDoor(wallsGroup, 1.90, 8.04, 0.70, 0);             // Puerta B-2 abre 90° Este pegada muro Norte B-2
 
@@ -917,8 +919,8 @@ export function createA203FlatModel(THREE) {
     }
   }
 
-  addClosetMIAMI(furnitureGroup, 0.15, 4.22, 1.78, 2.38, "+Z", 7, 2.30); // Clóset Norte Dorm 1 (7 puertas, 4.07 m)
-  addClosetMIAMI(furnitureGroup, 1.27, 1.87, 5.30, 7.10, "+X", 3, 2.30); // Clóset Oeste Dorm 2 (3 puertas, 1.80 m)
+  addClosetMIAMI(furnitureGroup, 0.15, 4.18, 1.78, 2.38, "+Z", 7, 2.30); // Clóset Norte Dorm 1 (7 puertas)
+  addClosetMIAMI(furnitureGroup, 1.41, 2.01, 5.30, 7.00, "+X", 3, 2.30); // Clóset Oeste Dorm 2 (3 puertas)
 
   // =========================================================================
   // 5. BAÑOS COMPLETOS (30×60 BLANCO + SARDINEL + DOBLE MAMPARA + LED)
@@ -1072,23 +1074,27 @@ export function createA203FlatModel(THREE) {
   // =========================================================================
   // Dormitorio 1
   addZocalo(wallsGroup, 0.151, 0.165, 2.38, 6.16, 0.07, mats.zocaloSPC);   // Oeste Dorm 1 (desde clóset Norte hasta hoja puerta abierta 90°)
-  addZocalo(wallsGroup, 4.22, 4.28, 1.781, 1.795, 0.07, mats.zocaloSPC);   // Jamba Norte Dorm 1 entre clóset y vano Baño 1
+  addZocalo(wallsGroup, 4.301, 4.315, 1.78, 2.495, 0.07, mats.zocaloSPC);  // Cara Este tabique clóset Dorm 1
+  addZocalo(wallsGroup, 4.18, 4.301, 2.481, 2.495, 0.07, mats.zocaloSPC);  // Remate Sur tabique clóset Dorm 1
+  addZocalo(wallsGroup, 4.165, 4.179, 2.38, 2.495, 0.07, mats.zocaloSPC);  // Cara Oeste saliente tabique clóset Dorm 1
   addZocalo(wallsGroup, 5.065, 5.079, 1.78, 5.18, 0.07, mats.zocaloSPC);   // Este Dorm 1 completo (incluye nicho ingreso B-P y bajo ventana)
-  addZocalo(wallsGroup, 1.15, 5.065, 5.165, 5.179, 0.07, mats.zocaloSPC);  // Sur Dorm 1 (muro divisor con Dorm 2; paso Oeste 0.15..1.15 libre)
+  addZocalo(wallsGroup, 1.29, 5.065, 5.165, 5.179, 0.07, mats.zocaloSPC);  // Sur Dorm 1 (muro divisor con Dorm 2; paso Oeste 0.15..1.29 libre)
 
-  // Pasillo Oeste + Acceso Dorm 2 + Caja B-2 / Cocina
+  // Pasillo Oeste + Acceso Dorm 2 (tabique T invertida ┴) + Caja B-2 / Cocina
   addZocalo(wallsGroup, 0.151, 0.165, 7.10, 12.00, 0.07, mats.zocaloSPC);  // Oeste Pasillo (sur de puerta Dorm 1 hasta puerta Cedro)
-  addZocalo(wallsGroup, 1.135, 1.149, 5.18, 7.115, 0.07, mats.zocaloSPC);  // Este Pasillo (fuera del tabique 1.15..1.27, cubre esquina Norte y Sur)
-  addZocalo(wallsGroup, 1.149, 1.270, 7.101, 7.115, 0.07, mats.zocaloSPC); // Remate Sur del tabique Dorm 2 frente al ingreso (z = 7.10)
+  addZocalo(wallsGroup, 1.275, 1.289, 5.18, 7.00, 0.07, mats.zocaloSPC);   // Este Pasillo (cara Oeste tabique vertical Dorm 2)
+  addZocalo(wallsGroup, 1.07, 1.275, 6.985, 6.999, 0.07, mats.zocaloSPC);  // Cara Norte mocheta T Oeste
+  addZocalo(wallsGroup, 1.055, 1.069, 6.985, 7.135, 0.07, mats.zocaloSPC); // Punta Oeste tabique T
+  addZocalo(wallsGroup, 1.07, 2.01, 7.121, 7.135, 0.07, mats.zocaloSPC);   // Cara Sur tabique T entrada Dorm 2
   addZocalo(wallsGroup, 1.745, 1.759, 8.75, 9.31, 0.07, mats.zocaloSPC);   // Exterior Oeste B-2 tramo sólido Sur de puerta (termina en retorno 9.31)
   addZocalo(wallsGroup, 1.35, 1.745, 9.295, 9.309, 0.07, mats.zocaloSPC);  // Retorno pasillo hacia Cocina Norte
   addZocalo(wallsGroup, 1.335, 1.349, 9.295, 10.30, 0.07, mats.zocaloSPC); // Exterior Oeste Cocina (Norte puerta Cocina)
   addZocalo(wallsGroup, 1.335, 1.349, 11.15, 11.960, 0.07, mats.zocaloSPC);// Exterior Oeste Cocina (Sur puerta Cocina)
 
   // Dormitorio 2
-  addZocalo(wallsGroup, 1.87, 5.065, 5.301, 5.315, 0.07, mats.zocaloSPC);  // Norte Dorm 2 (desde clóset Oeste)
+  addZocalo(wallsGroup, 2.01, 5.065, 5.301, 5.315, 0.07, mats.zocaloSPC);  // Norte Dorm 2 (desde clóset Oeste)
   addZocalo(wallsGroup, 5.065, 5.079, 5.30, 7.89, 0.07, mats.zocaloSPC);   // Este Dorm 2 (bajo ventana Dorm 2)
-  addZocalo(wallsGroup, 2.60, 5.065, 7.875, 7.889, 0.07, mats.zocaloSPC);  // Sur Dorm 2 (después de hoja puerta abierta 90° x=1.88..2.60)
+  addZocalo(wallsGroup, 2.01, 5.065, 7.875, 7.889, 0.07, mats.zocaloSPC);  // Sur Dorm 2 (puerta en z=7.84 queda libre)
 
   // Sala - Comedor (CERO cruce en mampara z = 12.10..15.15 ni puerta principal z = 12.00..12.90)
   addZocalo(wallsGroup, 0.151, 0.165, 12.90, 15.295, 0.07, mats.zocaloSPC);// Oeste Sala (sur puerta principal)
