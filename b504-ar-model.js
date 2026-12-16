@@ -987,8 +987,8 @@ export function createB504DuplexModel(THREE) {
   // Acabados de piso Nivel 1
   addFloorBox(level1Group, 0.15, 15.23, 0.00, 0.012, 1.45, 7.05, mats.woodFloor, 2.40, 2.16); // SPC Roble Natural 1:1
   addFloorBox(level1Group, 0.15, 2.50, 0.00, 0.016, 1.45, 3.13, mats.greyTile, 2.40, 2.40);   // Baño 1
-  addFloorBox(level1Group, 4.07, 5.75, 0.00, 0.016, 2.57, 3.98, mats.greyTile, 2.40, 2.40);   // Baño 2 (interior limpio sin solapar muros)
-  addFloorBox(level1Group, 7.83, 9.55, 0.00, 0.016, 2.57, 3.98, mats.greyTile, 2.40, 2.40);   // Baño Visita N1 (1.78 m interior CAD limpio)
+  addFloorBox(level1Group, 3.47, 5.81, 0.00, 0.016, 2.57, 3.98, mats.greyTile, 2.40, 2.40);   // Baño 2 (2.34 m interior exacto CAD)
+  addFloorBox(level1Group, 7.77, 9.55, 0.00, 0.016, 2.57, 3.98, mats.greyTile, 2.40, 2.40);   // Baño Visita N1 (1.78 m interior exacto CAD)
   addFloorBox(level1Group, 9.67, 11.97, 0.00, 0.015, 3.60, 7.05, mats.ivoryTile, 2.40, 2.40); // Cocina
 
   // Muros perimetrales Nivel 1
@@ -1020,36 +1020,35 @@ export function createB504DuplexModel(THREE) {
   // Ducto sanitario 1 (extremo oeste Baño 1 — cap limpio sin z-fighting)
   addWall(level1Group, 0.15, 0.58, 2.45, 3.13, WALL_H);
 
-  // Puerta acceso privado suite Dorm 1 (vano 0.90 m exacto z=1.55..2.45 con jamba norte 1.45..1.55)
-  addWall(level1Group, 3.95, 4.07, 1.45, 1.55); // Jamba norte puerta Dorm 1 (cierra 100% contra marco)
-  addWall(level1Group, 3.95, 4.07, 2.45, 7.05); // Muro divisor Dorm 1 / Dorm 2 + Baño 2
-  // Bisagra en (3.95, 1.55), cerrada hacia +Z (-PI/2), abierta 90° hacia Oeste (PI) pegada al pasillo/muro norte
-  addDoor(level1Group, 3.95, 1.55, 0.90, -Math.PI / 2, -Math.PI / 2);
+  // Puerta acceso privado suite Dorm 1 (en pasillo Norte x = 3.93..4.78, abre 90° Oeste pegada a muro Norte) + divisor Dorm 1 | Dorm 2 bajo B-2
+  addWall(level1Group, 3.95, 4.07, 3.98, 7.05); // Muro divisor clóset Este Dorm 1 / Dorm 2
+  addDoor(level1Group, 4.78, 1.50, 0.85, Math.PI, 0);
 
-  // 2) Baño 2 + Ducto 2 (SW de Baño 2; muro Este en x=5.75..5.87 dejando 0.86 m libre exacto para puerta Dorm 2)
-  addWall(level1Group, 4.07, 4.98, 2.45, 2.57); // Norte Baño 2 (tramo oeste)
-  addWall(level1Group, 5.75, 5.87, 2.45, 4.66); // Este Baño 2 + tabique 0.12 m costado Este clóset Dorm 2
-  addWall(level1Group, 4.07, 5.87, 3.98, 4.10); // Sur Baño 2
-  addDoor(level1Group, 5.71, 2.57, 0.72, Math.PI, Math.PI * 0.48); // Puerta Baño 2 abre hacia adentro (libre de enchape este)
-  // Ducto 2 (SW de Baño 2 — cap limpio sin z-fighting)
-  addWall(level1Group, 4.07, 4.65, 3.52, 3.98, WALL_H);
+  // 2) Baño 2 (2.34 m interior: x = 3.47..5.81, z = 2.57..3.98) — muro Norte escalonado + jamba Pasillo + puerta ESTE + Ducto SW
+  addWall(level1Group, 3.35, 3.47, 2.45, 4.10); // Oeste B-2 (alinea a clóset Este Dorm 1 en x = 3.35, paso 0.73..0.90 m!)
+  addWall(level1Group, 3.35, 4.23, 2.45, 2.57); // Norte B-2 tramo Oeste sobre ducha
+  addWall(level1Group, 4.11, 4.23, 2.57, 2.75); // Quiebre vertical Este ducha
+  addWall(level1Group, 4.11, 4.90, 2.63, 2.83); // Placa / quiebre estructural Norte B-2
+  addWall(level1Group, 4.78, 4.90, 2.25, 2.83); // Jamba vertical en Pasillo Norte (recibe cierre puerta Suite)
+  addWall(level1Group, 4.78, 5.93, 2.45, 2.57); // Norte B-2 tramo Este SÓLIDO (sin puerta al pasillo)
+  addWall(level1Group, 5.81, 5.93, 3.28, 4.66); // Este B-2 (vano puerta ESTE z = 2.57..3.28 + tabique clóset Dorm 2)
+  addWall(level1Group, 3.35, 5.93, 3.98, 4.10); // Sur B-2 (tapa clóset Este Dorm 1 y clóset Dorm 2)
+  addDoor(level1Group, 5.81, 2.62, 0.70, Math.PI, 0); // Puerta B-2 en muro ESTE, abre 90° Oeste pegada muro Norte interior
+  addWall(level1Group, 3.47, 4.18, 3.46, 3.98, WALL_H); // Ducto 2 (esquina SW de B-2)
 
-  // 3) Tabique central Dorm 2 / Dorm 3 + puertas gemelas simétricas (0.86 m libres cada lado = 1.72 m CAD)
-  addWall(level1Group, 6.73, 6.85, 4.10, 7.05);
-  // Puerta Dorm 2: vano x=5.87..6.73 (0.86 m), bisagra en (6.695, 4.10), abierta 90° hacia +Z (-PI/2) libre del zócalo
-  addDoor(level1Group, 6.695, 4.10, 0.84, -Math.PI / 2, 0);
-  // Puerta Dorm 3: vano x=6.85..7.71 (0.86 m), bisagra en (6.885, 4.10), abierta 90° hacia +Z (-PI/2) libre del zócalo
-  addDoor(level1Group, 6.885, 4.10, 0.84, -Math.PI / 2, 0);
+  // 3) Tabique central Dorm 2 / Dorm 3 (sobresale hasta z = 3.55 en Hall) + puertas gemelas simétricas (1.72 m Hall)
+  addWall(level1Group, 6.73, 6.85, 3.55, 7.05);
+  addDoor(level1Group, 6.69, 3.58, 0.78, -Math.PI / 2, 0); // Puerta Dorm 2 abre 90° Sur pegada al tabique central
+  addDoor(level1Group, 6.89, 3.58, 0.78, -Math.PI / 2, 0); // Puerta Dorm 3 abre 90° Sur pegada al tabique central
 
-  // 4) Baño Visita N1 (1.78 m interior CAD: x=7.83..9.61) + Ducto 3
-  addWall(level1Group, 7.71, 7.83, 2.45, 4.66); // Oeste Baño Visita + tabique 0.12 m costado Oeste clóset Dorm 3
-  addWall(level1Group, 7.71, 8.05, 2.45, 2.57); // Norte Baño Visita (jamba)
-  addWall(level1Group, 8.85, 9.67, 2.45, 2.57); // Norte Baño Visita (tramo este)
-  addWall(level1Group, 7.71, 9.67, 3.98, 4.10); // Sur Baño Visita
-  addWall(level1Group, 9.55, 9.67, 2.45, 7.05); // Divisor Baño Visita & Dorm 3 / Cocina
-  addDoor(level1Group, 8.05, 2.57, 0.74, 0, -Math.PI * 0.48); // Puerta Baño Visita abre hacia adentro
-  // Ducto 3 (NE de Baño Visita / Norte de Cocina — cap limpio sin z-fighting)
-  addWall(level1Group, 9.35, 10.30, 2.45, 2.95, WALL_H);
+  // 4) Baño Visita N1 (1.78 m interior CAD: x = 7.77..9.55) + Ducto Cocina + Mocheta Norte Cocina
+  addWall(level1Group, 7.65, 7.77, 2.45, 4.66); // Oeste B-V + tabique 0.12 m costado Oeste clóset Dorm 3
+  addWall(level1Group, 7.65, 8.05, 2.45, 2.57); // Norte B-V jamba Oeste
+  addWall(level1Group, 7.65, 9.67, 3.98, 4.10); // Sur B-V
+  addWall(level1Group, 9.55, 9.67, 2.45, 7.05); // Divisor B-V & Dorm 3 / Cocina
+  addDoor(level1Group, 8.73, 2.59, 0.72, -Math.PI / 2, 0); // Puerta B-V bisagra jamba Este, abre 90° Sur dentro de B-V
+  addWall(level1Group, 8.77, 10.35, 2.45, 2.95, WALL_H); // Ducto Cocina (NE de B-V saliente hacia Norte Cocina)
+  addWall(level1Group, 10.35, 10.90, 2.83, 3.05, WALL_H); // Mocheta estructural Norte Cocina detrás refrigeradora
 
   // 5) Escalera en U N1 -> N2 exacta según CAD acotado (hueco abierto x: 13.33..15.23 [1.90m], z: 1.45..3.25 [1.80m])
   // Tramo 1 (pasos 1..5 subiendo hacia +X en z: 1.45..2.33, 5 huellas de 0.25 m = 13.33..14.58)
@@ -1167,29 +1166,35 @@ export function createB504DuplexModel(THREE) {
   addDetailedToilet(level1Group, 1.48, 2.80, Math.PI); // Tanque limpio frente a enchape sur
   addDetailedVanity(level1Group, 2.08, 2.86, 0.74, Math.PI);
 
-  // Baño 2: Enchape cerámico blanco 30x60 + Sardinel + Ducha izquierda + Inodoro + Vanitorio
-  addWallTilePanel(level1Group, 4.07, 4.086, 0.02, WALL_H - 0.04, 2.57, 3.52, mats.bathWallTile, 1.20, 1.20); // Oeste ducha (entre muro Norte y Ducto 2)
-  addWallTilePanel(level1Group, 4.086, 4.98, 0.02, WALL_H - 0.04, 2.57, 2.586, mats.bathWallTile, 1.20, 1.20); // Norte cara interna exacta z=2.57!
-  addWallTilePanel(level1Group, 4.65, 5.734, 0.02, WALL_H - 0.04, 3.964, 3.98, mats.bathWallTile, 1.20, 1.20); // Sur B-2 (cara interna exacta)
-  addWallTilePanel(level1Group, 5.734, 5.75, 0.02, WALL_H - 0.04, 2.57, 3.98, mats.bathWallTile, 1.20, 1.20); // Este B-2 (cara interna exacta)
-  addBox(level1Group, 4.68, 4.76, 0.016, 0.095, 2.59, 3.52, mats.greyTile); // Sardinel ducha B-2
-  addDetailedShower(level1Group, 4.72, 2.59, 3.50, 4.09, 3.04, "west");
-  addDetailedToilet(level1Group, 5.02, 3.66, Math.PI);
-  addDetailedVanity(level1Group, 5.44, 3.72, 0.52, Math.PI);
+  // Baño 2: Enchape cerámico blanco 30x60 + Sardinel + Ducha NW + Inodoro + Vanitorio (puerta en muro ESTE)
+  addWallTilePanel(level1Group, 3.47, 3.486, 0.02, WALL_H - 0.04, 2.57, 3.46, mats.bathWallTile, 1.20, 1.20);  // Oeste ducha
+  addWallTilePanel(level1Group, 3.47, 4.11, 0.02, WALL_H - 0.04, 2.57, 2.586, mats.bathWallTile, 1.20, 1.20);  // Norte ducha
+  addWallTilePanel(level1Group, 4.094, 4.11, 0.02, WALL_H - 0.04, 2.57, 2.83, mats.bathWallTile, 1.20, 1.20);  // Quiebre ducha-placa
+  addWallTilePanel(level1Group, 4.11, 4.90, 0.02, WALL_H - 0.04, 2.83, 2.846, mats.bathWallTile, 1.20, 1.20);  // Sur placa
+  addWallTilePanel(level1Group, 4.90, 4.916, 0.02, WALL_H - 0.04, 2.57, 2.83, mats.bathWallTile, 1.20, 1.20);  // Este placa
+  addWallTilePanel(level1Group, 4.90, 5.81, 0.02, WALL_H - 0.04, 2.57, 2.586, mats.bathWallTile, 1.20, 1.20);  // Norte tramo Este
+  addWallTilePanel(level1Group, 3.47, 4.18, 0.02, WALL_H - 0.04, 3.444, 3.46, mats.bathWallTile, 1.20, 1.20);  // Norte Ducto 2
+  addWallTilePanel(level1Group, 4.18, 4.196, 0.02, WALL_H - 0.04, 3.46, 3.98, mats.bathWallTile, 1.20, 1.20);  // Este Ducto 2
+  addWallTilePanel(level1Group, 4.18, 5.81, 0.02, WALL_H - 0.04, 3.964, 3.98, mats.bathWallTile, 1.20, 1.20);  // Sur B-2
+  addWallTilePanel(level1Group, 5.794, 5.81, 0.02, WALL_H - 0.04, 3.28, 3.98, mats.bathWallTile, 1.20, 1.20);  // Este B-2 Sur puerta
+  addBox(level1Group, 4.18, 4.26, 0.016, 0.095, 2.83, 3.46, mats.greyTile); // Sardinel ducha B-2
+  addDetailedShower(level1Group, 4.22, 2.84, 3.45, 3.49, 3.02, "west");
+  addDetailedToilet(level1Group, 4.62, 3.66, Math.PI);
+  addDetailedVanity(level1Group, 5.34, 3.72, 0.72, Math.PI);
 
-  // Dormitorio 2: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=4.07..5.75) + Cama Plaza y Media
-  addClosetMIAMI(level1Group, 4.07, 5.75, 4.10, 4.66, "+Z", 3, 2.24);
+  // Dormitorio 2: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=4.07..5.81) + Cama Plaza y Media
+  addClosetMIAMI(level1Group, 4.07, 5.81, 4.10, 4.66, "+Z", 3, 2.24);
   addBox(level1Group, 4.55, 6.65, 0.015, 0.03, 5.30, 6.88, mats.rug);
   addDetailedBed(level1Group, 5.66, 6.18, 1.05, 1.90, Math.PI / 2, "right"); // Plaza y media, cabecera al Este
 
-  // Dormitorio 3: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=7.83..9.55) + Cama Plaza y Media
-  addClosetMIAMI(level1Group, 7.83, 9.55, 4.10, 4.66, "+Z", 3, 2.24);
+  // Dormitorio 3: Clóset melamina blanca 18mm + tiradores aluminio 3D (x=7.77..9.55) + Cama Plaza y Media
+  addClosetMIAMI(level1Group, 7.77, 9.55, 4.10, 4.66, "+Z", 3, 2.24);
   addBox(level1Group, 6.95, 9.05, 0.015, 0.03, 5.30, 6.88, mats.rug);
   addDetailedBed(level1Group, 7.92, 6.18, 1.05, 1.90, -Math.PI / 2, "left"); // Plaza y media, cabecera al Oeste
 
-  // Baño Visita N1 (SOLO Inodoro + Bowl sobreponer + grifería alta cromada, SIN ducha)
-  addDetailedVanity(level1Group, 8.48, 3.74, 0.72, Math.PI, true);      // Respaldado en muro Sur (z=3.98), 100% libre del giro de puerta
-  addDetailedToilet(level1Group, 9.24, 3.40, -Math.PI / 2);       // Tanque en muro Este (x=9.55), mirando al Oeste
+  // Baño Visita N1 (Bowl en muro OESTE, Inodoro en muro ESTE, SIN ducha)
+  addDetailedVanity(level1Group, 8.01, 3.24, 0.72, Math.PI / 2, true); // Respaldado muro Oeste (x=7.77), mirando Este +X
+  addDetailedToilet(level1Group, 9.24, 3.45, -Math.PI / 2);          // Tanque muro Este (x=9.55), mirando Oeste -X
 
   // Cocina (U con barra desayuno + 3 banquetas hacia Sala-Comedor)
   // Refrigeradora Oficial Línea Negra MIAMI (French Door + Freezer inferior negro satinado, SIN mueble alto encima)
@@ -1292,34 +1297,46 @@ export function createB504DuplexModel(THREE) {
   addDetailedCoffeeTable(level1Group, 13.70, 5.82, 0.28, 0.46, 0.36);     // Mesa centro ovalada
   addDetailedArmchair(level1Group, 13.45, 4.62, -Math.PI * 0.85);         // Poltrona curva mirando SE hacia mesa centro y sofá
 
-  // Zócalos Oficiales N1 Memoria MIAMI (100% pegados a muro, cero cruces de puertas)
-  addZocalo(level1Group, 11.40, 15.23, 1.45, 1.462, 0.07, mats.zocaloSPC); // Norte Sala-Comedor
-  addZocalo(level1Group, 15.218, 15.23, 1.45, 7.05, 0.07, mats.zocaloSPC); // Este Sala-Comedor
-  addZocalo(level1Group, 2.62, 3.95, 1.45, 1.462, 0.07, mats.zocaloSPC);   // Norte Hall Suite Dorm 1
-  addZocalo(level1Group, 4.07, 10.50, 1.45, 1.462, 0.07, mats.zocaloSPC);  // Norte Pasillo
-  // Caras exteriores B-2 y B-V hacia pasillo (respetando 100% vanos de puertas)
-  addZocalo(level1Group, 4.07, 4.98, 2.438, 2.45, 0.07, mats.zocaloSPC);   // Norte Baño 2 (tramo sólido oeste puerta)
-  addZocalo(level1Group, 5.87, 5.882, 2.45, 4.66, 0.07, mats.zocaloSPC);   // Este Baño 2 + tabique clóset Dorm 2
-  addZocalo(level1Group, 7.71, 8.05, 2.438, 2.45, 0.07, mats.zocaloSPC);   // Norte Baño Visita (jamba oeste)
-  addZocalo(level1Group, 8.85, 9.67, 2.438, 2.45, 0.07, mats.zocaloSPC);   // Norte Baño Visita (tramo este)
-  addZocalo(level1Group, 7.698, 7.71, 2.45, 4.66, 0.07, mats.zocaloSPC);   // Oeste Baño Visita + tabique clóset Dorm 3
-  addZocalo(level1Group, 0.15, 0.162, 3.81, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 1 (desde fin clóset Norte)
-  addZocalo(level1Group, 0.15, 3.35, 7.038, 7.05, 0.07, mats.zocaloSPC);   // Sur Dorm 1 (hasta clóset Este)
-  addZocalo(level1Group, 4.07, 4.082, 4.68, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 2
-  addZocalo(level1Group, 4.07, 6.73, 7.038, 7.05, 0.07, mats.zocaloSPC);   // Sur Dorm 2
-  addZocalo(level1Group, 6.718, 6.73, 4.12, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 2
-  addZocalo(level1Group, 6.85, 6.862, 4.12, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 3
-  addZocalo(level1Group, 6.85, 9.55, 7.038, 7.05, 0.07, mats.zocaloSPC);   // Sur Dorm 3
-  addZocalo(level1Group, 9.538, 9.55, 4.68, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 3
-  addZocalo(level1Group, 7.83, 9.55, 3.968, 3.98, 0.10, mats.zocaloGris);  // Sur Baño Vis N1 (pintado sin ducha; B-1 y B-2 llevan enchape 30x60)
+  // Zócalos Oficiales N1 Memoria MIAMI (1 mm fuera de muro, CERO Z-fighting, CERO cruces de puertas)
+  addZocalo(level1Group, 11.40, 15.23, 1.451, 1.465, 0.07, mats.zocaloSPC); // Norte Sala-Comedor
+  addZocalo(level1Group, 15.215, 15.229, 1.45, 7.05, 0.07, mats.zocaloSPC); // Este Sala-Comedor
+  addZocalo(level1Group, 2.62, 10.50, 1.451, 1.465, 0.07, mats.zocaloSPC);  // Norte Pasillo continuo (puerta Suite en z=1.50 queda libre)
+  // Caras exteriores B-2 hacia pasillo y Hall (respetando quiebre 4.11..4.90, jamba Suite y puerta ESTE z=2.57..3.28)
+  addZocalo(level1Group, 3.35, 4.23, 2.435, 2.449, 0.07, mats.zocaloSPC);   // Norte Baño 2 tramo Oeste
+  addZocalo(level1Group, 4.765, 4.779, 2.25, 2.449, 0.07, mats.zocaloSPC);  // Cara Oeste jamba Suite en Pasillo
+  addZocalo(level1Group, 4.78, 4.90, 2.235, 2.249, 0.07, mats.zocaloSPC);   // Remate Norte jamba Suite
+  addZocalo(level1Group, 4.901, 4.915, 2.25, 2.449, 0.07, mats.zocaloSPC);  // Cara Este jamba Suite en Pasillo
+  addZocalo(level1Group, 4.90, 5.93, 2.435, 2.449, 0.07, mats.zocaloSPC);   // Norte Baño 2 tramo Este sólido
+  addZocalo(level1Group, 3.335, 3.349, 2.45, 4.10, 0.07, mats.zocaloSPC);   // Oeste Baño 2 (paso a Dorm 1)
+  addZocalo(level1Group, 5.931, 5.945, 3.28, 4.66, 0.07, mats.zocaloSPC);   // Este Baño 2 Sur puerta + tabique clóset Dorm 2
+  // Caras exteriores B-V y Ducto Cocina hacia pasillo (respetando vano puerta B-V 8.05..8.77)
+  addZocalo(level1Group, 7.65, 8.05, 2.435, 2.449, 0.07, mats.zocaloSPC);   // Norte B-V jamba Oeste
+  addZocalo(level1Group, 8.77, 10.35, 2.435, 2.449, 0.07, mats.zocaloSPC);  // Norte B-V + Ducto Cocina
+  addZocalo(level1Group, 7.635, 7.649, 2.45, 4.66, 0.07, mats.zocaloSPC);   // Oeste B-V + tabique clóset Dorm 3
+  addZocalo(level1Group, 10.35, 10.90, 3.051, 3.065, 0.07, mats.zocaloSPC); // Sur mocheta Norte Cocina hacia Comedor
+  addZocalo(level1Group, 10.901, 10.915, 2.83, 3.05, 0.07, mats.zocaloSPC); // Remate Este mocheta Norte Cocina
+  // Dormitorios N1
+  addZocalo(level1Group, 0.151, 0.165, 3.81, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 1 (desde fin clóset Norte)
+  addZocalo(level1Group, 0.15, 3.35, 7.035, 7.049, 0.07, mats.zocaloSPC);   // Sur Dorm 1 (hasta clóset Este)
+  addZocalo(level1Group, 3.935, 3.949, 3.98, 4.10, 0.07, mats.zocaloSPC);   // Tramo corto muro sobre clóset Este Dorm 1
+  addZocalo(level1Group, 4.071, 4.085, 4.66, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 2
+  addZocalo(level1Group, 4.07, 6.73, 7.035, 7.049, 0.07, mats.zocaloSPC);   // Sur Dorm 2
+  addZocalo(level1Group, 6.715, 6.729, 4.38, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 2 (después hoja puerta z=3.58..4.36)
+  addZocalo(level1Group, 6.851, 6.865, 4.38, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 3 (después hoja puerta z=3.58..4.36)
+  addZocalo(level1Group, 6.73, 6.85, 3.535, 3.549, 0.07, mats.zocaloSPC);   // Remate Norte tabique central Hall
+  addZocalo(level1Group, 6.85, 9.55, 7.035, 7.049, 0.07, mats.zocaloSPC);   // Sur Dorm 3
+  addZocalo(level1Group, 9.535, 9.549, 4.66, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 3
+  // Baño Visita N1 interior (Cerámico Gris h = 10 cm, 1 mm fuera de muro)
+  addZocalo(level1Group, 7.77, 9.55, 3.965, 3.979, 0.10, mats.zocaloGris);  // Sur B-V
+  addZocalo(level1Group, 9.535, 9.549, 2.95, 3.98, 0.10, mats.zocaloGris);  // Este B-V Sur ducto
 
   const n1Labels = [
     ["BAÑO 1", "2.35 × 1.68 m", 1.45, 1.55, 2.30],
     ["DORM. PRINCIPAL", "3.20 × 3.37 m", 1.75, 1.75, 5.45],
-    ["BAÑO 2", "1.68 × 1.65 m", 4.95, 1.55, 3.25],
+    ["BAÑO 2", "2.34 × 1.53 m", 4.75, 1.55, 3.25],
     ["DORM. 2", "2.66 × 2.95 m", 5.40, 1.75, 5.80],
     ["DORM. 3", "2.70 × 2.95 m", 8.20, 1.75, 5.80],
-    ["BAÑO VISITA", "1.78 × 1.53 m", 8.70, 1.55, 3.25],
+    ["BAÑO VISITA", "1.78 × 1.53 m", 8.66, 1.55, 3.25],
     ["COCINA", "2.30 × 3.45 m", 10.85, 1.65, 5.40],
     ["SALA - COMEDOR", "3.14 × 5.46 m", 13.55, 1.75, 5.30],
   ];
