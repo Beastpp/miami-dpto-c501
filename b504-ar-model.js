@@ -1201,7 +1201,7 @@ export function createB504DuplexModel(THREE) {
   addWallTilePanel(level1Group, 4.18, 5.81, 0.02, WALL_H - 0.04, 3.964, 3.98, mats.bathWallTile, 1.20, 1.20);  // Sur B-2
   addWallTilePanel(level1Group, 5.794, 5.81, 0.02, WALL_H - 0.04, 3.28, 3.98, mats.bathWallTile, 1.20, 1.20);  // Este B-2 Sur puerta
   addBox(level1Group, 4.12, 4.20, 0.016, 0.095, 2.83, 3.46, mats.greyTile); // Sardinel ducha B-2
-  addSingleHingedShower(level1Group, 4.16, 2.83, 3.46, 3.49, 3.02, 0.36);
+  addSingleHingedShower(level1Group, 4.16, 2.83, 3.46, 3.49, 3.02, 0);
   addDetailedToilet(level1Group, 4.62, 3.66, Math.PI);
   addDetailedVanity(level1Group, 5.34, 3.72, 0.72, Math.PI);
 
