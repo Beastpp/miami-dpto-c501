@@ -330,7 +330,7 @@
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
       createD101FlatModel = (await import('./d101-ar-model.js?v=11')).createD101FlatModel;
-      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=8');
+      if (!AROpt) AROpt = await import('./ar-optimizer.js?v=9');
       try { const r = await fetch('./d101-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
       AROpt.preloadARAssets('./d101-target.mind?v=1');
     }
