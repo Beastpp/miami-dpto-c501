@@ -154,7 +154,7 @@
       </div>
     </div>
     <div class="hud-top-actions">
-      <a href="a502-hoja-ar-a4.pdf?v=4" target="_blank" rel="noopener" class="pill-btn is-gold" title="Descargar o imprimir hoja A4">
+      <a href="a502=5" target="_blank" rel="noopener" class="pill-btn is-gold" title="Descargar o imprimir hoja A4">
         <span>Hoja A4 PDF</span>
       </a>
       <a href="index.html?dpto=a-502" class="pill-btn" id="btnBackTour">
@@ -201,8 +201,8 @@
         <button type="button" class="cta-secondary" id="btnStartPreview3D"><span>Probar Maqueta 3D (Sin Cámara)</span></button>
       </div>
       <div class="launch-foot">
-        <a href="a502-hoja-ar-a4.pdf?v=4" download="a502-hoja-ar-a4.pdf">Descargar Hoja A4 (PDF)</a>
-        <a href="a502-hoja-ar-a4.png?v=4" download="a502-hoja-ar-a4.png">Imagen A4 (PNG)</a>
+        <a href="a502=5" download="a502-hoja-ar-a4.pdf">Descargar Hoja A4 (PDF)</a>
+        <a href="a502=5" download="a502-hoja-ar-a4.png">Imagen A4 (PNG)</a>
         <a href="index.html?dpto=a-502">Volver al Tour 3D</a>
       </div>
     </div>
@@ -320,10 +320,10 @@
         try { RoomEnvironment = (await import('three/addons/environments/RoomEnvironment.js')).RoomEnvironment; }
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
-      createA502DuplexModel = (await import('./a502-ar-model.js?v=4')).createA502DuplexModel;
+      createA502DuplexModel = (await import('./a502=5')).createA502DuplexModel;
       if (!AROpt) AROpt = await import('./ar-optimizer.js?v=10');
-      try { const r = await fetch('./a502-ar-config.json?v=1'); if (r.ok) cfg = await r.json(); } catch (_) {}
-      AROpt.preloadARAssets('./a502-target.mind?v=4');
+      try { const r = await fetch('./a502=5'); if (r.ok) cfg = await r.json(); } catch (_) {}
+      AROpt.preloadARAssets('./a502=5');
     }
 
     function applyModelState(m) {
@@ -406,7 +406,7 @@
             aoMaps: [],
             solarConfig: { month: 11, hour: 9.25, intensity: 0.85 },
           });
-          new THREE.TextureLoader().load('./a502-hoja-ar-a4.png?v=4', (tex) => {
+          new THREE.TextureLoader().load('./a502=5', (tex) => {
             if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
             sheetMesh.material.map = tex; sheetMesh.material.needsUpdate = true;
           });
@@ -552,7 +552,7 @@
         arViewport.hidden = false; activeBackend = 'mindar'; frozen = false; targetFoundOnce = false; refreshButtons();
         const { MindARThree } = await import('mindar-image-three');
         mindarThree = new MindARThree({
-          container: arViewport, imageTargetSrc: './a502-target.mind?v=4',
+          container: arViewport, imageTargetSrc: './a502=5',
           ...AROpt.MINDAR_OPTIMAL_CONFIG,
         });
         const { renderer, scene, camera } = mindarThree;
