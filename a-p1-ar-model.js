@@ -472,15 +472,100 @@ export function createAP1CommonModel(THREE) {
   addWall(4.62, 4.76, 11.05, 12.65);
   addWall(0.18, 4.75, 12.55, 12.70);
 
-  // Núcleo Escalera + Ascensor + Nicho Recepción
+  // Núcleo Escalera en U + Ascensor Arquitectónico + Nicho Recepción
   addWall(2.74, 2.86, 12.70, 15.80);
-  addBox(wallsGroup, 2.86, 4.70, 0.02, WALL_H - 0.04, 12.75, 14.85, mats.darkFrame);
-  addBox(wallsGroup, 2.94, 4.62, 0.02, WALL_H - 0.06, 12.83, 14.77, mats.inoxSatin);
-  for (let s = 0; s < 6; s++) {
-    const zS = 13.45 + s * 0.38;
-    addBox(wallsGroup, 0.30, 1.48, 0.015, (s + 1) * 0.16, zS, zS + 0.36, mats.oakWood);
-    addBox(wallsGroup, 1.52, 2.70, 0.015, 0.96 + (s + 1) * 0.12, zS, zS + 0.36, mats.oakWood);
+
+  // Escalera en U (x = 0.18..2.74, z = 12.70..15.72)
+  // Tramo 1 (Este, x = 1.50..2.74): 7 peldaños subiendo al Norte (-Z) junto al ingreso desde Hall Ascensores
+  // Tramo 2 (Oeste, x = 0.18..1.42): 4 peldaños de corte subiendo al Sur (+Z) con losa inclinada
+  const stairTread = 0.28;
+  const stairRiser = 0.17;
+  const addRailSegment = (x, y0, z0, y1, z1) => {
+    const p0 = new THREE.Vector3(px(x), y0, pz(z0));
+    const p1 = new THREE.Vector3(px(x), y1, pz(z1));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.028, p0.distanceTo(p1)), mats.darkFrame);
+    m.position.copy(p0).lerp(p1, 0.5);
+    m.lookAt(p1);
+    wallsGroup.add(m);
+  };
+
+  for (let i = 0; i < 7; i++) {
+    const z1 = 15.72 - i * stairTread;
+    const z0 = z1 - stairTread;
+    const yTop = (i + 1) * stairRiser;
+    addBox(wallsGroup, 1.50, 2.74, 0.016, yTop - 0.025, z0, z1, mats.slabEdge);
+    addBox(wallsGroup, 1.50, 2.74, yTop - 0.025, yTop, z0, z1, mats.greyTile);
+    addBox(wallsGroup, 1.50, 2.74, yTop - 0.012, yTop + 0.002, z1 - 0.022, z1, mats.darkFrame);
+    if (i === 0 || i === 3 || i === 6) {
+      addBox(wallsGroup, 1.506, 1.524, yTop, yTop + 0.65, (z0 + z1) * 0.5 - 0.009, (z0 + z1) * 0.5 + 0.009, mats.darkFrame);
+    }
   }
+  addRailSegment(1.515, 0.17 + 0.65, 15.58, 1.19 + 0.65, 13.76);
+
+  // Descanso Intermedio Norte (x = 0.18..2.74, z = 12.70..13.76)
+  addBox(wallsGroup, 0.18, 2.74, 1.01, 1.17, 12.70, 13.76, mats.slabEdge);
+  addFloorBox(wallsGroup, 0.18, 2.74, 1.17, 1.19, 12.70, 13.76, mats.greyTile, 2.40, 2.40);
+  // Baranda giro en descanso (z = 13.76)
+  addBox(wallsGroup, 1.396, 1.414, 1.19, 1.84, 13.751, 13.769, mats.darkFrame);
+  addBox(wallsGroup, 1.506, 1.524, 1.19, 1.84, 13.751, 13.769, mats.darkFrame);
+  addBox(wallsGroup, 1.395, 1.525, 1.825, 1.855, 13.745, 13.775, mats.darkFrame);
+
+  // Tramo 2 (Oeste, x = 0.18..1.42): 4 peldaños de corte subiendo al Sur (+Z) hasta y = 1.87 m
+  for (let j = 0; j < 4; j++) {
+    const z0 = 13.76 + j * stairTread;
+    const z1 = z0 + stairTread;
+    const yTop = 1.19 + (j + 1) * stairRiser;
+    const yBot = Math.max(1.01, yTop - 0.30);
+    addBox(wallsGroup, 0.18, 1.42, yBot, yTop - 0.025, z0, z1, mats.slabEdge);
+    addBox(wallsGroup, 0.18, 1.42, yTop - 0.025, yTop, z0, z1, mats.greyTile);
+    addBox(wallsGroup, 0.18, 1.42, yTop - 0.012, yTop + 0.002, z0, z0 + 0.022, mats.darkFrame);
+    if (j === 0 || j === 3) {
+      const hPost = j === 0 ? 1.98 : 2.49;
+      addBox(wallsGroup, 1.396, 1.414, yTop, hPost, (z0 + z1) * 0.5 - 0.009, (z0 + z1) * 0.5 + 0.009, mats.darkFrame);
+    }
+  }
+  addRailSegment(1.405, 1.19 + 0.65, 13.76, 1.87 + 0.62, 14.74);
+
+  // Ascensor Arquitectónico (ducto abierto en corte x = 2.86..4.76, z = 12.70..14.90, frente al Sur)
+  addWall(4.62, 4.76, 12.65, 14.90);
+  addWall(2.86, 3.24, 14.76, 14.90);
+  addWall(4.24, 4.62, 14.76, 14.90);
+  // Dintel sobre puertas del ascensor (y = 2.15..WALL_H)
+  {
+    const capH = 0.04;
+    const lintelBody = addBox(wallsGroup, 3.24, 4.24, 2.15, WALL_H - capH, 14.76, 14.90, mats.wallBody);
+    const lintelCap = addBox(wallsGroup, 3.24, 4.24, WALL_H - capH, WALL_H, 14.76, 14.90, mats.wallCap);
+    void lintelBody; void lintelCap;
+  }
+  // Marco acero inoxidable cepillado, umbral y hojas dobles corredizas
+  addBox(wallsGroup, 3.22, 3.28, 0.016, 2.15, 14.74, 14.91, mats.inoxSatin);
+  addBox(wallsGroup, 4.20, 4.26, 0.016, 2.15, 14.74, 14.91, mats.inoxSatin);
+  addBox(wallsGroup, 3.22, 4.26, 2.10, 2.17, 14.74, 14.91, mats.inoxSatin);
+  addBox(wallsGroup, 3.22, 4.26, 0.016, 0.025, 14.74, 14.92, mats.inoxSatin);
+  addBox(wallsGroup, 3.28, 3.733, 0.02, 2.10, 14.80, 14.85, mats.inoxSatin);
+  addBox(wallsGroup, 3.747, 4.20, 0.02, 2.10, 14.80, 14.85, mats.inoxSatin);
+  addBox(wallsGroup, 3.733, 3.747, 0.02, 2.10, 14.795, 14.855, mats.darkFrame);
+  // Display digital de piso sobre puerta + Botonera de llamada en jamba derecha
+  addBox(wallsGroup, 3.58, 3.90, 2.24, 2.38, 14.90, 14.93, mats.blackGlass);
+  addBox(wallsGroup, 3.63, 3.85, 2.29, 2.33, 14.928, 14.936, mats.warmLed);
+  addBox(wallsGroup, 4.35, 4.47, 1.00, 1.24, 14.90, 14.93, mats.inoxSatin);
+  addBox(wallsGroup, 4.395, 4.425, 1.13, 1.16, 14.928, 14.938, mats.warmLed);
+  addBox(wallsGroup, 4.395, 4.425, 1.06, 1.09, 14.928, 14.938, mats.chrome);
+  // Interior detallado de la cabina (corte superior abierto)
+  addFloorBox(wallsGroup, 2.90, 4.58, 0.016, 0.05, 12.74, 14.74, mats.marble, 2.00, 2.00);
+  addBox(wallsGroup, 2.87, 2.92, 0.05, 2.35, 12.74, 14.74, mats.oakWood);
+  addBox(wallsGroup, 4.56, 4.61, 0.05, 2.35, 12.74, 14.74, mats.oakWood);
+  // Espejo retroiluminado muro Norte de cabina + zócalo acero
+  addBox(wallsGroup, 2.94, 4.54, 0.85, 2.25, 12.74, 12.77, mats.warmLed);
+  addBox(wallsGroup, 3.00, 4.48, 0.88, 2.22, 12.76, 12.79, mats.mirrorGlass);
+  addBox(wallsGroup, 2.92, 4.56, 0.05, 0.85, 12.74, 12.79, mats.inoxSatin);
+  // Pasamanos cromados interiores + botonera interior cabina (muro Este)
+  addBox(wallsGroup, 3.05, 4.43, 0.88, 0.92, 12.82, 12.86, mats.chrome);
+  addBox(wallsGroup, 2.94, 2.98, 0.88, 0.92, 12.84, 14.55, mats.chrome);
+  addBox(wallsGroup, 4.50, 4.54, 0.88, 0.92, 12.84, 14.55, mats.chrome);
+  addBox(wallsGroup, 4.53, 4.56, 0.96, 1.48, 14.18, 14.42, mats.inoxSatin);
+  addBox(wallsGroup, 4.525, 4.535, 1.36, 1.43, 14.24, 14.36, mats.warmLed);
+
   addWall(0.18, 4.85, 16.95, 17.12);
   addWall(4.70, 4.85, 17.12, 19.35);
 
