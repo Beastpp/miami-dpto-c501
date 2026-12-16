@@ -546,7 +546,7 @@ export function createAP1CommonModel(THREE) {
   addBox(furnitureGroup, 0.85, 3.85, 0.02, 1.05, 18.75, 19.35, mats.travertine);
   addBox(furnitureGroup, 0.82, 3.88, 1.05, 1.09, 18.72, 19.38, mats.marble);
   addBox(furnitureGroup, 0.35, 3.45, 0.016, 0.024, 22.95, 26.25, mats.rug);
-  addDetailedSofa(furnitureGroup, 0.74, 24.60, 2.20, 0.82, Math.PI / 2);
+  addDetailedSofa(furnitureGroup, 0.74, 24.60, 2.20, 0.82, -Math.PI / 2);
   addBox(furnitureGroup, 1.65, 2.25, 0.02, 0.36, 23.95, 25.25, mats.travertine);
   addArmchairRound(3.15, 23.80, -Math.PI * 0.5, mats.fabricWarm);
   addArmchairRound(3.15, 25.45, -Math.PI * 0.5, mats.fabricWarm);

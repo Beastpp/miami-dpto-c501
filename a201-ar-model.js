@@ -858,12 +858,14 @@ export function createA201FlatModel(THREE) {
   addWall(wallsGroup, 5.56, 7.23, 1.85, 2.00);                        // Muro Norte B-1
   addWall(wallsGroup, 7.08, 7.23, 2.00, 4.61);                        // Muro Este B-1
   addWall(wallsGroup, 5.73, 5.88, 2.84, 4.61);                        // Muro Oeste B-1 (vano puerta z=2.00..2.84)
-  addWall(wallsGroup, 5.73, 7.23, 4.46, 4.61);                        // Muro Sur B-1 (ventana alta a ducto)
+  addWall(wallsGroup, 5.73, 5.88, 4.46, 4.61);                        // Muro Sur B-1 tramo Oeste
   addWindowSegment(wallsGroup, 5.88, 6.55, 4.46, 4.61, 1.65, WALL_H, 1); // Ventana alta B-1 hacia ducto
+  addWall(wallsGroup, 6.55, 7.23, 4.46, 4.61);                        // Muro Sur B-1 tramo Este
   addBox(wallsGroup, 5.73, 6.45, 0.00, WALL_H - 0.14, 4.61, 5.11, mats.slabEdge); // Ducto sanitario entre B-1 y B-2
   addWall(wallsGroup, 6.45, 6.60, 4.61, 5.26);                        // Tabique Este cierre ducto
-  addWall(wallsGroup, 5.73, 7.10, 5.11, 5.26);                        // Muro Norte B-2
+  addWall(wallsGroup, 5.73, 5.88, 5.11, 5.26);                        // Muro Norte B-2 tramo Oeste
   addWindowSegment(wallsGroup, 5.88, 6.55, 5.11, 5.26, 1.65, WALL_H, 1); // Ventana alta B-2 hacia ducto
+  addWall(wallsGroup, 6.55, 7.10, 5.11, 5.26);                        // Muro Norte B-2 tramo Este
   addWall(wallsGroup, 6.95, 7.10, 5.26, 7.85);                        // Muro Este B-2
   addWall(wallsGroup, 5.73, 5.88, 6.08, 7.85);                        // Muro Oeste B-2 (vano puerta z=5.26..6.08)
   addWall(wallsGroup, 5.73, 7.10, 7.70, 7.85);                        // Muro Sur B-2
@@ -871,8 +873,8 @@ export function createA201FlatModel(THREE) {
   // Balcón 3 + Mampara Sala-Comedor + Muro Este Sala + Ingreso Principal
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 7.00, 11.26);
   addWindowSegment(wallsGroup, 0.88, 0.98, 8.26, 11.20, 0.04, WALL_H, 3); // Mampara Piso-Techo Sala
-  addWall(wallsGroup, 5.73, 5.88, 7.85, 11.26);                       // Muro Este Sala-Comedor (arriba de puerta principal)
-  addWall(wallsGroup, 5.73, 5.88, 12.18, 14.27);                      // Muro Este ingreso / B-V (vano puerta z=11.26..12.18)
+  addWall(wallsGroup, 5.73, 5.88, 7.85, 10.36);                       // Muro Este Sala-Comedor (Norte puerta principal)
+  addWall(wallsGroup, 5.73, 5.88, 11.26, 14.27);                      // Muro Este ingreso / B-V (vano puerta z=10.36..11.26)
 
   // Cocina + Lavandería + Baño Visita + Ducto
   addWall(wallsGroup, 0.00, 3.36, 11.26, 11.42);                      // Muro Norte Cocina / Sur Sala (vano puerta x=3.36..4.22)
@@ -890,7 +892,7 @@ export function createA201FlatModel(THREE) {
   // =========================================================================
   // 3. TODAS LAS PUERTAS ABIERTAS 90° AL RAS DE SU MURO (1:1 ACOTADO)
   // =========================================================================
-  addDoor(wallsGroup, 5.73, 12.16, 0.88, Math.PI, 2.08, true);        // Ingreso principal Cedro: bisagra Sur, abre 90° Oeste sobre muro B-V
+  addDoor(wallsGroup, 5.73, 11.24, 0.88, Math.PI, 2.08, true);        // Ingreso principal Cedro: bisagra Sur (z=11.24), abre 90° Oeste sobre muro Norte B-V
   addDoor(wallsGroup, 4.20, 11.42, 0.82, -Math.PI / 2);               // Cocina: bisagra Este, abre 90° Sur al ras muro Cocina/B-V
   addDoor(wallsGroup, 5.66, 12.30, 0.68, -Math.PI / 2);               // Baño Visita: bisagra Este, abre 90° Sur al ras muro Este B-V
   addDoor(wallsGroup, 5.71, 2.04, 0.68, 0);                           // Baño 1: bisagra Norte, abre 90° Este al ras muro Norte B-1
@@ -1024,7 +1026,8 @@ export function createA201FlatModel(THREE) {
 
   // Sala - Comedor + Foyer (sin cruzar mampara ni puerta principal/cocina)
   addZocalo(wallsGroup, 0.98, 5.73, 8.261, 8.275, 0.07, mats.zocaloSPC);          // Norte Sala
-  addZocalo(wallsGroup, 5.715, 5.729, 7.85, 11.26, 0.07, mats.zocaloSPC);         // Este Sala (Norte puerta principal)
+  addZocalo(wallsGroup, 5.715, 5.729, 7.85, 10.36, 0.07, mats.zocaloSPC);         // Este Sala (Norte puerta principal)
+  addZocalo(wallsGroup, 5.715, 5.729, 11.26, 12.18, 0.07, mats.zocaloSPC);        // Este Foyer (Sur puerta principal)
   addZocalo(wallsGroup, 0.98, 3.36, 11.245, 11.259, 0.07, mats.zocaloSPC);        // Sur Sala tramo Oeste (vano Cocina 3.36..4.22 libre)
   addZocalo(wallsGroup, 4.34, 4.94, 12.165, 12.179, 0.07, mats.zocaloSPC);        // Sur Foyer tramo Norte B-V
 

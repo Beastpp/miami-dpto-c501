@@ -828,9 +828,9 @@ export function createA504DuplexModel(THREE) {
 
   // Mobiliario Sala, Comedor & Kitchenette U N1
   addBox(level1Group, 3.90, 6.35, 0.015, 0.024, 1.15, 2.95, mats.rug);
-  addDetailedSofa(level1Group, 5.95, 2.05, 1.84, 0.82, -Math.PI / 2);
+  addDetailedSofa(level1Group, 5.95, 2.05, 1.84, 0.82, Math.PI / 2);
   addDetailedCoffeeTable(level1Group, 4.90, 2.05, 0.44, 0.26, 0.36);
-  addDetailedArmchair(level1Group, 3.55, 2.05, Math.PI / 2);
+  addDetailedArmchair(level1Group, 3.55, 2.05, -Math.PI / 2);
   addDetailedTVConsole(level1Group, 4.90, 1.18, 1.48, 0);
   addDetailedPlant(level1Group, 6.35, 1.25, 0.60, 0.02);
 
@@ -868,7 +868,7 @@ export function createA504DuplexModel(THREE) {
   // Dorm Principal & Baño 1 Principal N1
   addClosetMIAMI(level1Group, 2.50, 3.10, 7.38, 9.32, "+X", 3, 2.30);
   addBox(level1Group, 3.60, 6.10, 0.015, 0.024, 7.15, 9.05, mats.rug);
-  addDetailedBed(level1Group, 4.85, 8.32, 1.58, 1.98, Math.PI, "both");
+  addDetailedBed(level1Group, 4.85, 8.32, 1.58, 1.98, 0, "both");
 
   addWallTilePanel(level1Group, 0.15, 0.166, 0.02, WALL_H - 0.04, 7.68, 9.12, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 0.15, 1.62, 0.02, WALL_H - 0.04, 7.68, 7.696, mats.bathWallTile, 1.20, 1.20);
@@ -894,7 +894,8 @@ export function createA504DuplexModel(THREE) {
   // =========================================================================
   addBox(level2Group, 2.45, 6.75, -0.14, 0.00, 0.00, 2.90, mats.slabEdge);  // Terraza Norte
   addBox(level2Group, 1.43, 6.75, -0.14, 0.00, 2.85, 5.56, mats.slabEdge);  // Sala Estar N2
-  addBox(level2Group, 1.43, 2.60, -0.14, 0.00, 5.56, 6.58, mats.slabEdge);  // Hall West escalera (pozo 2.60..6.63 abierto!)
+  addBox(level2Group, 1.43, 2.60, -0.14, 0.00, 5.56, 6.58, mats.slabEdge);  // Hall West escalera (pozo 2.60..5.75 abierto!)
+  addBox(level2Group, 5.75, 6.75, -0.14, 0.00, 5.56, 6.58, mats.slabEdge);  // Losa desembarco escalera N2
   addBox(level2Group, 1.43, 6.75, -0.14, 0.00, 6.58, 7.75, mats.slabEdge);  // Hall + Lavandería N
   addBox(level2Group, 2.18, 6.75, -0.14, 0.00, 7.65, 9.55, mats.slabEdge);  // B-V + Jardín Sur
 
@@ -902,6 +903,7 @@ export function createA504DuplexModel(THREE) {
   addFloorBox(level2Group, 2.57, 5.93, 0.00, 0.015, 0.16, 2.85, mats.greyTile, 2.40, 2.40);  // Terraza (3.31 × 2.63)
   addFloorBox(level2Group, 1.56, 6.63, 0.00, 0.015, 2.95, 5.45, mats.greyTile, 2.40, 2.40);  // Sala Estar N2
   addFloorBox(level2Group, 1.56, 2.60, 0.00, 0.015, 5.45, 6.58, mats.greyTile, 2.40, 2.40);  // Hall escalera
+  addFloorBox(level2Group, 5.75, 6.63, 0.00, 0.015, 5.56, 6.58, mats.greyTile, 2.40, 2.40);  // Desembarco escalera N2
   addFloorBox(level2Group, 1.56, 6.63, 0.00, 0.015, 6.58, 7.95, mats.greyTile, 2.40, 2.40);  // Acceso B-V + Lavandería
   addFloorBox(level2Group, 2.30, 3.70, 0.00, 0.015, 7.65, 9.40, mats.greyTile, 2.40, 2.40);  // B-V Medio Baño N2
 
@@ -937,7 +939,7 @@ export function createA504DuplexModel(THREE) {
   // Escalera & Lavandería N2
   addWall(level2Group, 2.48, 5.75, 5.45, 5.58);                 // Desembarco Este 5.75..6.63 abierto a Sala Estar
   addWall(level2Group, 2.48, 6.63, 6.45, 6.58);                 // Muro Sur escalera
-  addWall(level2Group, 2.48, 2.60, 5.45, 6.58);
+  addWall(level2Group, 2.48, 2.60, 5.58, 6.45);
   addWall(level2Group, 3.12, 3.24, 7.25, 7.78);
   addDoor(level2Group, 3.22, 6.58, 0.76, -Math.PI / 2);         // Puerta Lavandería
   for (let i = 0; i < 13; i++) {
@@ -951,10 +953,10 @@ export function createA504DuplexModel(THREE) {
 
   // Mobiliario Sala de Estar N2 + Terraza + Jardines
   addBox(level2Group, 2.35, 5.65, 0.016, 0.025, 3.35, 5.15, mats.rug);
-  addDetailedSofa(level2Group, 4.10, 4.75, 1.88, 0.82, Math.PI);
+  addDetailedSofa(level2Group, 4.10, 4.75, 1.88, 0.82, 0);
   addDetailedCoffeeTable(level2Group, 4.10, 3.85, 0.44, 0.26, 0.36);
-  addDetailedArmchair(level2Group, 2.35, 4.20, Math.PI / 2, mats.fabricCream);
-  addDetailedArmchair(level2Group, 5.85, 4.20, -Math.PI / 2, mats.fabricCream);
+  addDetailedArmchair(level2Group, 2.35, 4.20, -Math.PI / 2, mats.fabricCream);
+  addDetailedArmchair(level2Group, 5.85, 4.20, Math.PI / 2, mats.fabricCream);
 
   addBBQStation3D(parentOr(level2Group), 2.86, 1.50);
   addDetailedDiningTable(level2Group, 4.60, 1.55, 0.48, true);

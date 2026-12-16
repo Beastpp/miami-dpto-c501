@@ -1070,18 +1070,35 @@
   <script>
     (function () {
       var AR_MAP = {
-        'C-501': { href: 'ar-c501.html', label: 'AR C-501', title: 'Ver Dpto. C-501 en Realidad Aumentada (Hoja Impresa)' },
-        'B-504': { href: 'ar-b504.html', label: 'AR B-504', title: 'Ver Dpto. B-504 en Realidad Aumentada (Hoja Impresa)' },
-        'B-204': { href: 'ar-b204.html', label: 'AR B-204', title: 'Ver Dpto. B-204 en Realidad Aumentada (Hoja Impresa)' },
-        'B-202': { href: 'ar-b202.html', label: 'AR B-202', title: 'Ver Dpto. B-202 en Realidad Aumentada (Hoja Impresa)' },
-        'B-302': { href: 'ar-b202.html', label: 'AR B-302', title: 'Ver Dpto. B-302 en Realidad Aumentada (Hoja Impresa)' },
-        'B-402': { href: 'ar-b202.html', label: 'AR B-402', title: 'Ver Dpto. B-402 en Realidad Aumentada (Hoja Impresa)' },
-        'D-101': { href: 'ar-d101.html', label: 'AR D-101', title: 'Ver Dpto. D-101 en Realidad Aumentada (Hoja Impresa)' },
-        'D-502': { href: 'ar-d502.html', label: 'AR D-502', title: 'Ver Dpto. D-502 en Realidad Aumentada (Hoja Impresa)' },
+        'A-P1':  { href: 'ar-a-p1.html', label: 'AR A-P1', title: 'Ver Áreas Comunes Piso 1 en Realidad Aumentada (Hoja Impresa)' },
+        'A-201': { href: 'ar-a201.html', label: 'AR A-201', title: 'Ver Dpto. A-201 en Realidad Aumentada (Hoja Impresa)' },
+        'A-301': { href: 'ar-a201.html', label: 'AR A-301', title: 'Ver Dpto. A-301 en Realidad Aumentada (Hoja Impresa)' },
+        'A-401': { href: 'ar-a201.html', label: 'AR A-401', title: 'Ver Dpto. A-401 en Realidad Aumentada (Hoja Impresa)' },
+        'A-202': { href: 'ar-a202.html', label: 'AR A-202', title: 'Ver Dpto. A-202 en Realidad Aumentada (Hoja Impresa)' },
+        'A-302': { href: 'ar-a202.html', label: 'AR A-302', title: 'Ver Dpto. A-302 en Realidad Aumentada (Hoja Impresa)' },
+        'A-402': { href: 'ar-a202.html', label: 'AR A-402', title: 'Ver Dpto. A-402 en Realidad Aumentada (Hoja Impresa)' },
         'A-203': { href: 'ar-a203.html', label: 'AR A-203', title: 'Ver Dpto. A-203 en Realidad Aumentada (Hoja Impresa)' },
         'A-303': { href: 'ar-a203.html', label: 'AR A-303', title: 'Ver Dpto. A-303 en Realidad Aumentada (Hoja Impresa)' },
         'A-403': { href: 'ar-a203.html', label: 'AR A-403', title: 'Ver Dpto. A-403 en Realidad Aumentada (Hoja Impresa)' },
-        'A-503': { href: 'ar-a503.html', label: 'AR A-503', title: 'Ver Dpto. A-503 en Realidad Aumentada (Hoja Impresa)' }
+        'A-204': { href: 'ar-a204.html', label: 'AR A-204', title: 'Ver Dpto. A-204 en Realidad Aumentada (Hoja Impresa)' },
+        'A-304': { href: 'ar-a204.html', label: 'AR A-304', title: 'Ver Dpto. A-304 en Realidad Aumentada (Hoja Impresa)' },
+        'A-404': { href: 'ar-a204.html', label: 'AR A-404', title: 'Ver Dpto. A-404 en Realidad Aumentada (Hoja Impresa)' },
+        'A-205': { href: 'ar-a205.html', label: 'AR A-205', title: 'Ver Dpto. A-205 en Realidad Aumentada (Hoja Impresa)' },
+        'A-305': { href: 'ar-a205.html', label: 'AR A-305', title: 'Ver Dpto. A-305 en Realidad Aumentada (Hoja Impresa)' },
+        'A-405': { href: 'ar-a205.html', label: 'AR A-405', title: 'Ver Dpto. A-405 en Realidad Aumentada (Hoja Impresa)' },
+        'A-501': { href: 'ar-a501.html', label: 'AR A-501', title: 'Ver Dpto. A-501 en Realidad Aumentada (Hoja Impresa)' },
+        'A-502': { href: 'ar-a502.html', label: 'AR A-502', title: 'Ver Dpto. A-502 en Realidad Aumentada (Hoja Impresa)' },
+        'A-503': { href: 'ar-a503.html', label: 'AR A-503', title: 'Ver Dpto. A-503 en Realidad Aumentada (Hoja Impresa)' },
+        'A-504': { href: 'ar-a504.html', label: 'AR A-504', title: 'Ver Dpto. A-504 en Realidad Aumentada (Hoja Impresa)' },
+        'B-202': { href: 'ar-b202.html', label: 'AR B-202', title: 'Ver Dpto. B-202 en Realidad Aumentada (Hoja Impresa)' },
+        'B-302': { href: 'ar-b202.html', label: 'AR B-302', title: 'Ver Dpto. B-302 en Realidad Aumentada (Hoja Impresa)' },
+        'B-402': { href: 'ar-b202.html', label: 'AR B-402', title: 'Ver Dpto. B-402 en Realidad Aumentada (Hoja Impresa)' },
+        'B-204': { href: 'ar-b204.html', label: 'AR B-204', title: 'Ver Dpto. B-204 en Realidad Aumentada (Hoja Impresa)' },
+        'B-304': { href: 'ar-b204.html', label: 'AR B-304', title: 'Ver Dpto. B-304 en Realidad Aumentada (Hoja Impresa)' },
+        'B-504': { href: 'ar-b504.html', label: 'AR B-504', title: 'Ver Dpto. B-504 en Realidad Aumentada (Hoja Impresa)' },
+        'C-501': { href: 'ar-c501.html', label: 'AR C-501', title: 'Ver Dpto. C-501 en Realidad Aumentada (Hoja Impresa)' },
+        'D-101': { href: 'ar-d101.html', label: 'AR D-101', title: 'Ver Dpto. D-101 en Realidad Aumentada (Hoja Impresa)' },
+        'D-502': { href: 'ar-d502.html', label: 'AR D-502', title: 'Ver Dpto. D-502 en Realidad Aumentada (Hoja Impresa)' }
       };
       function syncArButton() {
         var btn = document.getElementById('btnOpenArC501');
@@ -1092,6 +1109,7 @@
         var sub = (document.getElementById('brandSub')?.textContent || '') + ' ' + (document.querySelector('.unit-card-title, #unitCardTitle, .specs-unit-title')?.textContent || '');
         var m = sub.match(/\b([A-D]-\d{3})\b/i);
         var code = m ? m[1].toUpperCase() : '';
+        if (!code && /Planta\s*1\s*Torre\s*A|TORRE\s*A\s*·\s*PLANTA\s*1|\bA-P1\b|\bP1-A\b/i.test(sub)) code = 'A-P1';
         var info = AR_MAP[code];
         if (!info) {
           btn.hidden = true;

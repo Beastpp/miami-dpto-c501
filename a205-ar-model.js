@@ -479,32 +479,34 @@ export function createA205FlatModel(THREE) {
   addWall(wallsGroup, 0.92, 1.02, 1.80, 2.48);                        // Murete divisor Lavarropa / Lavadero
   addWall(wallsGroup, 4.24, 4.36, 0.18, 2.55);                        // Cocina / B-V
   addBox(wallsGroup, 4.36, 5.65, 0.00, WALL_H - 0.14, 0.18, 0.42, mats.slabEdge); // Ducto Norte B-V
-  addWall(wallsGroup, 4.36, 5.65, 0.42, 0.54);
+  addWall(wallsGroup, 4.36, 4.55, 0.42, 0.54);
   addWindowSegment(wallsGroup, 4.55, 5.45, 0.42, 0.54, 1.65, WALL_H, 1); // Ventana alta B-V a ducto
+  addWall(wallsGroup, 5.45, 5.65, 0.42, 0.54);
   addWall(wallsGroup, 4.24, 4.92, 1.98, 2.10);                        // Sur B-V (vano puerta x=4.92..5.65)
   addWall(wallsGroup, 5.65, 5.82, 0.18, 2.15);                        // Este B-V
   addWall(wallsGroup, 5.65, 5.82, 3.12, 6.85);                        // Este Sala/Hall (vano puerta ingreso z=2.15..3.12)
 
   // Balcón 1 (Sala)
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 2.62, 5.80);
-  addWindowSegment(wallsGroup, 0.90, 0.98, 2.72, 5.70, 0.04, WALL_H, 3);
+  addWindowSegment(wallsGroup, 0.90, 0.98, 2.62, 5.80, 0.04, WALL_H, 3);
   addWall(wallsGroup, 0.00, 4.66, 5.80, 5.92);                        // Sala / Dorm 3
 
   // Balcón 2 (Dorm 3 + Dorm 2)
   addWall(wallsGroup, 0.00, 0.14, 5.92, 7.02);
-  addWall(wallsGroup, 0.00, 0.92, 6.90, 7.02);
+  addWall(wallsGroup, 0.00, 0.98, 6.90, 7.02);
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 7.02, 10.30);
-  addWindowSegment(wallsGroup, 0.90, 0.98, 7.12, 8.66, 0.04, WALL_H, 2); // Mampara Dorm 3
-  addWall(wallsGroup, 0.90, 4.66, 8.70, 8.82);                        // Divisor Dorm 3 / Dorm 2 COMPLETO hasta x=4.66!
-  addWindowSegment(wallsGroup, 0.90, 0.98, 8.95, 10.22, 0.04, WALL_H, 2);// Mampara Dorm 2
-  addWall(wallsGroup, 0.00, 0.92, 10.30, 10.42);
+  addWindowSegment(wallsGroup, 0.90, 0.98, 7.02, 8.66, 0.04, WALL_H, 2); // Mampara Dorm 3
+  addWall(wallsGroup, 0.80, 1.55, 8.66, 8.86);                        // Columna estructural Oeste divisor D3/D2
+  addWall(wallsGroup, 1.55, 4.66, 8.70, 8.82);                        // Divisor Dorm 3 / Dorm 2 hasta x=4.66
+  addWindowSegment(wallsGroup, 0.90, 0.98, 8.86, 10.30, 0.04, WALL_H, 2);// Mampara Dorm 2
+  addWall(wallsGroup, 0.00, 0.98, 10.30, 10.42);
   addWall(wallsGroup, 0.00, 0.14, 10.42, 11.68);
   addWall(wallsGroup, 0.00, 4.66, 11.55, 11.68);                      // Divisor Dorm 2 / Dorm 1
 
   // Balcón 3 (Dorm 1)
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 11.68, 13.38);
-  addWindowSegment(wallsGroup, 0.90, 0.98, 11.78, 13.32, 0.04, WALL_H, 2);
-  addWall(wallsGroup, 0.00, 0.92, 13.38, 13.50);
+  addWindowSegment(wallsGroup, 0.90, 0.98, 11.68, 13.38, 0.04, WALL_H, 2);
+  addWall(wallsGroup, 0.00, 0.98, 13.38, 13.50);
   addWall(wallsGroup, 0.00, 0.14, 13.38, 14.55);
   addWall(wallsGroup, 0.00, 5.55, 14.38, 14.55);                      // Sur estructural
   addWall(wallsGroup, 5.40, 5.55, 12.68, 14.55);                      // Este Dorm 1
@@ -515,18 +517,21 @@ export function createA205FlatModel(THREE) {
   addWall(wallsGroup, 3.94, 4.66, 7.62, 7.72);
   addWall(wallsGroup, 4.54, 4.66, 9.55, 11.55);
   addWall(wallsGroup, 3.94, 4.66, 9.55, 9.65);
+  addWall(wallsGroup, 4.66, 4.82, 9.55, 9.67);                        // Mocheta Oeste puerta suite corredor
 
   // Baños Este B-2 + Ducto + B-P (B-2 ducha Norte, puerta SW; B-P puerta NW, ducha Sur)
   addWall(wallsGroup, 5.52, 7.05, 6.75, 6.88);
   addWall(wallsGroup, 6.90, 7.05, 6.88, 9.52);
   addWall(wallsGroup, 5.52, 5.64, 6.88, 8.56);                        // Oeste B-2 (vano puerta z=8.56..9.38)
-  addWall(wallsGroup, 5.52, 7.05, 9.38, 9.52);
+  addWall(wallsGroup, 5.52, 5.68, 9.38, 9.52);
   addWindowSegment(wallsGroup, 5.68, 6.32, 9.38, 9.52, 1.65, WALL_H, 1); // Ventana alta B-2 a ducto
+  addWall(wallsGroup, 6.32, 7.05, 9.38, 9.52);
   addBox(wallsGroup, 5.64, 6.32, 0.00, WALL_H - 0.14, 9.52, 10.05, mats.slabEdge); // Ducto central
-  addWall(wallsGroup, 5.52, 5.64, 9.38, 10.18);                       // Oeste ducto (soporta puerta suite corredor!)
+  addWall(wallsGroup, 5.52, 5.64, 9.52, 10.05);                       // Oeste ducto (soporta puerta suite corredor!)
   addWall(wallsGroup, 6.32, 6.45, 9.52, 10.18);
-  addWall(wallsGroup, 5.52, 7.05, 10.05, 10.18);
+  addWall(wallsGroup, 5.52, 5.68, 10.05, 10.18);
   addWindowSegment(wallsGroup, 5.68, 6.32, 10.05, 10.18, 1.65, WALL_H, 1); // Ventana alta B-P a ducto
+  addWall(wallsGroup, 6.32, 7.05, 10.05, 10.18);
   addWall(wallsGroup, 6.90, 7.05, 10.18, 12.68);
   addWall(wallsGroup, 5.52, 5.64, 10.98, 12.68);                      // Oeste B-P (vano puerta z=10.18..10.98)
   addWall(wallsGroup, 5.52, 7.05, 12.55, 12.68);
@@ -539,7 +544,7 @@ export function createA205FlatModel(THREE) {
   addDoor(wallsGroup, 4.22, 2.48, 0.78, Math.PI / 2);                 // Cocina: bisagra Este, abre Norte al ras muro Cocina/B-V
   addDoor(wallsGroup, 4.60, 8.66, 0.78, Math.PI);                     // Dorm 3: bisagra Sur-Este, abre Oeste al ras divisor D3/D2
   addDoor(wallsGroup, 4.60, 8.86, 0.78, Math.PI);                     // Dorm 2: bisagra Norte-Este, abre Oeste al ras divisor D3/D2
-  addDoor(wallsGroup, 5.52, 10.16, 0.82, Math.PI / 2);                // Suite Dorm 1 corredor: bisagra Sur, abre Norte sobre muro sólido ducto
+  addDoor(wallsGroup, 5.495, 9.52, 0.70, -Math.PI / 2);                // Suite Dorm 1 corredor: bisagra Norte ducto, abre Sur sobre muro ducto
   addDoor(wallsGroup, 5.64, 9.34, 0.68, 0);                           // B-2: bisagra Sur, abre Este al ras muro Sur B-2
   addDoor(wallsGroup, 5.64, 10.22, 0.68, 0);                          // B-P: bisagra Norte, abre Este al ras muro Norte B-P
 

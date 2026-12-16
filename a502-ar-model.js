@@ -844,7 +844,7 @@ export function createA502DuplexModel(THREE) {
   // Mobiliario N1
   addClosetMIAMI(level1Group, 2.50, 3.10, 0.20, 2.13, "+X", 3, 2.30);
   addBox(level1Group, 3.55, 6.10, 0.015, 0.024, 0.50, 2.50, mats.rug);
-  addDetailedBed(level1Group, 4.85, 1.24, 1.58, 1.98, 0, "both");
+  addDetailedBed(level1Group, 4.85, 1.24, 1.58, 1.98, Math.PI, "both");
 
   addWallTilePanel(level1Group, 0.15, 0.166, 0.02, WALL_H - 0.04, 0.68, 1.90, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 0.95, 2.38, 0.02, WALL_H - 0.04, 0.20, 0.216, mats.bathWallTile, 1.20, 1.20);
@@ -888,9 +888,9 @@ export function createA502DuplexModel(THREE) {
   }
 
   addBox(level1Group, 3.90, 6.35, 0.015, 0.024, 6.75, 8.55, mats.rug);
-  addDetailedSofa(level1Group, 5.95, 7.55, 1.84, 0.82, -Math.PI / 2);
+  addDetailedSofa(level1Group, 5.95, 7.55, 1.84, 0.82, Math.PI / 2);
   addDetailedCoffeeTable(level1Group, 4.95, 7.55, 0.44, 0.26, 0.36);
-  addDetailedArmchair(level1Group, 3.85, 7.75, Math.PI * 0.35);
+  addDetailedArmchair(level1Group, 3.85, 7.75, -Math.PI / 2);
   addDetailedTVConsole(level1Group, 4.95, 8.60, 1.48, Math.PI);
   addDetailedPlant(level1Group, 6.35, 6.70, 0.62, 0.02);
 
@@ -914,7 +914,8 @@ export function createA502DuplexModel(THREE) {
   // NIVEL 2 AZOTEA (5.32 × 8.95 m · BAÑO COMPLETO N2 + LAVANDERÍA + ESTAR + TERRAZA)
   // =========================================================================
   addBox(level2Group, 1.43, 6.75, -0.14, 0.00, 0.00, 3.00, mats.slabEdge);
-  addBox(level2Group, 1.43, 2.55, -0.14, 0.00, 3.00, 3.92, mats.slabEdge);  // Hall West escalera (pozo 2.55..6.63 abierto!)
+  addBox(level2Group, 1.43, 2.55, -0.14, 0.00, 3.00, 3.92, mats.slabEdge);  // Hall West escalera (pozo 2.55..5.75 abierto!)
+  addBox(level2Group, 5.75, 6.75, -0.14, 0.00, 3.00, 3.92, mats.slabEdge);  // Losa desembarco escalera N2
   addBox(level2Group, 1.43, 6.75, -0.14, 0.00, 3.92, 6.55, mats.slabEdge);
   addBox(level2Group, 2.18, 6.75, -0.14, 0.00, 6.55, 8.95, mats.slabEdge);
 
@@ -922,6 +923,7 @@ export function createA502DuplexModel(THREE) {
   addFloorBox(level2Group, 1.58, 3.71, 0.00, 0.015, 0.20, 1.68, mats.greyTile, 2.40, 2.40);   // Baño Azotea
   addFloorBox(level2Group, 3.83, 6.63, 0.00, 0.015, 1.55, 2.88, mats.greyTile, 2.40, 2.40);   // Lavandería N2
   addFloorBox(level2Group, 1.58, 3.83, 0.00, 0.015, 1.78, 3.92, mats.greyTile, 2.40, 2.40);   // Hall N2
+  addFloorBox(level2Group, 5.75, 6.63, 0.00, 0.015, 3.00, 3.92, mats.greyTile, 2.40, 2.40);   // Desembarco escalera N2
   addFloorBox(level2Group, 1.58, 6.63, 0.00, 0.015, 3.92, 6.45, mats.greyTile, 2.40, 2.40);   // Sala Estar N2 (Porcelanato)
   addFloorBox(level2Group, 2.30, 5.93, 0.00, 0.015, 6.45, 8.80, mats.greyTile, 2.40, 2.40);   // Terraza Azotea
 
@@ -960,7 +962,7 @@ export function createA502DuplexModel(THREE) {
   // Escalera & Lavandería N2
   addWall(level2Group, 2.48, 6.63, 2.88, 3.00);
   addWall(level2Group, 2.48, 5.75, 3.92, 4.04);                 // Desembarco Este 5.75..6.63 abierto a Sala Estar
-  addWall(level2Group, 2.48, 2.60, 2.88, 4.04);
+  addWall(level2Group, 2.48, 2.60, 3.00, 3.92);
   addWall(level2Group, 3.71, 3.83, 2.55, 2.88);
   addDoor(level2Group, 3.83, 1.82, 0.72, 0);                    // Puerta Lavandería abre 90° Este
   for (let i = 0; i < 13; i++) {
@@ -976,8 +978,8 @@ export function createA502DuplexModel(THREE) {
   addBox(level2Group, 2.55, 5.65, 0.016, 0.025, 4.45, 6.05, mats.rug);
   addDetailedSofa(level2Group, 4.10, 5.20, 1.86, 0.82, 0);
   addDetailedCoffeeTable(level2Group, 4.10, 4.40, 0.44, 0.26, 0.36);
-  addDetailedArmchair(level2Group, 2.55, 5.15, Math.PI / 2, mats.fabricCream);
-  addDetailedArmchair(level2Group, 5.65, 5.15, -Math.PI / 2, mats.fabricCream);
+  addDetailedArmchair(level2Group, 2.55, 5.15, -Math.PI / 2, mats.fabricCream);
+  addDetailedArmchair(level2Group, 5.65, 5.15, Math.PI / 2, mats.fabricCream);
 
   addDetailedSofa(level2Group, 4.45, 7.65, 1.65, 0.75, 0, mats.oakWood, mats.fabricWarm);
   addPortableGrill3D(level2Group, 2.95, 7.25, 0);

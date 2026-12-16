@@ -467,8 +467,9 @@ export function createA204FlatModel(THREE) {
   addWall(wallsGroup, 0.00, 0.15, 7.25, 8.95);                        // Muro sólido Oeste B-P (soporta regadera!)
   addWall(wallsGroup, 0.00, 1.07, 8.82, 8.95);                        // Sur ducha B-P
   addWall(wallsGroup, 0.95, 1.07, 8.68, 9.25);                        // Retorno lateral ducha / ducto SW
-  addWall(wallsGroup, 1.07, 2.38, 8.68, 8.82);                        // Muro Sur inodoro/vanitorio (ventana alta a ducto)
+  addWall(wallsGroup, 1.07, 1.15, 8.68, 8.82);                        // Muro Sur B-P tramo Oeste a ducto
   addWindowSegment(wallsGroup, 1.15, 1.85, 8.68, 8.82, 1.65, WALL_H, 1); // Ventana alta B-P a ducto SW
+  addWall(wallsGroup, 1.85, 2.38, 8.68, 8.82);                        // Muro Sur B-P tramo Este a ducto
   addBox(wallsGroup, 1.07, 2.38, 0.00, WALL_H - 0.14, 8.82, 9.25, mats.slabEdge); // Ducto sanitario SW
   addWall(wallsGroup, 0.95, 6.75, 9.05, 9.25);                        // Muro Sur estructural
 

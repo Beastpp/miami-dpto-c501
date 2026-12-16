@@ -461,8 +461,9 @@ export function createA202FlatModel(THREE) {
   // B-P + Ducto NW (ventana alta a ducto en muro Norte ducha z=0.55..0.68)
   addBox(wallsGroup, 0.15, 0.95, 0.00, WALL_H - 0.14, 0.00, 0.55, mats.slabEdge); // Ducto NW
   addWall(wallsGroup, 0.95, 1.07, 0.00, 0.68);
-  addWall(wallsGroup, 0.00, 1.07, 0.55, 0.68);
+  addWall(wallsGroup, 0.00, 0.25, 0.55, 0.68);
   addWindowSegment(wallsGroup, 0.25, 0.85, 0.55, 0.68, 1.65, WALL_H, 1); // Ventana alta B-P a ducto NW
+  addWall(wallsGroup, 0.85, 1.07, 0.55, 0.68);
   addWall(wallsGroup, 0.00, 0.15, 0.55, 2.02);                        // Muro sólido Oeste B-P (soporta regadera!)
   addWall(wallsGroup, 0.00, 1.56, 1.90, 2.02);                        // Sur B-P (vano puerta x=1.56..2.38)
   addWall(wallsGroup, 2.38, 2.50, 0.20, 2.25);                        // Divisor B-P / Clóset Dorm 1
@@ -491,8 +492,9 @@ export function createA202FlatModel(THREE) {
   addWall(wallsGroup, 1.44, 1.56, 8.82, 9.10);
   addWall(wallsGroup, 1.44, 1.56, 9.80, 10.90);
   addWall(wallsGroup, 1.44, 3.55, 10.75, 10.90);
-  addWall(wallsGroup, 3.40, 3.55, 8.82, 10.90);
+  addWall(wallsGroup, 3.40, 3.55, 8.82, 9.12);
   addWindowSegment(wallsGroup, 3.40, 3.55, 9.12, 9.78, 1.65, WALL_H, 1); // Ventana alta B-V a ducto
+  addWall(wallsGroup, 3.40, 3.55, 9.78, 10.90);
   addBox(wallsGroup, 3.55, 4.25, 0.00, WALL_H - 0.14, 8.95, 10.75, mats.slabEdge); // Ducto SE B-V
   addWall(wallsGroup, 3.55, 4.25, 10.75, 10.90);
 
@@ -500,7 +502,7 @@ export function createA202FlatModel(THREE) {
   // 3. PUERTAS ABIERTAS 90° AL RAS DE SU MURO (1:1 ACOTADO A-202)
   // =========================================================================
   addDoor(wallsGroup, 2.36, 1.90, 0.72, Math.PI / 2);                 // B-P: bisagra Derecha, abre 90° Norte dentro B-P
-  addDoor(wallsGroup, 2.40, 2.88, 0.76, 0);                           // Dorm 1: bisagra Sur, abre 90° Este al ras muro Kitchenette
+  addDoor(wallsGroup, 1.595, 2.88, 0.78, Math.PI / 2);                 // Dorm 1: bisagra Oeste, abre 90° Norte al ras muro Oeste
   addDoor(wallsGroup, 0.42, 9.80, 0.86, Math.PI / 2, 2.08, true);     // Ingreso Cedro: bisagra Oeste, abre 90° Norte muro Foyer
   addDoor(wallsGroup, 1.56, 9.10, 0.64, 0);                           // B-V: bisagra Norte, abre 90° Este muro Norte B-V
 
