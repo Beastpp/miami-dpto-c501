@@ -618,7 +618,7 @@
         try { RoomEnvironment = (await import('three/addons/environments/RoomEnvironment.js')).RoomEnvironment; }
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
-      const mod = await import('./b504-ar-model.js?v=23');
+      const mod = await import('./b504-ar-model.js?v=24');
       createB504DuplexModel = mod.createB504DuplexModel;
       if (!AROpt) AROpt = await import('./ar-optimizer.js?v=7');
 
@@ -753,17 +753,6 @@
             model: pModel,
             sheetMesh,
             aoMaps: [
-              {
-                name: 'AO_B504_N1',
-                targetGroup: pModel.level1Group,
-                url: './ao-maps/b504-n1-ao.webp?v=1',
-                width: 15.38,
-                depth: 5.87,
-                x: 0.0,
-                y: 0.0215,
-                z: 0.0,
-                opacity: 0.42,
-              },
               {
                 name: 'AO_B504_N2',
                 targetGroup: pModel.level2Group,
