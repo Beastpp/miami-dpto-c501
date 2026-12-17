@@ -397,12 +397,16 @@ export function createA504DuplexModel(THREE) {
     const glassTop = Math.max(baseH + 0.05, totalH - 0.04);
     if (isNS) {
       const cx = (x0 + x1) * 0.5;
-      addBox(parent, cx - 0.045, cx + 0.045, 0.0, baseH, z0, z1, mats.wallCap);
+      const hw = Math.max(0.045, (x1 - x0) * 0.5);
+      if (baseH > 0.16) addWall(parent, cx - hw, cx + hw, z0, z1, baseH, 0);
+      else addBox(parent, cx - 0.045, cx + 0.045, 0.0, baseH, z0, z1, mats.wallCap);
       addBox(parent, cx - 0.010, cx + 0.010, baseH, glassTop, z0, z1, mats.glass);
       addBox(parent, cx - 0.020, cx + 0.020, glassTop, totalH, z0, z1, mats.chrome);
     } else {
       const cz = (z0 + z1) * 0.5;
-      addBox(parent, x0, x1, 0.0, baseH, cz - 0.045, cz + 0.045, mats.wallCap);
+      const hd = Math.max(0.045, (z1 - z0) * 0.5);
+      if (baseH > 0.16) addWall(parent, x0, x1, cz - hd, cz + hd, baseH, 0);
+      else addBox(parent, x0, x1, 0.0, baseH, cz - 0.045, cz + 0.045, mats.wallCap);
       addBox(parent, x0, x1, baseH, glassTop, cz - 0.010, cz + 0.010, mats.glass);
       addBox(parent, x0, x1, glassTop, totalH, cz - 0.020, cz + 0.020, mats.chrome);
     }
@@ -922,22 +926,23 @@ export function createA504DuplexModel(THREE) {
   addFloorBox(level2Group, 1.56, 6.63, 0.00, 0.015, 6.58, 7.95, mats.greyTile, 2.40, 2.40);  // Acceso B-V + Lavandería
   addFloorBox(level2Group, 2.30, 3.70, 0.00, 0.015, 7.65, 9.40, mats.greyTile, 2.40, 2.40);  // B-V Medio Baño N2
 
-  // Jardines Elevados +30 cm + Sardineles Continuos
-  addFloorBox(level2Group, 6.03, 6.63, 0.00, 0.24, 0.16, 2.85, mats.grass, 2.60, 2.60);     // Jardinera Este Terraza
+  // Jardines Elevados +30 cm + Baranda Única N-S H=1.20 CAD
+  addFloorBox(level2Group, 6.03, 6.63, 0.00, 0.24, 0.15, 2.85, mats.grass, 2.60, 2.60);     // Jardinera Este Terraza (0.60 m)
   addFloorBox(level2Group, 3.82, 6.63, 0.00, 0.24, 8.05, 9.40, mats.grass, 2.60, 2.60);     // Área Verde Sur (2.66×1.46)
-  addWall(level2Group, 5.93, 6.03, 0.16, 2.85, 0.30, 0);
+  addBalconyRail(level2Group, 5.91, 6.03, 0.15, 2.85, 1.20, 0.30); // Única baranda N-S cristal templado + inox H=1.20m CAD
   addWall(level2Group, 3.82, 6.63, 7.95, 8.05, 0.30, 0);
 
-  // Envolvente N2
-  addWall(level2Group, 2.45, 6.75, 0.00, 0.16, 0.60, 0);
-  addBalconyRail(level2Group, 2.57, 6.63, 0.08, 0.16, 1.20, 0.14); // Baranda Norte Terraza H=1.20
-  addWall(level2Group, 2.45, 2.57, 0.16, 2.95);                 // Muro Oeste Terraza
-  addWall(level2Group, 6.63, 6.75, 0.16, 2.95, 0.60, 0);        // Alfeizer H=0.60 Este Terraza
+  // Envolvente N2 (1:1 acotado CAD)
+  addWall(level2Group, 2.45, 6.75, 0.00, 0.15);                 // Muro Norte sólido Terraza (H=2.50, SIN vidrio)
+  addWall(level2Group, 2.45, 2.57, 0.15, 2.85);                 // Muro Oeste sólido Terraza
+  addWall(level2Group, 6.63, 6.75, 0.15, 2.80, 0.60, 0);        // Alféizar Este H=0.60 CAD (SIN vidrio encima)
   addWall(level2Group, 1.43, 2.57, 2.85, 2.98);
-  addWindowSegment(level2Group, 2.57, 5.90, 2.85, 2.97, 0.04, WALL_H, 3, true); // Mampara Estar -> Terraza
-  addWall(level2Group, 5.90, 6.75, 2.85, 2.98);
+  addWindowSegment(level2Group, 2.57, 6.50, 2.85, 2.97, 0.04, WALL_H, 4, true); // Mampara continua Estar -> Terraza + Área Verde
+  addWall(level2Group, 6.50, 6.75, 2.78, 3.03);                 // Columna estructural SE Terraza (0.25 m CAD)
   addWall(level2Group, 1.43, 1.56, 2.85, 7.68);
-  addWall(level2Group, 6.63, 6.75, 2.95, 9.55);
+  addWall(level2Group, 6.63, 6.75, 3.03, 3.15);
+  addWindowSegment(level2Group, 6.63, 6.75, 3.15, 6.30, 0.85, WALL_H, 2); // Ventana Este Sala Estar N2 (3.18 m CAD)
+  addWall(level2Group, 6.63, 6.75, 6.30, 9.55);
   addWall(level2Group, 2.18, 6.75, 9.40, 9.55);
 
   // B-V Medio Baño Azotea (1.5 Baños oficial: SIN ducha, muro ducto cerrado W 0.70×1.00)
