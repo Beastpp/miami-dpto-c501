@@ -711,7 +711,7 @@ export function createAP1CommonModel(THREE) {
 
   addDetailedDiningTable(furnitureGroup, 13.15, 6.80, 0.62, true);
   [0.4, 1.97, 3.54, 5.11].forEach((a) => {
-    const cx = 13.15 + Math.cos(a) * 0.78, cz = 6.80 + Math.sin(a) * 0.78;
+    const cx = 13.15 + Math.cos(a) * 0.70, cz = 6.80 + Math.sin(a) * 0.70;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(13.15 - cx), -(6.80 - cz)));
   });
 

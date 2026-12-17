@@ -320,7 +320,7 @@
         try { RoomEnvironment = (await import('three/addons/environments/RoomEnvironment.js')).RoomEnvironment; }
         catch (_) { try { RoomEnvironment = (await import('https://unpkg.com/three@0.160.0/examples/jsm/environments/RoomEnvironment.js')).RoomEnvironment; } catch (_) {} }
       }
-      createA501DuplexModel = (await import('./a501-ar-model.js?v=8')).createA501DuplexModel;
+      createA501DuplexModel = (await import('./a501-ar-model.js?v=9')).createA501DuplexModel;
       if (!AROpt) AROpt = await import('./ar-optimizer.js?v=10');
       try { const r = await fetch('./a501-ar-config.json?v=5'); if (r.ok) cfg = await r.json(); } catch (_) {}
       AROpt.preloadARAssets('./a501-target.mind?v=5');

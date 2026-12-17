@@ -1325,7 +1325,7 @@ export function createB504DuplexModel(THREE) {
   addDetailedPlant(level1Group, diningX, diningZ, 0.32, 0.785);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    addDetailedDiningChair(level1Group, diningX + Math.cos(a) * 0.72, diningZ + Math.sin(a) * 0.72, Math.atan2(Math.cos(a), Math.sin(a)));
+    addDetailedDiningChair(level1Group, diningX + Math.cos(a) * 0.58, diningZ + Math.sin(a) * 0.58, Math.atan2(Math.cos(a), Math.sin(a)));
   }
 
   // Sala (amplia y ventilada)

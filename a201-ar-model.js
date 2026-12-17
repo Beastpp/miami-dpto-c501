@@ -986,7 +986,7 @@ export function createA201FlatModel(THREE) {
   addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.72, cz = dtZ + Math.sin(a) * 0.72;
+    const cx = dtX + Math.cos(a) * 0.58, cz = dtZ + Math.sin(a) * 0.58;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
   addBox(furnitureGroup, 1.18, 3.65, 0.015, 0.024, 8.85, 10.95, mats.rug);

@@ -1006,10 +1006,10 @@ export function createD502DuplexModel(THREE) {
   // Comedor redondo 4 sillas Sur (cada silla mirando 100% al centro de la mesa!)
   const dtX = 4.22, dtZ = 4.52;
   addDetailedDiningTable(level1Group, dtX, dtZ, 0.56, true);
-  addDetailedDiningChair(level1Group, dtX - 0.50, dtZ - 0.50, -Math.PI * 0.75); // NW -> mira SE
-  addDetailedDiningChair(level1Group, dtX + 0.50, dtZ - 0.50,  Math.PI * 0.75); // NE -> mira SW
-  addDetailedDiningChair(level1Group, dtX - 0.50, dtZ + 0.50, -Math.PI * 0.25); // SW -> mira NE
-  addDetailedDiningChair(level1Group, dtX + 0.50, dtZ + 0.50,  Math.PI * 0.25); // SE -> mira NW
+  addDetailedDiningChair(level1Group, dtX - 0.45, dtZ - 0.45, -Math.PI * 0.75); // NW -> mira SE
+  addDetailedDiningChair(level1Group, dtX + 0.45, dtZ - 0.45,  Math.PI * 0.75); // NE -> mira SW
+  addDetailedDiningChair(level1Group, dtX - 0.45, dtZ + 0.45, -Math.PI * 0.25); // SW -> mira NE
+  addDetailedDiningChair(level1Group, dtX + 0.45, dtZ + 0.45,  Math.PI * 0.25); // SE -> mira NW
   addDetailedPlant(level1Group, 2.75, 5.56, 0.78, 0.02);
 
   // Zócalos N1 (1.2 cm, 100% pegados a muro, CERO cruces de puertas, pasadizos o escalera)

@@ -936,7 +936,7 @@ export function createA501DuplexModel(THREE) {
   addDetailedDiningTable(level1Group, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.72, cz = dtZ + Math.sin(a) * 0.72;
+    const cx = dtX + Math.cos(a) * 0.58, cz = dtZ + Math.sin(a) * 0.58;
     addDetailedDiningChair(level1Group, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
 
@@ -1125,7 +1125,7 @@ export function createA501DuplexModel(THREE) {
   addDetailedDiningTable(level2Group, 1.84, 7.65, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = 1.84 + Math.cos(a) * 0.72, cz = 7.65 + Math.sin(a) * 0.72;
+    const cx = 1.84 + Math.cos(a) * 0.58, cz = 7.65 + Math.sin(a) * 0.58;
     addDetailedDiningChair(level2Group, cx, cz, Math.atan2(-(1.84 - cx), -(7.65 - cz)));
   }
   addPortableGrill3D(level2Group, 1.84, 9.40, 0);

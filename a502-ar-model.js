@@ -898,7 +898,7 @@ export function createA502DuplexModel(THREE) {
   addDetailedDiningTable(level1Group, dtX, dtZ, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.70, cz = dtZ + Math.sin(a) * 0.70;
+    const cx = dtX + Math.cos(a) * 0.56, cz = dtZ + Math.sin(a) * 0.56;
     addDetailedDiningChair(level1Group, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
 

@@ -853,7 +853,7 @@ export function createA504DuplexModel(THREE) {
   addDetailedDiningTable(level1Group, dtX, dtZ, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.70, cz = dtZ + Math.sin(a) * 0.70;
+    const cx = dtX + Math.cos(a) * 0.56, cz = dtZ + Math.sin(a) * 0.56;
     addDetailedDiningChair(level1Group, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
 
@@ -977,7 +977,7 @@ export function createA504DuplexModel(THREE) {
   addDetailedDiningTable(level2Group, 4.60, 1.55, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = 4.60 + Math.cos(a) * 0.70, cz = 1.55 + Math.sin(a) * 0.70;
+    const cx = 4.60 + Math.cos(a) * 0.56, cz = 1.55 + Math.sin(a) * 0.56;
     addDetailedDiningChair(level2Group, cx, cz, Math.atan2(-(4.60 - cx), -(1.55 - cz)));
   }
   addGardenShrub(level2Group, 6.32, 1.50, 0.55, 0.24);

@@ -1074,8 +1074,8 @@ export function createB202FlatModel(THREE) {
   addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.72;
-    const cz = dtZ + Math.sin(a) * 0.72;
+    const cx = dtX + Math.cos(a) * 0.58;
+    const cz = dtZ + Math.sin(a) * 0.58;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
   addDetailedPlant(furnitureGroup, 2.56, 2.86, 0.48, 0.02); // Planta junto al mueble TV (despejada de consola y sillas)

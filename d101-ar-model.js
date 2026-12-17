@@ -1052,10 +1052,10 @@ export function createD101FlatModel(THREE) {
   // Comedor redondo 4 sillas (Sur-Este — cada silla mirando 100% al centro de la mesa!)
   const dtX = 11.82, dtZ = 7.42;
   addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.56, true);
-  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ - 0.52, -Math.PI * 0.75); // NW -> mira SE hacia mesa
-  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ - 0.52,  Math.PI * 0.75); // NE -> mira SW hacia mesa
-  addDetailedDiningChair(furnitureGroup, dtX - 0.52, dtZ + 0.52, -Math.PI * 0.25); // SW -> mira NE hacia mesa
-  addDetailedDiningChair(furnitureGroup, dtX + 0.52, dtZ + 0.52,  Math.PI * 0.25); // SE -> mira NW hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX - 0.45, dtZ - 0.45, -Math.PI * 0.75); // NW -> mira SE hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX + 0.45, dtZ - 0.45,  Math.PI * 0.75); // NE -> mira SW hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX - 0.45, dtZ + 0.45, -Math.PI * 0.25); // SW -> mira NE hacia mesa
+  addDetailedDiningChair(furnitureGroup, dtX + 0.45, dtZ + 0.45,  Math.PI * 0.25); // SE -> mira NW hacia mesa
 
   // Mobiliario Terraza Norte (13.40 × 1.95 m): Bistro Oeste + Lounge Este + Macetas
   const bTop = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 24), mats.oakWood);
