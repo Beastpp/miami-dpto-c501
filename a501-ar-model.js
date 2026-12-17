@@ -304,7 +304,7 @@ export function createA501DuplexModel(THREE) {
     }
   }
 
-  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3) {
+  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3, isMampara = false) {
     if (sillH > 0.02) addWall(parent, x0, x1, z0, z1, sillH, 0);
     const isNS = (x1 - x0) < (z1 - z0);
     const cx = (x0 + x1) * 0.5;
@@ -318,7 +318,7 @@ export function createA501DuplexModel(THREE) {
       addBox(parent, cx - 0.026, cx + 0.026, topH - 0.04, topH, z0, z1, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z0, z0 + 0.022, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z1 - 0.022, z1, mats.novaRail);
-      if (isFullHeight) {
+      if (isFullHeight && !isMampara) {
         addBox(parent, cx - 0.038, cx + 0.038, railY0, railY1, z0, z1, mats.novaRail);
         addBox(parent, cx - 0.008, cx + 0.008, sillH + 0.032, railY0, z0 + 0.022, z1 - 0.022, mats.glass);
         for (let i = 0; i < panes; i++) {
@@ -343,13 +343,20 @@ export function createA501DuplexModel(THREE) {
           const mz = z0 + ((z1 - z0) * i) / panes;
           addBox(parent, cx - 0.014, cx + 0.014, sillH + 0.032, topH - 0.04, mz - 0.004, mz + 0.004, mats.novaSeam);
         }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mz = z0 + ((z1 - z0) * i) / panes;
+            addBox(parent, cx - 0.022, cx + 0.022, 0.96, 1.26, mz + 0.047, mz + 0.063, hMat);
+          }
+        }
       }
     } else {
       addBox(parent, x0, x1, sillH, sillH + 0.032, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x0, x1, topH - 0.04, topH, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x0, x0 + 0.022, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x1 - 0.022, x1, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
-      if (isFullHeight) {
+      if (isFullHeight && !isMampara) {
         addBox(parent, x0, x1, railY0, railY1, cz - 0.038, cz + 0.038, mats.novaRail);
         addBox(parent, x0 + 0.022, x1 - 0.022, sillH + 0.032, railY0, cz - 0.008, cz + 0.008, mats.glass);
         for (let i = 0; i < panes; i++) {
@@ -373,6 +380,13 @@ export function createA501DuplexModel(THREE) {
         for (let i = 1; i < panes; i++) {
           const mx = x0 + ((x1 - x0) * i) / panes;
           addBox(parent, mx - 0.004, mx + 0.004, sillH + 0.032, topH - 0.04, cz - 0.014, cz + 0.014, mats.novaSeam);
+        }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mx = x0 + ((x1 - x0) * i) / panes;
+            addBox(parent, mx + 0.047, mx + 0.063, 0.96, 1.26, cz - 0.022, cz + 0.022, hMat);
+          }
         }
       }
     }
@@ -828,19 +842,19 @@ export function createA501DuplexModel(THREE) {
   addWall(level1Group, 0.00, 0.14, 0.20, 1.68);                 // Oeste Clóset W
   addWall(level1Group, 0.00, 0.88, 1.56, 1.68);                 // Sur Clóset W / Norte Balcón 1
   addBalconyRail(level1Group, 0.02, 0.10, 1.68, 2.94);
-  addWindowSegment(level1Group, 0.86, 0.98, 1.68, 2.90, 0.04, WALL_H, 2); // Mampara Dorm 1
+  addWindowSegment(level1Group, 0.86, 0.98, 1.68, 2.90, 0.04, WALL_H, 2, true); // Mampara Dorm 1
   addWall(level1Group, 0.00, 0.88, 2.90, 3.02);                 // Divisor Balcón 1 / 2
   addWall(level1Group, 0.88, 4.47, 2.90, 3.02);                 // Muro Sur Dorm 1 / Norte Dorm 2
   addBalconyRail(level1Group, 0.02, 0.10, 3.02, 6.92);
-  addWindowSegment(level1Group, 0.86, 0.98, 3.02, 4.55, 0.04, WALL_H, 2); // Mampara Dorm 2
+  addWindowSegment(level1Group, 0.86, 0.98, 3.02, 4.55, 0.04, WALL_H, 2, true); // Mampara Dorm 2
   addWall(level1Group, 0.86, 1.00, 4.55, 5.68);                 // Muro Oeste sólido Dorm 2
   addWall(level1Group, 0.86, 3.53, 5.56, 5.68);                 // Divisor sólido Dorm 2 | Dorm 3 (CERO brecha!)
-  addWindowSegment(level1Group, 0.86, 0.98, 5.68, 6.90, 0.04, WALL_H, 2); // Mampara Dorm 3
+  addWindowSegment(level1Group, 0.86, 0.98, 5.68, 6.90, 0.04, WALL_H, 2, true); // Mampara Dorm 3
   addWall(level1Group, 0.00, 1.00, 6.92, 7.04);                 // Divisor Balcón 2 / 3
   addWall(level1Group, 0.86, 1.00, 7.04, 8.26);                 // Muro Oeste sólido Dorm 3
   addWall(level1Group, 0.86, 3.53, 8.14, 8.26);                 // Muro Sur Dorm 3 / Norte Sala
   addBalconyRail(level1Group, 0.02, 0.10, 7.04, 11.35);
-  addWindowSegment(level1Group, 0.86, 0.98, 8.26, 11.20, 0.04, WALL_H, 3); // Mampara Sala-Comedor
+  addWindowSegment(level1Group, 0.86, 0.98, 8.26, 11.20, 0.04, WALL_H, 3, true); // Mampara Sala-Comedor
   addWall(level1Group, 0.00, 0.88, 11.20, 11.46);               // Remate Sur Balcón 3
   addWall(level1Group, 0.00, 0.14, 11.46, 14.35);               // Oeste Cocina
   addWall(level1Group, 0.00, 5.52, 14.15, 14.35);               // Sur Exterior Cocina + B-V
@@ -1024,7 +1038,7 @@ export function createA501DuplexModel(THREE) {
   addWall(level2Group, 0.00, 0.14, 0.18, 14.35, 0.62, 0);       // Alfeizer Oeste H=0.60 m
   addBalconyRail(level2Group, 0.02, 0.10, 0.18, 14.18);         // Baranda cristal Oeste H=1.20 m CAD
   addBalconyRail(level2Group, 0.72, 0.80, 1.45, 10.30);         // Baranda cristal Terraza frente Jardín Oeste
-  addWindowSegment(level2Group, 3.36, 3.48, 0.18, 4.48, 0.04, WALL_H, 3); // Mampara Sistema Nova Estar -> Terraza
+  addWindowSegment(level2Group, 3.36, 3.48, 0.18, 4.48, 0.04, WALL_H, 3, true); // Mampara Sistema Nova Estar -> Terraza
 
   addWall(level2Group, 6.86, 7.00, 0.18, 6.58);
   addWall(level2Group, 7.63, 7.75, 6.45, 8.52);

@@ -298,7 +298,7 @@ export function createD502DuplexModel(THREE) {
     }
   }
 
-  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3) {
+  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3, isMampara = false) {
     if (sillH > 0.02) addWall(parent, x0, x1, z0, z1, sillH, 0);
     const cz = (z0 + z1) * 0.5;
     const isFullHeight = sillH <= 0.15 && (topH - sillH) > 1.80;
@@ -307,7 +307,7 @@ export function createD502DuplexModel(THREE) {
     addBox(parent, x0, x1, topH - 0.04, topH, cz - 0.026, cz + 0.026, mats.novaRail);
     addBox(parent, x0, x0 + 0.022, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
     addBox(parent, x1 - 0.022, x1, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
-    if (isFullHeight) {
+    if (isFullHeight && !isMampara) {
       addBox(parent, x0, x1, railY0, railY1, cz - 0.038, cz + 0.038, mats.novaRail);
       addBox(parent, x0 + 0.022, x1 - 0.022, sillH + 0.032, railY0, cz - 0.008, cz + 0.008, mats.glass);
       for (let i = 0; i < panes; i++) {
@@ -332,6 +332,13 @@ export function createD502DuplexModel(THREE) {
         const mx = x0 + ((x1 - x0) * i) / panes;
         addBox(parent, mx - 0.004, mx + 0.004, sillH + 0.032, topH - 0.04, cz - 0.014, cz + 0.014, mats.novaSeam);
       }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mx = x0 + ((x1 - x0) * i) / panes;
+            addBox(parent, mx + 0.047, mx + 0.063, 0.96, 1.26, cz - 0.022, cz + 0.022, hMat);
+          }
+        }
     }
   }
 
@@ -1081,7 +1088,7 @@ export function createD502DuplexModel(THREE) {
   addGardenShrub(level2Group, 15.52, 5.20, 1.04, 0.24);
 
   // Mampara Sistema Nova Sala de Estar N2 (x = 2.30..6.14, z = 3.00..3.12) abriendo hacia Terraza
-  addWindowSegment(level2Group, 2.30, 6.14, 3.00, 3.12, 0.04, WALL_H, 3);
+  addWindowSegment(level2Group, 2.30, 6.14, 3.00, 3.12, 0.04, WALL_H, 3, true);
 
   // HUECO DE ESCALERA N2 (x = 6.20..8.13, z = 3.12..5.02) — BARANDA DE VIDRIO EN L EN N2 + DESEMBARCO SUR-ESTE 100% ABIERTO!
   addWall(level2Group, 6.14, 8.25, 3.00, 3.12); // Muro Norte sólido sobre escalera (separa Terraza)

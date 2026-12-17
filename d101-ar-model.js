@@ -339,7 +339,7 @@ export function createD101FlatModel(THREE) {
     }
   }
 
-  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3) {
+  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3, isMampara = false) {
     if (sillH > 0.02) addWall(parent, x0, x1, z0, z1, sillH, 0);
     const cz = (z0 + z1) * 0.5;
     const isFullHeight = sillH <= 0.15 && (topH - sillH) > 1.80;
@@ -350,7 +350,7 @@ export function createD101FlatModel(THREE) {
     addBox(parent, x0, x0 + 0.022, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
     addBox(parent, x1 - 0.022, x1, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
 
-    if (isFullHeight) {
+    if (isFullHeight && !isMampara) {
       addBox(parent, x0, x1, railY0, railY1, cz - 0.038, cz + 0.038, mats.novaRail);
       addBox(parent, x0 + 0.022, x1 - 0.022, sillH + 0.032, railY0, cz - 0.008, cz + 0.008, mats.glass);
       for (let i = 0; i < panes; i++) {
@@ -375,6 +375,13 @@ export function createD101FlatModel(THREE) {
         const mx = x0 + ((x1 - x0) * i) / panes;
         addBox(parent, mx - 0.004, mx + 0.004, sillH + 0.032, topH - 0.04, cz - 0.014, cz + 0.014, mats.novaSeam);
       }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mx = x0 + ((x1 - x0) * i) / panes;
+            addBox(parent, mx + 0.047, mx + 0.063, 0.96, 1.26, cz - 0.022, cz + 0.022, hMat);
+          }
+        }
     }
   }
 
@@ -832,14 +839,14 @@ export function createD101FlatModel(THREE) {
 
   // Fachada Interior Norte (z = 2.14..2.26) — 100% Sistema Nova
   addWall(wallsGroup, 0.15, 0.30, 2.14, 2.26);
-  addWindowSegment(wallsGroup, 0.30, 3.34, 2.14, 2.26, 0.04, WALL_H, 3); // Mampara Piso-Techo Dorm 1 (3.19 m libre CAD)
+  addWindowSegment(wallsGroup, 0.30, 3.34, 2.14, 2.26, 0.04, WALL_H, 3, true); // Mampara Piso-Techo Dorm 1 (3.19 m libre CAD)
   addWall(wallsGroup, 3.34, 4.65, 2.14, 2.26);                           // Muro detrás clósets espalda-espalda (0.55+0.12+0.55)
   addWall(wallsGroup, 4.65, 5.45, 2.14, 2.26);                           // Muro sólido izq Dorm 2 (1:1 acotado)
   addWindowSegment(wallsGroup, 5.45, 6.80, 2.14, 2.26, 0.85, WALL_H, 2); // Ventana exacta 1.35 m Dorm 2
   addWall(wallsGroup, 6.80, 7.38, 2.14, 2.26);                           // Mocheta der Dorm 2 + divisor Cocina
   addCelosia(wallsGroup, 7.38, 9.68, 2.14, 2.26, 0.04, WALL_H);          // Celosía Aluminio Negro Lavandería piso a techo
   addWall(wallsGroup, 9.68, 9.80, 2.14, 2.26);
-  addWindowSegment(wallsGroup, 9.80, 12.15, 2.14, 2.26, 0.04, WALL_H, 3); // Mampara Piso-Techo Sala
+  addWindowSegment(wallsGroup, 9.80, 12.15, 2.14, 2.26, 0.04, WALL_H, 3, true); // Mampara Piso-Techo Sala
   addWall(wallsGroup, 12.15, 12.27, 2.14, 2.50);                          // Quiebre hall ingreso
   addWall(wallsGroup, 12.15, 13.57, 2.38, 2.50);                          // Cabecera Norte ingreso D-101
 

@@ -310,7 +310,7 @@ export function createA201FlatModel(THREE) {
   }
 
   // Sistema Nova dual-axis (X o Z) sin parantes verticales negros intermedios
-  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3) {
+  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3, isMampara = false) {
     if (sillH > 0.02) {
       addWall(parent, x0, x1, z0, z1, sillH, 0);
     }
@@ -326,7 +326,7 @@ export function createA201FlatModel(THREE) {
       addBox(parent, cx - 0.026, cx + 0.026, topH - 0.04, topH, z0, z1, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z0, z0 + 0.022, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z1 - 0.022, z1, mats.novaRail);
-      if (isFullHeight) {
+      if (isFullHeight && !isMampara) {
         addBox(parent, cx - 0.038, cx + 0.038, railY0, railY1, z0, z1, mats.novaRail);
         addBox(parent, cx - 0.008, cx + 0.008, sillH + 0.032, railY0, z0 + 0.022, z1 - 0.022, mats.glass);
         for (let i = 0; i < panes; i++) {
@@ -351,13 +351,20 @@ export function createA201FlatModel(THREE) {
           const mz = z0 + ((z1 - z0) * i) / panes;
           addBox(parent, cx - 0.014, cx + 0.014, sillH + 0.032, topH - 0.04, mz - 0.004, mz + 0.004, mats.novaSeam);
         }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mz = z0 + ((z1 - z0) * i) / panes;
+            addBox(parent, cx - 0.022, cx + 0.022, 0.96, 1.26, mz + 0.047, mz + 0.063, hMat);
+          }
+        }
       }
     } else {
       addBox(parent, x0, x1, sillH, sillH + 0.032, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x0, x1, topH - 0.04, topH, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x0, x0 + 0.022, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x1 - 0.022, x1, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
-      if (isFullHeight) {
+      if (isFullHeight && !isMampara) {
         addBox(parent, x0, x1, railY0, railY1, cz - 0.038, cz + 0.038, mats.novaRail);
         addBox(parent, x0 + 0.022, x1 - 0.022, sillH + 0.032, railY0, cz - 0.008, cz + 0.008, mats.glass);
         for (let i = 0; i < panes; i++) {
@@ -381,6 +388,13 @@ export function createA201FlatModel(THREE) {
         for (let i = 1; i < panes; i++) {
           const mx = x0 + ((x1 - x0) * i) / panes;
           addBox(parent, mx - 0.004, mx + 0.004, sillH + 0.032, topH - 0.04, cz - 0.014, cz + 0.014, mats.novaSeam);
+        }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mx = x0 + ((x1 - x0) * i) / panes;
+            addBox(parent, mx + 0.047, mx + 0.063, 0.96, 1.26, cz - 0.022, cz + 0.022, hMat);
+          }
         }
       }
     }
@@ -830,14 +844,14 @@ export function createA201FlatModel(THREE) {
 
   // Balcón 1 + Mampara Dorm 1 (z = 1.66..2.90)
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 1.66, 2.90);
-  addWindowSegment(wallsGroup, 0.88, 0.98, 1.66, 2.90, 0.04, WALL_H, 2);
+  addWindowSegment(wallsGroup, 0.88, 0.98, 1.66, 2.90, 0.04, WALL_H, 2, true);
 
   // Divisor Dorm 1 / Dorm 2 (paso Este x = 4.83..5.73 libre)
   addWall(wallsGroup, 0.00, 4.83, 2.90, 3.02);
 
   // Balcón 2 (Dorm 2 + Dorm 3 arriba, z = 3.02..6.88)
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 3.02, 6.88);
-  addWindowSegment(wallsGroup, 0.88, 0.98, 3.02, 4.48, 0.04, WALL_H, 2); // Mampara Dorm 2
+  addWindowSegment(wallsGroup, 0.88, 0.98, 3.02, 4.48, 0.04, WALL_H, 2, true); // Mampara Dorm 2
   addWall(wallsGroup, 0.88, 1.00, 4.48, 5.56);                        // Muro sólido bajo ventana/cabecera Dorm 2
   addWall(wallsGroup, 0.74, 0.88, 4.98, 5.68);                        // Columna estructural balcón Dorm 2 (acotado .76)
   addWall(wallsGroup, 0.00, 1.00, 6.88, 7.00);                        // Divisor de balcón 2 y 3 (z=6.88..7.00)
@@ -848,7 +862,7 @@ export function createA201FlatModel(THREE) {
   addWall(wallsGroup, 0.88, 4.83, 5.56, 5.68);                        // Muro divisor Dorm 2 / Dorm 3 completo (hasta x=4.83!)
 
   // Dorm 3: mampara superior + muro sólido Oeste + clóset Este + muro Sur
-  addWindowSegment(wallsGroup, 0.88, 0.98, 5.68, 6.88, 0.04, WALL_H, 2); // Mampara Dorm 3
+  addWindowSegment(wallsGroup, 0.88, 0.98, 5.68, 6.88, 0.04, WALL_H, 2, true); // Mampara Dorm 3
   addWall(wallsGroup, 0.88, 1.00, 6.88, 8.26);                        // Muro sólido Oeste Dorm 3 (detrás cama)
   addWall(wallsGroup, 4.71, 4.83, 6.48, 8.26);                        // Muro Este clóset Dorm 3 (vano puerta z=5.68..6.48)
   addWall(wallsGroup, 4.11, 4.83, 6.48, 6.60);                        // Tapa Norte clóset Dorm 3
@@ -872,7 +886,7 @@ export function createA201FlatModel(THREE) {
 
   // Balcón 3 + Mampara Sala-Comedor + Muro Este Sala + Ingreso Principal
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 7.00, 11.26);
-  addWindowSegment(wallsGroup, 0.88, 0.98, 8.26, 11.20, 0.04, WALL_H, 3); // Mampara Piso-Techo Sala
+  addWindowSegment(wallsGroup, 0.88, 0.98, 8.26, 11.20, 0.04, WALL_H, 3, true); // Mampara Piso-Techo Sala
   addWall(wallsGroup, 5.73, 5.88, 7.85, 10.36);                       // Muro Este Sala-Comedor (Norte puerta principal)
   addWall(wallsGroup, 5.73, 5.88, 11.26, 14.27);                      // Muro Este ingreso / B-V (vano puerta z=10.36..11.26)
 

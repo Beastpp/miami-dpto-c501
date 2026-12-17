@@ -304,7 +304,7 @@ export function createA502DuplexModel(THREE) {
     }
   }
 
-  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3) {
+  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3, isMampara = false) {
     if (sillH > 0.02) addWall(parent, x0, x1, z0, z1, sillH, 0);
     const isNS = (x1 - x0) < (z1 - z0);
     const cx = (x0 + x1) * 0.5;
@@ -318,7 +318,7 @@ export function createA502DuplexModel(THREE) {
       addBox(parent, cx - 0.026, cx + 0.026, topH - 0.04, topH, z0, z1, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z0, z0 + 0.022, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z1 - 0.022, z1, mats.novaRail);
-      if (isFullHeight) {
+      if (isFullHeight && !isMampara) {
         addBox(parent, cx - 0.038, cx + 0.038, railY0, railY1, z0, z1, mats.novaRail);
         addBox(parent, cx - 0.008, cx + 0.008, sillH + 0.032, railY0, z0 + 0.022, z1 - 0.022, mats.glass);
         for (let i = 0; i < panes; i++) {
@@ -343,13 +343,20 @@ export function createA502DuplexModel(THREE) {
           const mz = z0 + ((z1 - z0) * i) / panes;
           addBox(parent, cx - 0.014, cx + 0.014, sillH + 0.032, topH - 0.04, mz - 0.004, mz + 0.004, mats.novaSeam);
         }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mz = z0 + ((z1 - z0) * i) / panes;
+            addBox(parent, cx - 0.022, cx + 0.022, 0.96, 1.26, mz + 0.047, mz + 0.063, hMat);
+          }
+        }
       }
     } else {
       addBox(parent, x0, x1, sillH, sillH + 0.032, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x0, x1, topH - 0.04, topH, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x0, x0 + 0.022, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
       addBox(parent, x1 - 0.022, x1, sillH, topH, cz - 0.026, cz + 0.026, mats.novaRail);
-      if (isFullHeight) {
+      if (isFullHeight && !isMampara) {
         addBox(parent, x0, x1, railY0, railY1, cz - 0.038, cz + 0.038, mats.novaRail);
         addBox(parent, x0 + 0.022, x1 - 0.022, sillH + 0.032, railY0, cz - 0.008, cz + 0.008, mats.glass);
         for (let i = 0; i < panes; i++) {
@@ -373,6 +380,13 @@ export function createA502DuplexModel(THREE) {
         for (let i = 1; i < panes; i++) {
           const mx = x0 + ((x1 - x0) * i) / panes;
           addBox(parent, mx - 0.004, mx + 0.004, sillH + 0.032, topH - 0.04, cz - 0.014, cz + 0.014, mats.novaSeam);
+        }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mx = x0 + ((x1 - x0) * i) / panes;
+            addBox(parent, mx + 0.047, mx + 0.063, 0.96, 1.26, cz - 0.022, cz + 0.022, hMat);
+          }
         }
       }
     }
@@ -942,7 +956,7 @@ export function createA502DuplexModel(THREE) {
   addWall(level2Group, 6.63, 6.75, 6.45, 8.95, 0.62, 0);        // Alfeizer H=0.60 Este Terraza
   addWall(level2Group, 2.18, 2.30, 6.45, 8.95);                 // Muro Oeste Terraza H=2.50
   addWall(level2Group, 1.43, 2.30, 6.42, 6.55);                 // Quiebre Oeste Sala Estar -> Terraza
-  addWindowSegment(level2Group, 2.30, 5.90, 6.42, 6.54, 0.04, WALL_H, 3); // Mampara Estar -> Terraza
+  addWindowSegment(level2Group, 2.30, 5.90, 6.42, 6.54, 0.04, WALL_H, 3, true); // Mampara Estar -> Terraza
   addWall(level2Group, 5.90, 6.75, 6.42, 6.55);
   addBalconyRail(level2Group, 2.30, 6.63, 8.82, 8.90);          // Baranda cristal Sur H=1.20
 

@@ -175,7 +175,7 @@ export function createA205FlatModel(THREE) {
     if (height > capH) { addBox(parent, x0, x1, yBase, yBase + height - capH, z0, z1, mats.wallBody); addBox(parent, x0, x1, yBase + height - capH, yBase + height, z0, z1, mats.wallCap); }
     else addBox(parent, x0, x1, yBase, yBase + height, z0, z1, mats.wallCap);
   }
-  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3) {
+  function addWindowSegment(parent, x0, x1, z0, z1, sillH, topH = WALL_H, panes = 3, isMampara = false) {
     if (sillH > 0.02) addWall(parent, x0, x1, z0, z1, sillH, 0);
     if (topH - sillH <= 0.05) return;
     const isNS = (x1 - x0) < (z1 - z0), cx = (x0 + x1) * 0.5, cz = (z0 + z1) * 0.5;
@@ -185,7 +185,7 @@ export function createA205FlatModel(THREE) {
       addBox(parent, cx - 0.026, cx + 0.026, topH - 0.04, topH, z0, z1, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z0, z0 + 0.022, mats.novaRail);
       addBox(parent, cx - 0.026, cx + 0.026, sillH, topH, z1 - 0.022, z1, mats.novaRail);
-      if (isFullHeight) {
+      if (isFullHeight && !isMampara) {
         addBox(parent, cx - 0.038, cx + 0.038, railY0, railY1, z0, z1, mats.novaRail);
         addBox(parent, cx - 0.008, cx + 0.008, sillH + 0.032, railY0, z0 + 0.022, z1 - 0.022, mats.glass);
         for (let i = 0; i < panes; i++) {
@@ -203,6 +203,13 @@ export function createA205FlatModel(THREE) {
           addBox(parent, cx + off - 0.005, cx + off + 0.005, sillH + 0.032, topH - 0.04, za, zb, mats.glass);
         }
         for (let i = 1; i < panes; i++) { const mz = z0 + ((z1 - z0) * i) / panes; addBox(parent, cx - 0.014, cx + 0.014, sillH + 0.032, topH - 0.04, mz - 0.004, mz + 0.004, mats.novaSeam); }
+        if (isMampara && panes >= 2) {
+          const hMat = mats.chrome || mats.novaRail;
+          for (let i = 1; i < panes; i++) {
+            const mz = z0 + ((z1 - z0) * i) / panes;
+            addBox(parent, cx - 0.022, cx + 0.022, 0.96, 1.26, mz + 0.047, mz + 0.063, hMat);
+          }
+        }
       }
     } else {
       addBox(parent, x0, x1, sillH, sillH + 0.032, cz - 0.026, cz + 0.026, mats.novaRail);
@@ -488,24 +495,24 @@ export function createA205FlatModel(THREE) {
 
   // Balcón 1 (Sala)
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 2.62, 5.80);
-  addWindowSegment(wallsGroup, 0.90, 0.98, 2.62, 5.80, 0.04, WALL_H, 3);
+  addWindowSegment(wallsGroup, 0.90, 0.98, 2.62, 5.80, 0.04, WALL_H, 3, true);
   addWall(wallsGroup, 0.00, 4.66, 5.80, 5.92);                        // Sala / Dorm 3
 
   // Balcón 2 (Dorm 3 + Dorm 2)
   addWall(wallsGroup, 0.00, 0.14, 5.92, 7.02);
   addWall(wallsGroup, 0.00, 0.98, 6.90, 7.02);
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 7.02, 10.30);
-  addWindowSegment(wallsGroup, 0.90, 0.98, 7.02, 8.66, 0.04, WALL_H, 2); // Mampara Dorm 3
+  addWindowSegment(wallsGroup, 0.90, 0.98, 7.02, 8.66, 0.04, WALL_H, 2, true); // Mampara Dorm 3
   addWall(wallsGroup, 0.80, 1.55, 8.66, 8.86);                        // Columna estructural Oeste divisor D3/D2
   addWall(wallsGroup, 1.55, 4.66, 8.70, 8.82);                        // Divisor Dorm 3 / Dorm 2 hasta x=4.66
-  addWindowSegment(wallsGroup, 0.90, 0.98, 8.86, 10.30, 0.04, WALL_H, 2);// Mampara Dorm 2
+  addWindowSegment(wallsGroup, 0.90, 0.98, 8.86, 10.30, 0.04, WALL_H, 2, true);// Mampara Dorm 2
   addWall(wallsGroup, 0.00, 0.98, 10.30, 10.42);
   addWall(wallsGroup, 0.00, 0.14, 10.42, 11.68);
   addWall(wallsGroup, 0.00, 4.66, 11.55, 11.68);                      // Divisor Dorm 2 / Dorm 1
 
   // Balcón 3 (Dorm 1)
   addBalconyRailingZ(wallsGroup, 0.02, 0.10, 11.68, 13.38);
-  addWindowSegment(wallsGroup, 0.90, 0.98, 11.68, 13.38, 0.04, WALL_H, 2);
+  addWindowSegment(wallsGroup, 0.90, 0.98, 11.68, 13.38, 0.04, WALL_H, 2, true);
   addWall(wallsGroup, 0.00, 0.98, 13.38, 13.50);
   addWall(wallsGroup, 0.00, 0.14, 13.38, 14.55);
   addWall(wallsGroup, 0.00, 5.55, 14.38, 14.55);                      // Sur estructural
