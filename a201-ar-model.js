@@ -874,12 +874,12 @@ export function createA201FlatModel(THREE) {
   addWall(wallsGroup, 5.73, 5.88, 2.84, 4.61);                        // Muro Oeste B-1 (vano puerta z=2.00..2.84)
   addWall(wallsGroup, 5.73, 5.88, 4.46, 4.61);                        // Muro Sur B-1 tramo Oeste
   addWindowSegment(wallsGroup, 5.88, 6.55, 4.46, 4.61, 1.65, WALL_H, 1); // Ventana alta B-1 hacia ducto
-  addWall(wallsGroup, 6.55, 7.23, 4.46, 4.61);                        // Muro Sur B-1 tramo Este
-  addBox(wallsGroup, 5.73, 6.45, 0.00, WALL_H - 0.14, 4.61, 5.11, mats.slabEdge); // Ducto sanitario entre B-1 y B-2
-  addWall(wallsGroup, 6.45, 6.60, 4.61, 5.26);                        // Tabique Este cierre ducto
+  addWall(wallsGroup, 6.45, 7.23, 4.46, 4.61);                        // Muro Sur B-1 tramo Este
+  addWall(wallsGroup, 5.73, 5.88, 4.61, 5.11);                        // Muro Oeste continuo cierre ducto B-1/B-2 (cero hendidura!)
+  addWall(wallsGroup, 6.45, 6.60, 4.61, 5.11);                        // Tabique Este cierre ducto B-1/B-2
   addWall(wallsGroup, 5.73, 5.88, 5.11, 5.26);                        // Muro Norte B-2 tramo Oeste
-  addWindowSegment(wallsGroup, 5.88, 6.55, 5.11, 5.26, 1.65, WALL_H, 1); // Ventana alta B-2 hacia ducto
-  addWall(wallsGroup, 6.55, 7.10, 5.11, 5.26);                        // Muro Norte B-2 tramo Este
+  addWindowSegment(wallsGroup, 5.88, 6.45, 5.11, 5.26, 1.65, WALL_H, 1); // Ventana alta B-2 hacia ducto
+  addWall(wallsGroup, 6.45, 7.10, 5.11, 5.26);                        // Muro Norte B-2 tramo Este
   addWall(wallsGroup, 6.95, 7.10, 5.26, 7.85);                        // Muro Este B-2
   addWall(wallsGroup, 5.73, 5.88, 6.08, 7.85);                        // Muro Oeste B-2 (vano puerta z=5.26..6.08)
   addWall(wallsGroup, 5.73, 7.10, 7.70, 7.85);                        // Muro Sur B-2
@@ -900,8 +900,8 @@ export function createA201FlatModel(THREE) {
   addWall(wallsGroup, 4.22, 4.34, 11.38, 14.02);                      // Muro Cocina / Baño Visita
   addWall(wallsGroup, 4.22, 4.94, 12.18, 12.30);                      // Muro Norte B-V (vano puerta x=4.94..5.68)
   addWall(wallsGroup, 5.66, 5.88, 12.18, 12.30);                      // Jamba Norte B-V
-  addBox(wallsGroup, 4.34, 4.82, 0.00, WALL_H - 0.14, 13.22, 14.02, mats.slabEdge); // Ducto B-V
-  addWall(wallsGroup, 4.82, 4.94, 13.22, 14.02);                      // Tabique cierre ducto B-V
+  addWall(wallsGroup, 4.34, 4.94, 13.22, 13.34);                      // Muro Norte cierre ducto B-V (hueco interior!)
+  addWall(wallsGroup, 4.82, 4.94, 13.34, 14.02);                      // Tabique cierre Este ducto B-V
 
   // =========================================================================
   // 3. TODAS LAS PUERTAS ABIERTAS 90° AL RAS DE SU MURO (1:1 ACOTADO)
@@ -982,11 +982,11 @@ export function createA201FlatModel(THREE) {
   // =========================================================================
   // 7. SALA - COMEDOR (x = 0.98..5.73, z = 8.26..11.26)
   // =========================================================================
-  const dtX = 4.65, dtZ = 9.82;
+  const dtX = 4.62, dtZ = 9.82;
   addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.56, cz = dtZ + Math.sin(a) * 0.56;
+    const cx = dtX + Math.cos(a) * 0.72, cz = dtZ + Math.sin(a) * 0.72;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
   addBox(furnitureGroup, 1.18, 3.65, 0.015, 0.024, 8.85, 10.95, mats.rug);

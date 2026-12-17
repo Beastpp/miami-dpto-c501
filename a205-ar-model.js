@@ -485,7 +485,7 @@ export function createA205FlatModel(THREE) {
   addWall(wallsGroup, 0.00, 3.48, 2.48, 2.62);                        // Sur Cocina (vano puerta 3.48..4.24)
   addWall(wallsGroup, 0.92, 1.02, 1.80, 2.48);                        // Murete divisor Lavarropa / Lavadero
   addWall(wallsGroup, 4.24, 4.36, 0.18, 2.55);                        // Cocina / B-V
-  addBox(wallsGroup, 4.36, 5.65, 0.00, WALL_H - 0.14, 0.18, 0.42, mats.slabEdge); // Ducto Norte B-V
+  addWall(wallsGroup, 4.36, 5.65, 0.18, 0.42);                        // Muro cierre Norte Ducto B-V (sólido en esquina exterior)
   addWall(wallsGroup, 4.36, 4.55, 0.42, 0.54);
   addWindowSegment(wallsGroup, 4.55, 5.45, 0.42, 0.54, 1.65, WALL_H, 1); // Ventana alta B-V a ducto
   addWall(wallsGroup, 5.45, 5.65, 0.42, 0.54);
@@ -533,9 +533,8 @@ export function createA205FlatModel(THREE) {
   addWall(wallsGroup, 5.52, 5.68, 9.38, 9.52);
   addWindowSegment(wallsGroup, 5.68, 6.32, 9.38, 9.52, 1.65, WALL_H, 1); // Ventana alta B-2 a ducto
   addWall(wallsGroup, 6.32, 7.05, 9.38, 9.52);
-  addBox(wallsGroup, 5.64, 6.32, 0.00, WALL_H - 0.14, 9.52, 10.05, mats.slabEdge); // Ducto central
   addWall(wallsGroup, 5.52, 5.64, 9.52, 10.05);                       // Oeste ducto (soporta puerta suite corredor!)
-  addWall(wallsGroup, 6.32, 6.45, 9.52, 10.18);
+  addWall(wallsGroup, 6.20, 6.45, 9.52, 10.05);                       // Placa estructural Este ducto (hueco central 5.64..6.20)
   addWall(wallsGroup, 5.52, 5.68, 10.05, 10.18);
   addWindowSegment(wallsGroup, 5.68, 6.32, 10.05, 10.18, 1.65, WALL_H, 1); // Ventana alta B-P a ducto
   addWall(wallsGroup, 6.32, 7.05, 10.05, 10.18);
@@ -593,7 +592,7 @@ export function createA205FlatModel(THREE) {
   addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.56, cz = dtZ + Math.sin(a) * 0.56;
+    const cx = dtX + Math.cos(a) * 0.72, cz = dtZ + Math.sin(a) * 0.72;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
   addBox(furnitureGroup, 1.18, 3.65, 0.015, 0.024, 3.12, 5.38, mats.rug);

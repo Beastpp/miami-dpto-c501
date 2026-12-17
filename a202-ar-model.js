@@ -459,7 +459,8 @@ export function createA202FlatModel(THREE) {
   addWall(wallsGroup, 1.45, 6.75, 8.82, 8.95);                        // Sur Sala-Comedor
 
   // B-P + Ducto NW (ventana alta a ducto en muro Norte ducha z=0.55..0.68)
-  addBox(wallsGroup, 0.15, 0.95, 0.00, WALL_H - 0.14, 0.00, 0.55, mats.slabEdge); // Ducto NW
+  addWall(wallsGroup, 0.00, 0.95, 0.00, 0.14);                        // Muro Norte cierre ducto NW
+  addWall(wallsGroup, 0.00, 0.14, 0.14, 0.55);                        // Muro Oeste cierre ducto NW
   addWall(wallsGroup, 0.95, 1.07, 0.00, 0.68);
   addWall(wallsGroup, 0.00, 0.25, 0.55, 0.68);
   addWindowSegment(wallsGroup, 0.25, 0.85, 0.55, 0.68, 1.65, WALL_H, 1); // Ventana alta B-P a ducto NW
@@ -495,7 +496,8 @@ export function createA202FlatModel(THREE) {
   addWall(wallsGroup, 3.40, 3.55, 8.82, 9.12);
   addWindowSegment(wallsGroup, 3.40, 3.55, 9.12, 9.78, 1.65, WALL_H, 1); // Ventana alta B-V a ducto
   addWall(wallsGroup, 3.40, 3.55, 9.78, 10.90);
-  addBox(wallsGroup, 3.55, 4.25, 0.00, WALL_H - 0.14, 8.95, 10.75, mats.slabEdge); // Ducto SE B-V
+  addWall(wallsGroup, 3.55, 4.25, 8.95, 9.07);                        // Muro Norte cierre ducto SE B-V
+  addWall(wallsGroup, 4.13, 4.25, 9.07, 10.75);                       // Muro Este cierre ducto SE B-V
   addWall(wallsGroup, 3.55, 4.25, 10.75, 10.90);
 
   // =========================================================================
@@ -554,7 +556,7 @@ export function createA202FlatModel(THREE) {
   addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.54, cz = dtZ + Math.sin(a) * 0.54;
+    const cx = dtX + Math.cos(a) * 0.70, cz = dtZ + Math.sin(a) * 0.70;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
   addBox(furnitureGroup, 3.92, 6.48, 0.015, 0.024, 6.32, 8.62, mats.rug);

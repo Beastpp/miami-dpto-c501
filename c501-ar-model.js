@@ -1191,7 +1191,7 @@ export function createC501DuplexModel(THREE) {
   addDetailedPlant(level1Group, diningX, diningZ, 0.34, 0.785);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    addDetailedDiningChair(level1Group, diningX + Math.cos(a) * 0.58, diningZ + Math.sin(a) * 0.58, Math.atan2(Math.cos(a), Math.sin(a)));
+    addDetailedDiningChair(level1Group, diningX + Math.cos(a) * 0.74, diningZ + Math.sin(a) * 0.74, Math.atan2(Math.cos(a), Math.sin(a)));
   }
   addDetailedTVConsole(level1Group, 4.10, 2.58, 1.44, 0);
   addBox(level1Group, 2.95, 4.92, 0.015, 0.03, 3.15, 5.20, mats.rug); // Alfombra Sala

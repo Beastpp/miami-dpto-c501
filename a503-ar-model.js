@@ -972,12 +972,12 @@ export function createA503DuplexModel(THREE) {
   addDetailedPlant(level1Group, 4.78, 9.75, 0.62, 0.02);
 
   // Comedor redondo 4 sillas (Oeste Sala, z = 11.20)
-  const dtX = 1.42, dtZ = 11.20;
+  const dtX = 1.48, dtZ = 11.20;
   addDetailedDiningTable(level1Group, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.55;
-    const cz = dtZ + Math.sin(a) * 0.55;
+    const cx = dtX + Math.cos(a) * 0.72;
+    const cz = dtZ + Math.sin(a) * 0.72;
     addDetailedDiningChair(level1Group, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
 

@@ -392,18 +392,19 @@ export function createA504DuplexModel(THREE) {
     }
   }
 
-  function addBalconyRail(parent, x0, x1, z0, z1) {
+  function addBalconyRail(parent, x0, x1, z0, z1, totalH = 1.04, baseH = 0.14) {
     const isNS = (x1 - x0) < (z1 - z0);
+    const glassTop = Math.max(baseH + 0.05, totalH - 0.04);
     if (isNS) {
       const cx = (x0 + x1) * 0.5;
-      addBox(parent, cx - 0.045, cx + 0.045, 0.0, 0.14, z0, z1, mats.wallCap);
-      addBox(parent, cx - 0.010, cx + 0.010, 0.14, 1.00, z0, z1, mats.glass);
-      addBox(parent, cx - 0.020, cx + 0.020, 1.00, 1.04, z0, z1, mats.chrome);
+      addBox(parent, cx - 0.045, cx + 0.045, 0.0, baseH, z0, z1, mats.wallCap);
+      addBox(parent, cx - 0.010, cx + 0.010, baseH, glassTop, z0, z1, mats.glass);
+      addBox(parent, cx - 0.020, cx + 0.020, glassTop, totalH, z0, z1, mats.chrome);
     } else {
       const cz = (z0 + z1) * 0.5;
-      addBox(parent, x0, x1, 0.0, 0.14, cz - 0.045, cz + 0.045, mats.wallCap);
-      addBox(parent, x0, x1, 0.14, 1.00, cz - 0.010, cz + 0.010, mats.glass);
-      addBox(parent, x0, x1, 1.00, 1.04, cz - 0.020, cz + 0.020, mats.chrome);
+      addBox(parent, x0, x1, 0.0, baseH, cz - 0.045, cz + 0.045, mats.wallCap);
+      addBox(parent, x0, x1, baseH, glassTop, cz - 0.010, cz + 0.010, mats.glass);
+      addBox(parent, x0, x1, glassTop, totalH, cz - 0.020, cz + 0.020, mats.chrome);
     }
   }
 
@@ -852,7 +853,7 @@ export function createA504DuplexModel(THREE) {
   addDetailedDiningTable(level1Group, dtX, dtZ, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.54, cz = dtZ + Math.sin(a) * 0.54;
+    const cx = dtX + Math.cos(a) * 0.70, cz = dtZ + Math.sin(a) * 0.70;
     addDetailedDiningChair(level1Group, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
 
@@ -928,10 +929,10 @@ export function createA504DuplexModel(THREE) {
   addWall(level2Group, 3.82, 6.63, 7.95, 8.05, 0.30, 0);
 
   // Envolvente N2
-  addWall(level2Group, 2.45, 6.75, 0.00, 0.16, 0.62, 0);
-  addBalconyRail(level2Group, 2.57, 6.63, 0.08, 0.16);          // Baranda Norte Terraza H=1.20
+  addWall(level2Group, 2.45, 6.75, 0.00, 0.16, 0.60, 0);
+  addBalconyRail(level2Group, 2.57, 6.63, 0.08, 0.16, 1.20, 0.14); // Baranda Norte Terraza H=1.20
   addWall(level2Group, 2.45, 2.57, 0.16, 2.95);                 // Muro Oeste Terraza
-  addWall(level2Group, 6.63, 6.75, 0.16, 2.95, 0.62, 0);        // Alfeizer H=0.60 Este Terraza
+  addWall(level2Group, 6.63, 6.75, 0.16, 2.95, 0.60, 0);        // Alfeizer H=0.60 Este Terraza
   addWall(level2Group, 1.43, 2.57, 2.85, 2.98);
   addWindowSegment(level2Group, 2.57, 5.90, 2.85, 2.97, 0.04, WALL_H, 3, true); // Mampara Estar -> Terraza
   addWall(level2Group, 5.90, 6.75, 2.85, 2.98);
@@ -976,7 +977,7 @@ export function createA504DuplexModel(THREE) {
   addDetailedDiningTable(level2Group, 4.60, 1.55, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = 4.60 + Math.cos(a) * 0.54, cz = 1.55 + Math.sin(a) * 0.54;
+    const cx = 4.60 + Math.cos(a) * 0.70, cz = 1.55 + Math.sin(a) * 0.70;
     addDetailedDiningChair(level2Group, cx, cz, Math.atan2(-(4.60 - cx), -(1.55 - cz)));
   }
   addGardenShrub(level2Group, 6.32, 1.50, 0.55, 0.24);

@@ -392,18 +392,19 @@ export function createA502DuplexModel(THREE) {
     }
   }
 
-  function addBalconyRail(parent, x0, x1, z0, z1) {
+  function addBalconyRail(parent, x0, x1, z0, z1, totalH = 1.04, baseH = 0.14) {
     const isNS = (x1 - x0) < (z1 - z0);
+    const glassTop = Math.max(baseH + 0.05, totalH - 0.04);
     if (isNS) {
       const cx = (x0 + x1) * 0.5;
-      addBox(parent, cx - 0.045, cx + 0.045, 0.0, 0.14, z0, z1, mats.wallCap);
-      addBox(parent, cx - 0.010, cx + 0.010, 0.14, 1.00, z0, z1, mats.glass);
-      addBox(parent, cx - 0.020, cx + 0.020, 1.00, 1.04, z0, z1, mats.chrome);
+      addBox(parent, cx - 0.045, cx + 0.045, 0.0, baseH, z0, z1, mats.wallCap);
+      addBox(parent, cx - 0.010, cx + 0.010, baseH, glassTop, z0, z1, mats.glass);
+      addBox(parent, cx - 0.020, cx + 0.020, glassTop, totalH, z0, z1, mats.chrome);
     } else {
       const cz = (z0 + z1) * 0.5;
-      addBox(parent, x0, x1, 0.0, 0.14, cz - 0.045, cz + 0.045, mats.wallCap);
-      addBox(parent, x0, x1, 0.14, 1.00, cz - 0.010, cz + 0.010, mats.glass);
-      addBox(parent, x0, x1, 1.00, 1.04, cz - 0.020, cz + 0.020, mats.chrome);
+      addBox(parent, x0, x1, 0.0, baseH, cz - 0.045, cz + 0.045, mats.wallCap);
+      addBox(parent, x0, x1, baseH, glassTop, cz - 0.010, cz + 0.010, mats.glass);
+      addBox(parent, x0, x1, glassTop, totalH, cz - 0.020, cz + 0.020, mats.chrome);
     }
   }
 
@@ -897,7 +898,7 @@ export function createA502DuplexModel(THREE) {
   addDetailedDiningTable(level1Group, dtX, dtZ, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.54, cz = dtZ + Math.sin(a) * 0.54;
+    const cx = dtX + Math.cos(a) * 0.70, cz = dtZ + Math.sin(a) * 0.70;
     addDetailedDiningChair(level1Group, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
 
@@ -953,12 +954,12 @@ export function createA502DuplexModel(THREE) {
   addWall(level2Group, 6.63, 6.75, 0.20, 4.30);
   addWindowSegment(level2Group, 6.63, 6.75, 4.30, 6.15, 0.85, WALL_H, 2); // Ventana Estar N2
   addWall(level2Group, 6.63, 6.75, 6.15, 6.45);
-  addWall(level2Group, 6.63, 6.75, 6.45, 8.95, 0.62, 0);        // Alfeizer H=0.60 Este Terraza
+  addWall(level2Group, 6.63, 6.75, 6.45, 8.95, 0.60, 0);        // Alfeizer H=0.60 Este Terraza
   addWall(level2Group, 2.18, 2.30, 6.45, 8.95);                 // Muro Oeste Terraza H=2.50
   addWall(level2Group, 1.43, 2.30, 6.42, 6.55);                 // Quiebre Oeste Sala Estar -> Terraza
   addWindowSegment(level2Group, 2.30, 5.90, 6.42, 6.54, 0.04, WALL_H, 3, true); // Mampara Estar -> Terraza
   addWall(level2Group, 5.90, 6.75, 6.42, 6.55);
-  addBalconyRail(level2Group, 2.30, 6.63, 8.82, 8.90);          // Baranda cristal Sur H=1.20
+  addBalconyRail(level2Group, 2.30, 6.63, 8.82, 8.90, 1.20, 0.14); // Baranda cristal Sur H=1.20
 
   // Baño Completo Azotea N2 (regadera en muro Oeste sólido, cero choque)
   addWall(level2Group, 3.71, 3.83, 0.20, 1.80);

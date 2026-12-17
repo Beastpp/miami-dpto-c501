@@ -470,7 +470,7 @@ export function createA204FlatModel(THREE) {
   addWall(wallsGroup, 1.07, 1.15, 8.68, 8.82);                        // Muro Sur B-P tramo Oeste a ducto
   addWindowSegment(wallsGroup, 1.15, 1.85, 8.68, 8.82, 1.65, WALL_H, 1); // Ventana alta B-P a ducto SW
   addWall(wallsGroup, 1.85, 2.38, 8.68, 8.82);                        // Muro Sur B-P tramo Este a ducto
-  addBox(wallsGroup, 1.07, 2.38, 0.00, WALL_H - 0.14, 8.82, 9.25, mats.slabEdge); // Ducto sanitario SW
+  addWall(wallsGroup, 2.26, 2.38, 8.82, 9.05);                        // Muro Este cierre ducto sanitario SW
   addWall(wallsGroup, 0.95, 6.75, 9.05, 9.25);                        // Muro Sur estructural
 
   // =========================================================================
@@ -487,7 +487,7 @@ export function createA204FlatModel(THREE) {
   addDetailedDiningTable(furnitureGroup, dtX, dtZ, 0.48, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.54, cz = dtZ + Math.sin(a) * 0.54;
+    const cx = dtX + Math.cos(a) * 0.70, cz = dtZ + Math.sin(a) * 0.70;
     addDetailedDiningChair(furnitureGroup, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
   addBox(furnitureGroup, 3.92, 6.48, 0.015, 0.024, 1.10, 3.35, mats.rug);

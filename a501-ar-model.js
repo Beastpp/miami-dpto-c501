@@ -822,25 +822,26 @@ export function createA501DuplexModel(THREE) {
   // =========================================================================
   // NIVEL 1 (PISO 5 · 3 DORM + SALA-COMEDOR + COCINA + B-V + ESCALERA · 7.00 × 14.35 m)
   // =========================================================================
-  // 1.1 Losa Base N1
+  // 1.1 Losa Base N1 (deja abierto pozo hueco ducto B-1/B-2 y retranqueo exterior Este)
   addBox(level1Group, 0.00, 5.45, -0.14, 0.00, 0.00, 1.90, mats.slabEdge);  // Dorm 1
-  addBox(level1Group, 0.00, 7.00, -0.14, 0.00, 1.90, 4.62, mats.slabEdge);  // Baño 1 + Dorm 2
-  addBox(level1Group, 0.00, 6.45, -0.14, 0.00, 4.62, 5.15, mats.slabEdge);  // Ducto sanitario
-  addBox(level1Group, 0.00, 7.00, -0.14, 0.00, 5.15, 7.85, mats.slabEdge);  // Baño 2 + Dorm 3
+  addBox(level1Group, 0.00, 7.00, -0.14, 0.00, 1.90, 4.63, mats.slabEdge);  // Baño 1 + Dorm 2 + Muro N Ducto
+  addBox(level1Group, 0.00, 5.52, -0.14, 0.00, 4.63, 5.13, mats.slabEdge);  // Zona Oeste Ducto (pozo 5.52..6.10 libre)
+  addBox(level1Group, 6.10, 6.45, -0.14, 0.00, 4.63, 5.13, mats.slabEdge);  // Bajo placa estructural Ducto
+  addBox(level1Group, 0.00, 7.00, -0.14, 0.00, 5.13, 7.85, mats.slabEdge);  // Baño 2 + Dorm 3 + Muro S Ducto
   addBox(level1Group, 0.00, 5.52, -0.14, 0.00, 7.85, 14.35, mats.slabEdge); // Sala-Comedor, Escalera, Cocina, B-V
 
   // 1.2 Pisos N1
   addFloorBox(level1Group, 0.14, 0.88, 0.00, 0.014, 0.20, 1.56, mats.woodFloor, 2.40, 2.16);   // Alcoba Clóset W Dorm 1
   addFloorBox(level1Group, 0.88, 5.38, 0.00, 0.014, 0.20, 2.90, mats.woodFloor, 2.40, 2.16);   // Dorm 1
   addFloorBox(level1Group, 0.88, 5.38, 0.00, 0.014, 2.90, 11.35, mats.woodFloor, 2.40, 2.16);  // Dorm 2, Dorm 3, Pasillo, Sala, Escalera
-  addFloorBox(level1Group, 4.30, 5.38, 0.00, 0.014, 11.35, 12.27, mats.woodFloor, 2.40, 2.16); // Foyer entrada (100% SPC frente a B-V)
+  addFloorBox(level1Group, 4.01, 5.38, 0.00, 0.014, 11.35, 12.27, mats.woodFloor, 2.40, 2.16); // Foyer entrada (100% SPC frente a B-V)
   addFloorBox(level1Group, 0.08, 0.88, 0.002, 0.014, 1.68, 2.90, mats.greyTile, 2.40, 2.40);   // Balcón 1
   addFloorBox(level1Group, 0.08, 0.88, 0.002, 0.014, 3.02, 6.92, mats.greyTile, 2.40, 2.40);   // Balcón 2
   addFloorBox(level1Group, 0.08, 0.88, 0.002, 0.014, 7.04, 11.30, mats.greyTile, 2.40, 2.40);  // Balcón 3
   addFloorBox(level1Group, 5.52, 6.86, 0.002, 0.020, 2.02, 4.48, mats.greyTile, 2.40, 2.40);   // B-P (1.34 × 2.46)
   addFloorBox(level1Group, 5.52, 6.86, 0.002, 0.020, 5.28, 7.72, mats.greyTile, 2.40, 2.40);   // B-2 (1.34 × 2.44)
-  addFloorBox(level1Group, 4.42, 5.38, 0.002, 0.020, 12.27, 14.15, mats.greyTile, 2.40, 2.40); // B-V N1
-  addFloorBox(level1Group, 0.14, 4.30, 0.002, 0.018, 11.46, 14.15, mats.ivoryTile, 2.40, 2.40);// Cocina Marfil
+  addFloorBox(level1Group, 4.13, 5.38, 0.002, 0.020, 12.27, 14.15, mats.greyTile, 2.40, 2.40); // B-V N1 (1.25 m CAD)
+  addFloorBox(level1Group, 0.14, 4.01, 0.002, 0.018, 11.46, 14.15, mats.ivoryTile, 2.40, 2.40);// Cocina Marfil
 
   // 1.3 Envolvente Perimetral + Fachada Oeste 3 Balcones (x=0.00..0.88)
   addWall(level1Group, 0.00, 5.45, 0.00, 0.20);                 // Norte Dorm 1
@@ -849,7 +850,7 @@ export function createA501DuplexModel(THREE) {
   addBalconyRail(level1Group, 0.02, 0.10, 1.68, 2.94);
   addWindowSegment(level1Group, 0.86, 0.98, 1.68, 2.90, 0.04, WALL_H, 2, true); // Mampara Dorm 1
   addWall(level1Group, 0.00, 0.88, 2.90, 3.02);                 // Divisor Balcón 1 / 2
-  addWall(level1Group, 0.88, 4.47, 2.90, 3.02);                 // Muro Sur Dorm 1 / Norte Dorm 2
+  addWall(level1Group, 0.88, 4.48, 2.90, 3.02);                 // Muro Sur Dorm 1 / Norte Dorm 2 continuo hasta pasadizo
   addBalconyRail(level1Group, 0.02, 0.10, 3.02, 6.92);
   addWindowSegment(level1Group, 0.86, 0.98, 3.02, 4.55, 0.04, WALL_H, 2, true); // Mampara Dorm 2
   addWall(level1Group, 0.86, 1.00, 4.55, 5.68);                 // Muro Oeste sólido Dorm 2
@@ -864,33 +865,35 @@ export function createA501DuplexModel(THREE) {
   addWall(level1Group, 0.00, 0.14, 11.46, 14.35);               // Oeste Cocina
   addWall(level1Group, 0.00, 5.52, 14.15, 14.35);               // Sur Exterior Cocina + B-V
 
-  // Dorm 1 Clóset E + Dorm 2 Clóset E + Dorm 3 Clóset E (todos con tabiques laterales exactos)
+  // Dorm 1 Clóset E + Dorm 2 Clóset E + Dorm 3 Clóset E (muro continuo al pasadizo sin muescas)
   addWall(level1Group, 5.30, 5.45, 0.20, 1.90);
   addWall(level1Group, 4.68, 5.45, 1.85, 1.97);                 // Tapa Sur Clóset E Dorm 1
-  addWall(level1Group, 4.35, 4.47, 3.02, 4.74);                 // Muro Este Dorm 2 hasta fin de clóset
-  addWall(level1Group, 3.73, 4.47, 4.62, 4.74);                 // Tabique Sur Clóset Dorm 2
+  addWall(level1Group, 4.36, 4.48, 3.02, 4.74);                 // Muro Este Dorm 2 continuo en pasadizo
+  addWall(level1Group, 3.73, 4.48, 4.62, 4.74);                 // Tabique Sur Clóset Dorm 2
   addWall(level1Group, 3.41, 3.53, 6.48, 8.26);                 // Muro Este Dorm 3 (vano puerta z = 5.68..6.48)
   addWall(level1Group, 2.81, 3.53, 6.48, 6.60);                 // Tabique Norte Clóset Dorm 3
 
-  // Baño 1 Principal, Ducto y Baño 2 (Este)
+  // Baño 1 Principal, Ducto y Baño 2 (Este — muro Oeste continuo x=5.38..5.52 sin hendidura en ducto)
   addWall(level1Group, 5.38, 7.00, 1.90, 2.02);
-  addWall(level1Group, 6.86, 7.00, 2.02, 4.62);
-  addWall(level1Group, 5.38, 5.52, 2.82, 4.62);                 // Muro Oeste B-P (vano puerta 2.02..2.82)
-  addWall(level1Group, 5.38, 7.00, 4.48, 4.62);
-  addWall(level1Group, 5.45, 6.45, 4.62, 5.15);                 // Ducto sanitario entre B-P y B-2
-  addWall(level1Group, 5.38, 7.00, 5.15, 5.28);
+  addWall(level1Group, 6.86, 7.00, 2.02, 4.48);
+  addWall(level1Group, 5.38, 5.52, 2.82, 4.48);                 // Muro Oeste B-P (vano puerta 2.02..2.82)
+  addWall(level1Group, 5.38, 7.00, 4.48, 4.63);                 // Muro Norte Ducto (0.15 m)
+  addWall(level1Group, 5.38, 5.52, 4.63, 5.13);                 // Muro Oeste continuo frente al ducto (cero muesca!)
+  addWall(level1Group, 6.10, 6.45, 4.63, 5.13);                 // Placa estructural Este del ducto (pozo 5.52..6.10 hueco!)
+  addWall(level1Group, 5.38, 7.00, 5.13, 5.28);                 // Muro Sur Ducto (0.15 m)
   addWall(level1Group, 6.86, 7.00, 5.28, 7.85);
   addWall(level1Group, 5.38, 5.52, 6.08, 7.85);                 // Muro Oeste B-2 (vano puerta 5.28..6.08)
   addWall(level1Group, 5.38, 7.00, 7.72, 7.85);
 
-  // Pasadizo Este + Puerta Principal + Cocina + B-V N1 + Ducto B-V
+  // Pasadizo Este + Puerta Principal + Cocina + B-V N1 (1.25 m CAD) + Ducto B-V hueco
   addWall(level1Group, 5.38, 5.52, 7.72, 10.42);                // Muro Este continuo (x=5.38..5.52) hasta puerta Cedro
   addDoor(level1Group, 5.38, 11.30, 0.88, Math.PI, 2.08, true); // Puerta Cedro abre 90° Oeste sobre acceso Foyer
   addWall(level1Group, 5.38, 5.52, 11.32, 14.35);               // Muro Este Foyer + B-V
-  addWall(level1Group, 0.88, 3.48, 11.32, 11.46);               // Divisor Sala | Cocina (vano puerta 3.48..4.30)
-  addWall(level1Group, 4.30, 4.42, 11.32, 14.15);               // Muro Este Cocina / Oeste B-V
-  addWall(level1Group, 4.30, 4.78, 12.15, 12.27);               // Muro Norte B-V (vano puerta 4.78..5.38)
-  addWall(level1Group, 4.42, 4.92, 13.45, 14.15);               // Ducto SW de B-V
+  addWall(level1Group, 0.88, 3.22, 11.32, 11.46);               // Divisor Sala | Cocina (vano puerta 3.22..4.01)
+  addWall(level1Group, 4.01, 4.13, 11.32, 14.15);               // Muro Este Cocina / Oeste B-V (B-V ancho 1.25 m!)
+  addWall(level1Group, 4.01, 4.63, 12.15, 12.27);               // Muro Norte B-V (vano puerta 4.63..5.38)
+  addWall(level1Group, 4.13, 4.63, 13.45, 13.57);               // Muro Norte Ducto SW de B-V (hueco interior!)
+  addWall(level1Group, 4.51, 4.63, 13.57, 14.15);               // Muro Este Ducto SW de B-V
 
   // Escalera N1 CAD EXACTA: ÚNICAMENTE pasos 1..7 (z=8.45..10.20) pegados al muro Este x=5.38; piso SPC libre bajo 8..15!
   for (let i = 0; i < 7; i++) {
@@ -902,14 +905,14 @@ export function createA501DuplexModel(THREE) {
   addBox(level1Group, 4.45, 4.48, 0.015, 1.32, 8.45, 10.20, mats.glass);
   addBox(level1Group, 4.445, 4.485, 1.32, 1.36, 8.45, 10.20, mats.chrome);
 
-  // Puertas N1 abiertas 100% a 90°
-  addDoor(level1Group, 4.46, 2.90, 0.84, Math.PI / 2);          // Suite Dorm 1 abre 90° Norte
+  // Puertas N1 abiertas 100% a 90° (según CAD acotado)
+  addDoor(level1Group, 5.36, 4.46, 0.84, Math.PI / 2);          // Suite Dorm 1: en corredor frente a esquina Sur B-1, abre 90° Norte pegada muro Este
   addDoor(level1Group, 5.56, 2.06, 0.72, 0);                    // B-P abre 90° Este pegada muro Norte (cero choque inodoro)
-  addDoor(level1Group, 4.42, 4.74, 0.76, Math.PI / 2);          // Dorm 2 abre 90° Norte pegada tabique clóset
+  addDoor(level1Group, 4.35, 4.74, 0.76, Math.PI);              // Dorm 2 abre 90° Oeste pegada tapa Sur clóset (sin meterse en clóset!)
   addDoor(level1Group, 3.43, 5.70, 0.76, Math.PI);              // Dorm 3 abre 90° Oeste pegada muro Norte
   addDoor(level1Group, 5.56, 5.32, 0.72, 0);                    // B-2 abre 90° Este pegada muro Norte (cero choque inodoro)
-  addDoor(level1Group, 4.28, 11.46, 0.78, -Math.PI / 2);        // Cocina abre 90° Sur pegada muro B-V
-  addDoor(level1Group, 4.78, 12.27, 0.58, -Math.PI / 2);        // B-V N1 abre 90° Sur pegada mocheta
+  addDoor(level1Group, 4.00, 11.46, 0.76, -Math.PI / 2);        // Cocina abre 90° Sur pegada muro B-V
+  addDoor(level1Group, 5.34, 12.27, 0.66, -Math.PI / 2);        // B-V N1: bisagra ESTE, abre 90° Sur pegada muro Este (opuesta al lavadero!)
 
   // 1.4 Clósets, Dormitorios, Sala-Comedor y Cocina N1
   addClosetMIAMI(level1Group, 0.14, 0.84, 0.20, 1.54, "+X", 3, 2.30);
@@ -924,41 +927,41 @@ export function createA501DuplexModel(THREE) {
   addClosetMIAMI(level1Group, 2.81, 3.39, 6.62, 8.12, "-X", 3, 2.30);
   addDetailedBed(level1Group, 1.85, 7.12, 1.15, 1.92, 0, "right");
 
-  addBox(level1Group, 1.12, 3.35, 0.015, 0.024, 8.55, 10.75, mats.rug);
-  addDetailedSofa(level1Group, 2.15, 8.75, 1.82, 0.82, Math.PI);
-  addDetailedCoffeeTable(level1Group, 2.15, 9.75, 0.44, 0.26, 0.36);
-  addDetailedTVConsole(level1Group, 2.15, 11.02, 1.48, Math.PI);
-  addDetailedPlant(level1Group, 1.25, 10.90, 0.62, 0.02);
-  const dtX = 3.72, dtZ = 9.95;
-  addDetailedDiningTable(level1Group, dtX, dtZ, 0.48, true);
+  addBox(level1Group, 1.10, 3.02, 0.015, 0.024, 8.55, 10.75, mats.rug);
+  addDetailedSofa(level1Group, 2.04, 8.75, 1.78, 0.82, Math.PI);
+  addDetailedCoffeeTable(level1Group, 2.04, 9.75, 0.44, 0.26, 0.36);
+  addDetailedTVConsole(level1Group, 2.04, 11.02, 1.44, Math.PI);
+  addDetailedPlant(level1Group, 1.18, 10.90, 0.62, 0.02);
+  const dtX = 3.55, dtZ = 9.95;
+  addDetailedDiningTable(level1Group, dtX, dtZ, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = dtX + Math.cos(a) * 0.54, cz = dtZ + Math.sin(a) * 0.54;
+    const cx = dtX + Math.cos(a) * 0.72, cz = dtZ + Math.sin(a) * 0.72;
     addDetailedDiningChair(level1Group, cx, cz, Math.atan2(-(dtX - cx), -(dtZ - cz)));
   }
 
   // Cocina N1 (doble frente paralelo + refri sin mueble alto)
-  addLowerCabinetRow(level1Group, 0.16, 3.35, 11.48, 12.08, 0.018, 0.86, "+Z", 5, 1, 0.18);
+  addLowerCabinetRow(level1Group, 0.16, 3.22, 11.48, 12.08, 0.018, 0.86, "+Z", 5, 1, 0.18);
   addBox(level1Group, 0.15, 1.25, 0.86, 0.90, 11.46, 12.10, mats.quartz);
-  addBox(level1Group, 1.85, 3.36, 0.86, 0.90, 11.46, 12.10, mats.quartz);
+  addBox(level1Group, 1.85, 3.23, 0.86, 0.90, 11.46, 12.10, mats.quartz);
   addBox(level1Group, 1.25, 1.85, 0.86, 0.90, 11.46, 11.62, mats.quartz);
   addBox(level1Group, 1.25, 1.85, 0.86, 0.90, 12.00, 12.10, mats.quartz);
-  addWallTilePanel(level1Group, 0.16, 3.35, 0.90, 1.56, 11.46, 11.485, mats.subwayTile, 0.81, 0.856);
+  addWallTilePanel(level1Group, 0.16, 3.22, 0.90, 1.56, 11.46, 11.485, mats.subwayTile, 0.81, 0.856);
   addLavaderoInox3D(level1Group, 1.55, 11.81, 0.90, 0, 0.48, 0.36, 0.17);
-  addUpperCabinetRow(level1Group, 0.16, 3.35, 11.48, 11.74, 1.56, WALL_H - 0.035, "+Z", 6);
-  addBox(level1Group, 0.20, 3.32, 1.545, 1.56, 11.50, 11.72, mats.warmLed);
+  addUpperCabinetRow(level1Group, 0.16, 3.22, 11.48, 11.74, 1.56, WALL_H - 0.035, "+Z", 6);
+  addBox(level1Group, 0.20, 3.19, 1.545, 1.56, 11.50, 11.72, mats.warmLed);
 
-  addLowerCabinetRow(level1Group, 0.16, 3.35, 13.52, 14.12, 0.018, 0.86, "-Z", 5, 0);
-  addBox(level1Group, 0.15, 3.36, 0.86, 0.90, 13.50, 14.15, mats.quartz);
-  addWallTilePanel(level1Group, 0.16, 3.35, 0.90, 1.56, 14.125, 14.15, mats.subwayTile, 0.81, 0.856);
-  addEncimeraGasFDV60(level1Group, 1.95, 13.82, 0.90, Math.PI);
+  addLowerCabinetRow(level1Group, 0.16, 3.22, 13.52, 14.12, 0.018, 0.86, "-Z", 5, 0);
+  addBox(level1Group, 0.15, 3.23, 0.86, 0.90, 13.50, 14.15, mats.quartz);
+  addWallTilePanel(level1Group, 0.16, 3.22, 0.90, 1.56, 14.125, 14.15, mats.subwayTile, 0.81, 0.856);
+  addEncimeraGasFDV60(level1Group, 1.92, 13.82, 0.90, Math.PI);
   addNichoMicroondas3D(level1Group, 0.20, 1.15, 13.84, 14.12, 1.56, WALL_H - 0.035, "-Z");
-  addUpperCabinetRow(level1Group, 1.15, 1.65, 13.84, 14.12, 1.56, WALL_H - 0.035, "-Z", 1);
-  addUpperCabinetRow(level1Group, 1.65, 2.25, 13.84, 14.12, 1.70, WALL_H - 0.035, "-Z", 2);
-  addCampanaFDVClass60(level1Group, 1.95, 14.12, 1.56, Math.PI);
-  addUpperCabinetRow(level1Group, 2.25, 3.32, 13.84, 14.12, 1.56, WALL_H - 0.035, "-Z", 2);
-  addBox(level1Group, 2.26, 3.30, 1.545, 1.56, 13.86, 14.10, mats.warmLed);
-  addRefriNegra3D(level1Group, 3.84, 13.78, Math.PI, 0.72, 1.80, 0.64); // Sin mueble alto encima
+  addUpperCabinetRow(level1Group, 1.15, 1.62, 13.84, 14.12, 1.56, WALL_H - 0.035, "-Z", 1);
+  addUpperCabinetRow(level1Group, 1.62, 2.22, 13.84, 14.12, 1.70, WALL_H - 0.035, "-Z", 2);
+  addCampanaFDVClass60(level1Group, 1.92, 14.12, 1.56, Math.PI);
+  addUpperCabinetRow(level1Group, 2.22, 3.20, 13.84, 14.12, 1.56, WALL_H - 0.035, "-Z", 2);
+  addBox(level1Group, 2.23, 3.18, 1.545, 1.56, 13.86, 14.10, mats.warmLed);
+  addRefriNegra3D(level1Group, 3.63, 13.78, Math.PI, 0.70, 1.80, 0.64); // Sin mueble alto encima
 
   // 1.5 Baños N1 (B-P, B-2 doble mampara + B-V N1)
   addWallTilePanel(level1Group, 5.52, 6.86, 0.02, WALL_H - 0.04, 2.02, 2.036, mats.bathWallTile, 1.20, 1.20);
@@ -979,30 +982,33 @@ export function createA501DuplexModel(THREE) {
   addDetailedToilet(level1Group, 6.555, 6.46, -Math.PI / 2);
   addDetailedVanity(level1Group, 6.62, 5.70, 0.68, -Math.PI / 2, true);
 
-  addWallTilePanel(level1Group, 4.42, 4.436, 0.02, WALL_H - 0.04, 12.27, 13.45, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level1Group, 4.13, 4.146, 0.02, WALL_H - 0.04, 12.27, 13.45, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level1Group, 4.63, 4.646, 0.02, WALL_H - 0.04, 13.45, 14.15, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level1Group, 5.364, 5.38, 0.02, WALL_H - 0.04, 12.27, 14.15, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(level1Group, 4.92, 5.38, 0.02, WALL_H - 0.04, 14.134, 14.15, mats.bathWallTile, 1.20, 1.20);
-  addDetailedVanity(level1Group, 4.66, 12.76, 0.66, Math.PI / 2, true);
-  addDetailedToilet(level1Group, 5.10, 13.845, Math.PI);
+  addWallTilePanel(level1Group, 4.63, 5.38, 0.02, WALL_H - 0.04, 14.134, 14.15, mats.bathWallTile, 1.20, 1.20);
+  addDetailedVanity(level1Group, 4.37, 12.78, 0.66, Math.PI / 2, true);
+  addDetailedToilet(level1Group, 4.98, 13.845, Math.PI);
 
   // 1.6 Zócalos N1 (7 cm SPC, libres de Z-fighting y CERO cruces en puertas)
   addZocalo(level1Group, 0.88, 4.68, 0.201, 0.215, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 0.88, 4.47, 2.885, 2.899, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 0.88, 4.48, 2.885, 2.899, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 5.285, 5.299, 0.20, 1.85, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 4.68, 5.38, 1.971, 1.985, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 1.00, 4.35, 3.021, 3.035, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 1.00, 4.36, 3.021, 3.035, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 0.985, 0.999, 4.55, 5.56, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 1.00, 3.73, 5.545, 5.559, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 1.00, 3.59, 5.545, 5.559, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 3.53, 5.681, 5.695, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 0.985, 0.999, 6.90, 8.14, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 2.81, 8.125, 8.139, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 3.53, 8.261, 8.275, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 4.481, 4.495, 3.02, 4.74, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 5.365, 5.379, 2.82, 5.28, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 5.365, 5.379, 6.08, 7.72, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 5.365, 5.379, 7.72, 10.42, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 5.365, 5.379, 11.32, 12.15, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 0.88, 3.48, 11.305, 11.319, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 4.285, 4.299, 11.46, 13.50, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 0.88, 3.22, 11.305, 11.319, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 4.01, 4.63, 12.135, 12.149, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 3.995, 4.009, 11.46, 13.50, 0.07, mats.zocaloSPC);
 
   // =========================================================================
   // NIVEL 2 AZOTEA (100% PORCELANATO GRIS 60×60 + ESTAR + BAÑO N2 + TERRAZA + LAVANDERÍA + JARDINES)
@@ -1022,25 +1028,25 @@ export function createA501DuplexModel(THREE) {
 
   // Pisos 100% Porcelanato Gris 60x60 en Estar, Hall, Baño N2, Terraza, Lavandería (CERO SPC!)
   addFloorBox(level2Group, 0.75, 3.38, 0.00, 0.015, 0.90, 4.03, mats.greyTile, 2.40, 2.40);   // Terraza Norte frente Sala Estar
-  addFloorBox(level2Group, 0.75, 3.22, 0.00, 0.015, 4.03, 10.30, mats.greyTile, 2.40, 2.40);  // Terraza Principal
+  addFloorBox(level2Group, 0.75, 2.92, 0.00, 0.015, 4.03, 10.30, mats.greyTile, 2.40, 2.40);  // Terraza Principal
   addFloorBox(level2Group, 3.38, 5.54, 0.00, 0.015, 0.20, 0.53, mats.greyTile, 2.40, 2.40);   // Sala Estar N2 franja NW ducto
   addFloorBox(level2Group, 5.96, 6.86, 0.00, 0.015, 0.20, 0.53, mats.greyTile, 2.40, 2.40);   // Sala Estar N2 franja NE ducto
   addFloorBox(level2Group, 3.38, 6.86, 0.00, 0.015, 0.53, 4.46, mats.greyTile, 2.40, 2.40);   // Sala Estar N2 principal (100% Porcelanato)
   addFloorBox(level2Group, 4.48, 5.38, 0.00, 0.015, 4.46, 6.20, mats.greyTile, 2.40, 2.40);   // Hall desembarco escalera N2 (0.90 m libre)
-  addFloorBox(level2Group, 3.34, 4.36, 0.00, 0.015, 4.03, 6.57, mats.greyTile, 2.40, 2.40);   // Baño Completo Azotea (2.54 m)
+  addFloorBox(level2Group, 3.04, 4.36, 0.00, 0.015, 4.03, 6.57, mats.greyTile, 2.40, 2.40);   // Baño Completo Azotea (1.32 × 2.54 m CAD)
   addFloorBox(level2Group, 5.38, 6.72, 0.00, 0.015, 5.26, 6.54, mats.greyTile, 2.40, 2.40);   // Vestíbulo ingreso Lavandería N2
   addFloorBox(level2Group, 5.52, 7.63, 0.00, 0.015, 6.54, 11.15, mats.greyTile, 2.40, 2.40);  // Lavandería N2 abierta al cielo
 
   // Jardines Elevados +30 cm con sardinel continuo y pasto natural
   addFloorBox(level2Group, 0.12, 0.63, 0.00, 0.24, 0.20, 14.18, mats.grass, 2.60, 2.60);     // Franja Oeste AREA VERDE 0.51 m
   addFloorBox(level2Group, 0.75, 3.38, 0.00, 0.24, 0.20, 0.90, mats.grass, 2.60, 2.60);      // Franja Norte Terraza
-  addFloorBox(level2Group, 3.22, 4.36, 0.00, 0.24, 6.72, 10.30, mats.grass, 2.60, 2.60);     // Centro entre Terraza y Escalera (Sur Baño Vis)
+  addFloorBox(level2Group, 2.92, 4.36, 0.00, 0.24, 6.72, 10.30, mats.grass, 2.60, 2.60);     // Centro 1.44 m entre Terraza y Escalera (Sur Baño Vis)
   addFloorBox(level2Group, 0.75, 5.38, 0.00, 0.24, 10.30, 14.18, mats.grass, 2.60, 2.60);    // Gran Jardín Sur
   addFloorBox(level2Group, 7.63, 8.68, 0.00, 0.24, 8.50, 12.78, mats.grass, 2.60, 2.60);     // Brazo Este Jardín SE
   addFloorBox(level2Group, 5.52, 7.63, 0.00, 0.24, 11.15, 12.78, mats.grass, 2.60, 2.60);    // Brazo Sur Jardín SE
 
   addWall(level2Group, 0.75, 3.38, 0.86, 0.96, 0.30, 0);        // Sardinel +30 cm Norte Terraza
-  addWall(level2Group, 3.18, 3.28, 6.72, 10.32, 0.30, 0);       // Sardinel +30 cm Este Terraza
+  addWall(level2Group, 2.88, 2.98, 6.72, 10.32, 0.30, 0);       // Sardinel +30 cm Este Terraza
   addWall(level2Group, 0.75, 4.36, 10.26, 10.36, 0.30, 0);      // Sardinel +30 cm Sur Terraza
   addWall(level2Group, 7.60, 7.70, 8.50, 11.20, 0.30, 0);       // Sardinel +30 cm Este Lavandería
   addWall(level2Group, 5.52, 7.70, 11.10, 11.20, 0.30, 0);      // Sardinel +30 cm Sur Lavandería
@@ -1076,24 +1082,24 @@ export function createA501DuplexModel(THREE) {
   addWall(level2Group, 7.63, 8.80, 8.40, 8.52);
   addWall(level2Group, 8.68, 8.80, 8.52, 12.90);
   addWall(level2Group, 5.38, 8.80, 12.78, 12.90);
-  addWall(level2Group, 5.38, 5.52, 10.48, 14.35);               // Muro continuo Este escalera -> Jardín Sur
-  addWall(level2Group, 0.00, 5.52, 14.18, 14.35);
+  addWall(level2Group, 5.38, 5.52, 10.48, 14.35);               // Muro continuo Este escalera -> Jardín Sur (H=2.50 CAD)
+  addWall(level2Group, 0.00, 5.52, 14.18, 14.35, 2.10, 0);      // MURO H=2.10 CAD Sur Jardín
   addWall(level2Group, 4.85, 5.38, 13.28, 14.18);               // Ducto SE en jardín
 
-  // Baño Completo Azotea (2.54 m interior, z = 3.91..6.72, con ducha + doble mampara y ventana alta al Sur)
-  addWall(level2Group, 3.22, 4.48, 3.91, 4.03);
-  addWall(level2Group, 3.22, 3.34, 4.03, 6.72);
+  // Baño Completo Azotea (2.54 × 1.32 m interior CAD, z = 3.91..6.72, holgura real puerta vs lavadero!)
+  addWall(level2Group, 2.92, 4.48, 3.91, 4.03);
+  addWall(level2Group, 2.92, 3.04, 4.03, 6.72);
   addWall(level2Group, 4.36, 4.48, 4.75, 6.72);                 // Vano puerta z = 4.03..4.75
-  addWall(level2Group, 3.22, 3.82, 6.57, 6.72);                 // Muro Sur macizo Oeste
-  addWindowSegment(level2Group, 3.82, 4.36, 6.57, 6.72, 1.85, WALL_H - 0.15, 1, false); // Ventana alta ventilación hacia jardín
-  addDoor(level2Group, 4.36, 4.03, 0.68, Math.PI);              // Puerta B-Az abre 90° Oeste pegada muro Norte
-  addWallTilePanel(level2Group, 3.34, 3.356, 0.02, WALL_H - 0.04, 4.03, 6.57, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(level2Group, 3.34, 4.36, 0.02, WALL_H - 0.04, 4.03, 4.046, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(level2Group, 3.34, 4.36, 0.02, WALL_H - 0.04, 6.554, 6.57, mats.bathWallTile, 1.20, 1.20);
-  addBox(level2Group, 3.34, 4.36, 0.016, 0.095, 5.68, 5.76, mats.greyTile);
-  addDetailedShowerZ(level2Group, 5.72, 3.35, 4.35, 3.85, 6.55, "S");
-  addDetailedToilet(level2Group, 3.645, 5.18, Math.PI / 2);
-  addDetailedVanity(level2Group, 3.58, 4.45, 0.60, Math.PI / 2, true);
+  addWall(level2Group, 2.92, 3.72, 6.57, 6.72);                 // Muro Sur macizo Oeste
+  addWindowSegment(level2Group, 3.72, 4.36, 6.57, 6.72, 1.85, WALL_H - 0.15, 1, false); // Ventana alta ventilación hacia jardín
+  addDoor(level2Group, 4.36, 4.03, 0.68, Math.PI);              // Puerta B-Az abre 90° Oeste pegada muro Norte (16 cm libre del lavadero!)
+  addWallTilePanel(level2Group, 3.04, 3.056, 0.02, WALL_H - 0.04, 4.03, 6.57, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level2Group, 3.04, 4.36, 0.02, WALL_H - 0.04, 4.03, 4.046, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level2Group, 3.04, 4.36, 0.02, WALL_H - 0.04, 6.554, 6.57, mats.bathWallTile, 1.20, 1.20);
+  addBox(level2Group, 3.04, 4.36, 0.016, 0.095, 5.68, 5.76, mats.greyTile);
+  addDetailedShowerZ(level2Group, 5.72, 3.05, 4.35, 3.70, 6.55, "S");
+  addDetailedToilet(level2Group, 3.345, 5.18, Math.PI / 2);
+  addDetailedVanity(level2Group, 3.28, 4.42, 0.60, Math.PI / 2, true);
 
   // Caja Escalera N2 (desembarco Norte z=6.20 abierto al Hall y Puerta Lavandería en x=5.50 pegada al ducto)
   addWall(level2Group, 4.36, 4.48, 6.72, 10.48);
@@ -1114,19 +1120,19 @@ export function createA501DuplexModel(THREE) {
   addDetailedArmchair(level2Group, 5.20, 1.05, Math.PI, mats.fabricCream);
   addDetailedTVConsole(level2Group, 6.62, 2.25, 1.42, Math.PI / 2);
 
-  addDetailedSofa(level2Group, 2.08, 2.85, 1.88, 0.78, Math.PI, mats.oakWood, mats.fabricWarm);
-  addBox(level2Group, 1.64, 2.52, 0.02, 0.34, 3.52, 4.02, mats.oakWood);
-  addDetailedDiningTable(level2Group, 2.08, 7.65, 0.48, true);
+  addDetailedSofa(level2Group, 2.04, 2.65, 1.86, 0.78, Math.PI, mats.oakWood, mats.fabricWarm);
+  addBox(level2Group, 1.60, 2.48, 0.02, 0.34, 3.35, 3.85, mats.oakWood);
+  addDetailedDiningTable(level2Group, 1.84, 7.65, 0.50, true);
   for (let c = 0; c < 4; c++) {
     const a = (Math.PI / 4) + (c * Math.PI) / 2;
-    const cx = 2.08 + Math.cos(a) * 0.54, cz = 7.65 + Math.sin(a) * 0.54;
-    addDetailedDiningChair(level2Group, cx, cz, Math.atan2(-(2.08 - cx), -(7.65 - cz)));
+    const cx = 1.84 + Math.cos(a) * 0.72, cz = 7.65 + Math.sin(a) * 0.72;
+    addDetailedDiningChair(level2Group, cx, cz, Math.atan2(-(1.84 - cx), -(7.65 - cz)));
   }
-  addPortableGrill3D(level2Group, 2.08, 9.40, 0);
+  addPortableGrill3D(level2Group, 1.84, 9.40, 0);
 
   addGardenShrub(level2Group, 0.37, 4.60, 0.65, 0.24);
   addGardenShrub(level2Group, 2.05, 0.55, 0.75, 0.24);
-  addGardenShrub(level2Group, 3.85, 8.55, 0.90, 0.24);
+  addGardenShrub(level2Group, 3.65, 8.55, 0.90, 0.24);
   addGardenShrub(level2Group, 1.85, 12.10, 1.10, 0.24);
   addGardenShrub(level2Group, 4.15, 12.80, 1.05, 0.24);
   addGardenShrub(level2Group, 8.15, 10.40, 0.95, 0.24);
@@ -1151,7 +1157,7 @@ export function createA501DuplexModel(THREE) {
   // Techo N2 SOLO sobre áreas techadas (Sala Estar + Hall + Baño N2; Terraza, Lavandería y Jardines abiertos al cielo)
   addBox(roofGroup, 3.38, 7.00, WALL_H + 0.01, WALL_H + 0.09, 0.00, 4.46, mats.roofGlass);
   addBox(roofGroup, 4.48, 5.38, WALL_H + 0.01, WALL_H + 0.09, 4.46, 6.20, mats.roofGlass);
-  addBox(roofGroup, 3.22, 4.48, WALL_H + 0.01, WALL_H + 0.09, 3.91, 6.72, mats.roofGlass);
+  addBox(roofGroup, 2.92, 4.48, WALL_H + 0.01, WALL_H + 0.09, 3.91, 6.72, mats.roofGlass);
 
   // =========================================================================
   // RÓTULOS CAD (N1 & N2)
@@ -1172,8 +1178,8 @@ export function createA501DuplexModel(THREE) {
 
   const l2 = [
     ["SALA DE ESTAR N2", "4.26 × 3.24 m", 5.20, 1.85, 2.25],
-    ["BAÑO AZOTEA", "2.54 × 1.32 m", 3.92, 1.75, 5.30],
-    ["TERRAZA CALLE", "8.50 × 2.62 m", 2.08, 1.85, 6.00],
+    ["BAÑO AZOTEA", "2.54 × 1.32 m", 3.70, 1.75, 5.30],
+    ["TERRAZA CALLE", "8.50 × 2.62 m", 1.84, 1.85, 6.00],
     ["LAVANDERÍA N2", "2.44 × 1.85 m", 6.72, 1.75, 8.60],
     ["ÁREA VERDE", "Jardín Privado +30cm", 2.80, 1.45, 12.10],
   ];
