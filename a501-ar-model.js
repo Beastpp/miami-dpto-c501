@@ -412,6 +412,20 @@ export function createA501DuplexModel(THREE) {
     }
   }
 
+  // Celosía de aluminio negro piso-a-techo (Oeste Cocina N1 — continúa columna de fachada A-201/301/401)
+  function addCelosia(parent, x0, x1, z0, z1, y0 = 0.04, y1 = WALL_H) {
+    const cx = (x0 + x1) * 0.5;
+    addBox(parent, cx - 0.04, cx + 0.04, y0, y1, z0, z0 + 0.04, mats.darkFrame);
+    addBox(parent, cx - 0.04, cx + 0.04, y0, y1, z1 - 0.04, z1, mats.darkFrame);
+    addBox(parent, cx - 0.04, cx + 0.04, y0, y0 + 0.04, z0, z1, mats.darkFrame);
+    addBox(parent, cx - 0.04, cx + 0.04, y1 - 0.04, y1, z0, z1, mats.darkFrame);
+    const slats = 18;
+    for (let i = 1; i < slats; i++) {
+      const sy = y0 + ((y1 - y0) * i) / slats;
+      addBox(parent, cx - 0.035, cx + 0.035, sy - 0.018, sy + 0.018, z0 + 0.04, z1 - 0.04, mats.darkFrame);
+    }
+  }
+
   function addWallTilePanel(parent, x0, x1, y0, y1, z0, z1, mat, tileW = 0.81, tileH = 0.856) {
     const w = Math.max(0.005, x1 - x0);
     const h = Math.max(0.005, y1 - y0);
@@ -862,7 +876,7 @@ export function createA501DuplexModel(THREE) {
   addBalconyRail(level1Group, 0.02, 0.10, 7.04, 11.35);
   addWindowSegment(level1Group, 0.86, 0.98, 8.26, 11.20, 0.04, WALL_H, 3, true); // Mampara Sala-Comedor
   addWall(level1Group, 0.00, 0.88, 11.20, 11.46);               // Remate Sur Balcón 3
-  addWall(level1Group, 0.00, 0.14, 11.46, 14.35);               // Oeste Cocina
+  addCelosia(level1Group, 0.00, 0.14, 11.46, 14.15, 0.04, WALL_H); // Celosía aluminio negro piso-a-techo Oeste Cocina N1 (continúa columna fachada A-201/301/401)
   addWall(level1Group, 0.00, 5.52, 14.15, 14.35);               // Sur Exterior Cocina + B-V
 
   // Dorm 1 Clóset E + Dorm 2 Clóset E + Dorm 3 Clóset E (muro continuo al pasadizo sin muescas)
