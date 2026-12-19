@@ -895,7 +895,6 @@ export function createA201FlatModel(THREE) {
   addWall(wallsGroup, 0.00, 0.15, 11.26, 11.51);                      // Pilastra estructural Norte Lavandería (0.25 m CAD)
   addCelosia(wallsGroup, 0.00, 0.15, 11.51, 14.02, 0.04, WALL_H);     // Celosía aluminio negro piso-a-techo Lavandería (2.51 m CAD, sin vidrio)
   addWall(wallsGroup, 0.00, 5.88, 14.02, 14.27);                      // Muro Sur estructural
-  addWall(wallsGroup, 0.92, 1.04, 11.42, 12.12);                      // Murete divisor Lavarropa / Lavadero
   addWall(wallsGroup, 4.22, 4.34, 11.38, 14.02);                      // Muro Cocina / Baño Visita
   addWall(wallsGroup, 4.22, 4.94, 12.18, 12.30);                      // Muro Norte B-V (vano puerta x=4.94..5.68)
   addWall(wallsGroup, 5.66, 5.88, 12.18, 12.30);                      // Jamba Norte B-V
@@ -1015,21 +1014,20 @@ export function createA201FlatModel(THREE) {
   // =========================================================================
   // Dormitorio 1
   addZocalo(wallsGroup, 0.90, 4.94, 0.201, 0.215, 0.07, mats.zocaloSPC);          // Norte Dorm 1 (entre clóset W y clóset E)
-  addZocalo(wallsGroup, 4.94, 5.56, 2.001, 2.015, 0.07, mats.zocaloSPC);          // Remate Sur clóset E Dorm 1
-  addZocalo(wallsGroup, 0.88, 4.83, 2.885, 2.899, 0.07, mats.zocaloSPC);          // Sur Dorm 1 (bajo mampara x=0.88 libre paso E)
-  addZocalo(wallsGroup, 5.56, 5.71, 2.00, 2.015, 0.07, mats.zocaloSPC);
+  addZocalo(wallsGroup, 4.96, 5.71, 2.001, 2.015, 0.07, mats.zocaloSPC);          // Remate Sur clóset E Dorm 1
+  addZocalo(wallsGroup, 0.98, 4.83, 2.885, 2.899, 0.07, mats.zocaloSPC);          // Sur Dorm 1 (sin meterse bajo mampara ni cruzar paso E)
 
   // Dormitorio 2
   addZocalo(wallsGroup, 1.00, 4.11, 3.021, 3.035, 0.07, mats.zocaloSPC);          // Norte Dorm 2
   addZocalo(wallsGroup, 1.00, 1.014, 4.48, 5.56, 0.07, mats.zocaloSPC);           // Oeste Dorm 2 tramo sólido sur de mampara
   addZocalo(wallsGroup, 1.00, 4.71, 5.545, 5.559, 0.07, mats.zocaloSPC);          // Sur Dorm 2 (vano puerta vertical x=4.71 libre)
-  addZocalo(wallsGroup, 4.09, 4.71, 4.781, 4.795, 0.07, mats.zocaloSPC);          // Retorno Sur clóset Dorm 2
+  addZocalo(wallsGroup, 4.11, 4.83, 4.781, 4.795, 0.07, mats.zocaloSPC);          // Retorno Sur clóset Dorm 2
 
   // Dormitorio 3
   addZocalo(wallsGroup, 1.00, 4.71, 5.681, 5.695, 0.07, mats.zocaloSPC);          // Norte Dorm 3
   addZocalo(wallsGroup, 1.00, 1.014, 6.88, 8.14, 0.07, mats.zocaloSPC);           // Oeste Dorm 3 detrás cama
   addZocalo(wallsGroup, 1.00, 4.11, 8.125, 8.139, 0.07, mats.zocaloSPC);          // Sur Dorm 3 (hasta clóset E)
-  addZocalo(wallsGroup, 4.09, 4.71, 6.465, 6.479, 0.07, mats.zocaloSPC);          // Retorno Norte clóset Dorm 3
+  addZocalo(wallsGroup, 4.11, 4.83, 6.465, 6.479, 0.07, mats.zocaloSPC);          // Retorno Norte clóset Dorm 3
 
   // Pasillo Este (entre clósets Dorm 2/3 y B-1/B-2)
   addZocalo(wallsGroup, 4.831, 4.845, 3.02, 4.78, 0.07, mats.zocaloSPC);          // Exterior Este clóset Dorm 2
@@ -1038,9 +1036,10 @@ export function createA201FlatModel(THREE) {
   addZocalo(wallsGroup, 5.715, 5.729, 6.08, 7.85, 0.07, mats.zocaloSPC);          // Exterior Oeste B-2 (puerta B-2 libre)
 
   // Sala - Comedor + Foyer (sin cruzar mampara ni puerta principal/cocina)
-  addZocalo(wallsGroup, 0.98, 5.73, 8.261, 8.275, 0.07, mats.zocaloSPC);          // Norte Sala
+  addZocalo(wallsGroup, 0.98, 4.83, 8.261, 8.275, 0.07, mats.zocaloSPC);          // Norte Sala (sin cruzar acceso al pasillo x=4.83..5.73!)
   addZocalo(wallsGroup, 5.715, 5.729, 7.85, 10.36, 0.07, mats.zocaloSPC);         // Este Sala (Norte puerta principal)
   addZocalo(wallsGroup, 5.715, 5.729, 11.26, 12.18, 0.07, mats.zocaloSPC);        // Este Foyer (Sur puerta principal)
+  addZocalo(wallsGroup, 4.341, 4.355, 11.38, 12.18, 0.07, mats.zocaloSPC);        // Oeste Foyer (cara Este muro Cocina)
   addZocalo(wallsGroup, 0.98, 3.36, 11.245, 11.259, 0.07, mats.zocaloSPC);        // Sur Sala tramo Oeste (vano Cocina 3.36..4.22 libre)
   addZocalo(wallsGroup, 4.34, 4.94, 12.165, 12.179, 0.07, mats.zocaloSPC);        // Sur Foyer tramo Norte B-V
 

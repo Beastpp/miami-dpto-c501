@@ -1357,7 +1357,6 @@ export function createB504DuplexModel(THREE) {
   // Dormitorios N1
   addZocalo(level1Group, 0.151, 0.165, 3.81, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 1 (desde fin clóset Norte)
   addZocalo(level1Group, 0.15, 3.35, 7.035, 7.049, 0.07, mats.zocaloSPC);   // Sur Dorm 1 (hasta clóset Este)
-  addZocalo(level1Group, 3.935, 3.949, 3.98, 4.10, 0.07, mats.zocaloSPC);   // Tramo corto muro sobre clóset Este Dorm 1
   addZocalo(level1Group, 4.071, 4.085, 4.66, 7.05, 0.07, mats.zocaloSPC);   // Oeste Dorm 2
   addZocalo(level1Group, 4.07, 6.73, 7.035, 7.049, 0.07, mats.zocaloSPC);   // Sur Dorm 2
   addZocalo(level1Group, 6.715, 6.729, 4.38, 7.05, 0.07, mats.zocaloSPC);   // Este Dorm 2 (después hoja puerta z=3.58..4.36)

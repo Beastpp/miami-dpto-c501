@@ -495,7 +495,6 @@ export function createA205FlatModel(THREE) {
   addCelosia(wallsGroup, 0.00, 0.14, 0.18, 2.37, 0.04, WALL_H);     // Celosía aluminio negro piso-a-techo Lavandería (2.19 m CAD, sin vidrio)
   addWall(wallsGroup, 0.00, 0.14, 2.37, 2.62);                        // Pilastra estructural Sur Lavandería (0.25 m CAD)
   addWall(wallsGroup, 0.00, 3.48, 2.48, 2.62);                        // Sur Cocina (vano puerta 3.48..4.24)
-  addWall(wallsGroup, 0.92, 1.02, 1.80, 2.48);                        // Murete divisor Lavarropa / Lavadero
   addWall(wallsGroup, 4.24, 4.36, 0.18, 2.55);                        // Cocina / B-V
   addWall(wallsGroup, 4.36, 5.65, 0.18, 0.42);                        // Muro cierre Norte Ducto B-V (sólido en esquina exterior)
   addWall(wallsGroup, 4.36, 4.55, 0.42, 0.54);
@@ -661,9 +660,11 @@ export function createA205FlatModel(THREE) {
   addZocalo(wallsGroup, 0.98, 4.66, 5.785, 5.799, 0.07, mats.zocaloSPC);   // Sur Sala
   addZocalo(wallsGroup, 0.98, 3.94, 5.921, 5.935, 0.07, mats.zocaloSPC);   // Norte Dorm 3
   addZocalo(wallsGroup, 3.94, 4.54, 7.721, 7.735, 0.07, mats.zocaloSPC);   // Retorno Sur clóset D3
-  addZocalo(wallsGroup, 0.98, 4.54, 8.685, 8.699, 0.07, mats.zocaloSPC);   // Sur Dorm 3
+  addZocalo(wallsGroup, 0.98, 1.55, 8.645, 8.659, 0.07, mats.zocaloSPC);   // Sur Dorm 3 (borde columna Oeste)
+  addZocalo(wallsGroup, 1.55, 4.54, 8.685, 8.699, 0.07, mats.zocaloSPC);   // Sur Dorm 3
   addZocalo(wallsGroup, 4.661, 4.675, 5.92, 7.72, 0.07, mats.zocaloSPC);   // Exterior Pasillo clóset D3
-  addZocalo(wallsGroup, 0.98, 4.54, 8.821, 8.835, 0.07, mats.zocaloSPC);   // Norte Dorm 2
+  addZocalo(wallsGroup, 0.98, 1.55, 8.861, 8.875, 0.07, mats.zocaloSPC);   // Norte Dorm 2 (borde columna Oeste)
+  addZocalo(wallsGroup, 1.55, 4.54, 8.821, 8.835, 0.07, mats.zocaloSPC);   // Norte Dorm 2
   addZocalo(wallsGroup, 3.94, 4.54, 9.535, 9.549, 0.07, mats.zocaloSPC);   // Retorno Norte clóset D2
   addZocalo(wallsGroup, 0.98, 3.94, 11.535, 11.549, 0.07, mats.zocaloSPC); // Sur Dorm 2
   addZocalo(wallsGroup, 4.661, 4.675, 9.55, 11.55, 0.07, mats.zocaloSPC);  // Exterior Pasillo clóset D2

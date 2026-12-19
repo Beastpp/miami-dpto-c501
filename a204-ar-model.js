@@ -541,7 +541,7 @@ export function createA204FlatModel(THREE) {
   addZocalo(wallsGroup, 0.221, 0.235, 0.15, 2.20, 0.07, mats.zocaloSPC);   // Oeste Foyer
   addZocalo(wallsGroup, 1.56, 6.63, 0.981, 0.995, 0.07, mats.zocaloSPC);   // Norte Sala
   addZocalo(wallsGroup, 6.615, 6.629, 0.98, 1.25, 0.07, mats.zocaloSPC);   // Este Sala (Norte mampara)
-  addZocalo(wallsGroup, 6.615, 6.629, 3.65, 3.72, 0.07, mats.zocaloSPC);   // Este Sala (Sur mampara)
+  addZocalo(wallsGroup, 6.615, 6.629, 3.65, 3.68, 0.07, mats.zocaloSPC);   // Este Sala (Sur mampara)
   addZocalo(wallsGroup, 1.561, 1.575, 2.20, 7.25, 0.07, mats.zocaloSPC);   // Spine Oeste continuo
   addZocalo(wallsGroup, 3.12, 6.63, 6.301, 6.315, 0.07, mats.zocaloSPC);   // Norte Dorm 1
   addZocalo(wallsGroup, 6.615, 6.629, 6.30, 9.05, 0.07, mats.zocaloSPC);   // Este Dorm 1

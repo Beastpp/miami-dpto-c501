@@ -921,7 +921,8 @@ export function createA502DuplexModel(THREE) {
 
   // Zócalos N1 (7 cm SPC)
   addZocalo(level1Group, 3.10, 6.63, 0.201, 0.215, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 6.615, 6.629, 2.55, 4.04, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 6.615, 6.629, 2.55, 2.88, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 6.615, 6.629, 3.00, 3.92, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 3.12, 6.63, 2.865, 2.879, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 2.50, 6.63, 3.001, 3.015, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.561, 1.575, 2.02, 7.82, 0.07, mats.zocaloSPC);

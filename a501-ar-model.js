@@ -1009,10 +1009,10 @@ export function createA501DuplexModel(THREE) {
   addZocalo(level1Group, 5.285, 5.299, 0.20, 1.85, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 4.68, 5.38, 1.971, 1.985, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 4.36, 3.021, 3.035, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 0.985, 0.999, 4.55, 5.56, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 1.001, 1.015, 4.55, 5.56, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 3.59, 5.545, 5.559, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 3.53, 5.681, 5.695, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 0.985, 0.999, 6.90, 8.14, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 1.001, 1.015, 6.90, 8.14, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 2.81, 8.125, 8.139, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 1.00, 3.53, 8.261, 8.275, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 4.481, 4.495, 3.02, 4.74, 0.07, mats.zocaloSPC);
@@ -1021,7 +1021,7 @@ export function createA501DuplexModel(THREE) {
   addZocalo(level1Group, 5.365, 5.379, 7.72, 10.42, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 5.365, 5.379, 11.32, 12.15, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 0.88, 3.22, 11.305, 11.319, 0.07, mats.zocaloSPC);
-  addZocalo(level1Group, 4.01, 4.63, 12.135, 12.149, 0.07, mats.zocaloSPC);
+  addZocalo(level1Group, 4.13, 4.63, 12.135, 12.149, 0.07, mats.zocaloSPC);
   addZocalo(level1Group, 3.995, 4.009, 11.46, 13.50, 0.07, mats.zocaloSPC);
 
   // =========================================================================

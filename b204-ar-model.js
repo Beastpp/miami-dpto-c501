@@ -1325,7 +1325,7 @@ export function createB204FlatModel(THREE) {
   addZocalo(wallsGroup, 9.538, 9.55, 3.18, 5.72, 0.07, mats.zocaloSPC);    // Este Dorm 3 (desde fin clóset)
   // Baño Visita (pintado sin ducha: Cerámico Gris h = 10 cm; B-P y B-2 llevan enchape 30x60) + Lavandería Marfil
   addZocalo(wallsGroup, 7.67, 9.55, 2.488, 2.50, 0.10, mats.zocaloGris);   // Sur B-V
-  addZocalo(wallsGroup, 9.538, 9.55, 1.37, 2.50, 0.10, mats.zocaloGris);   // Este B-V
+  addZocalo(wallsGroup, 9.538, 9.55, 1.65, 2.50, 0.10, mats.zocaloGris);   // Este B-V
   addZocalo(wallsGroup, 9.67, 9.682, 4.42, 5.72, 0.10, mats.zocaloMarfil); // Oeste Lavandería
   addZocalo(wallsGroup, 11.958, 11.97, 4.48, 5.72, 0.10, mats.zocaloMarfil); // Este Lavandería
 
