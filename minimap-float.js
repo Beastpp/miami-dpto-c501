@@ -2,6 +2,8 @@
  * minimap-float.js — Permite mover, maximizar al ~50% y redimensionar
  * manualmente la ventana #minimapCard (PLANO 2D Comercial / Acotado)
  * Proyecto MIAMI · DECAL Inmobiliaria
+ * v2: Saca #minimapCard del stacking context de .side-rail-stack (z-index:35)
+ *     al pasar a modo flotante y escucha gestos en window para control total.
  * ============================================================================ */
 (function () {
   'use strict';
@@ -25,6 +27,9 @@
     if (!card || card.dataset.floatReady === '1') return;
     card.dataset.floatReady = '1';
 
+    const origParent = card.parentNode;
+    const origNextSibling = card.nextSibling;
+
     const header = card.querySelector('.minimap-header');
     const titleGroup = card.querySelector('.minimap-title-group');
     const actions = card.querySelector('.minimap-actions');
@@ -40,15 +45,15 @@
       titleGroup.insertBefore(grip, titleGroup.firstChild);
     }
 
-    // 2. Botón Expandir al 50% / Restaurar
+    // 2. Botón Expandir al 50% / Acoplar
     let expandBtn = document.getElementById('btnExpandMinimap');
     if (!expandBtn) {
       expandBtn = document.createElement('button');
       expandBtn.type = 'button';
       expandBtn.id = 'btnExpandMinimap';
       expandBtn.className = 'minimap-expand-btn';
-      expandBtn.title = 'Expandir al 50% / Restaurar tamaño';
-      expandBtn.setAttribute('aria-label', 'Expandir plano 2D al 50 por ciento o restaurar');
+      expandBtn.title = 'Expandir al 50% / Acoplar';
+      expandBtn.setAttribute('aria-label', 'Expandir plano 2D al 50 por ciento o acoplar');
       expandBtn.setAttribute('aria-pressed', 'false');
       expandBtn.innerHTML = ICON_EXPAND + '<span>50%</span>';
       if (collapseBtn && collapseBtn.parentNode === actions) {
@@ -72,6 +77,15 @@
     let isFloating = false;
     let isExpanded50 = false;
 
+    function getTopClearance() {
+      const topbar = document.getElementById('topbar');
+      if (topbar) {
+        const tb = topbar.getBoundingClientRect();
+        if (tb.bottom > 0 && tb.bottom < 160) return Math.max(76, Math.round(tb.bottom + 10));
+      }
+      return 76;
+    }
+
     function updateButton() {
       const active = isExpanded50 || isFloating;
       expandBtn.classList.toggle('is-active', active);
@@ -94,22 +108,45 @@
       const margin = 8;
       const maxW = Math.max(220, Math.round(vw * 0.85));
       const clampedW = Math.max(220, Math.min(width, maxW));
-      const minVisibleHeader = 44;
+      const minTop = Math.min(getTopClearance(), Math.max(margin, vh - 80));
+      const minVisibleHeader = 48;
       const clampedLeft = Math.max(margin, Math.min(left, vw - Math.min(clampedW, 180) - margin));
-      const clampedTop = Math.max(margin, Math.min(top, vh - minVisibleHeader - margin));
+      const clampedTop = Math.max(minTop, Math.min(top, vh - minVisibleHeader - margin));
       return { left: Math.round(clampedLeft), top: Math.round(clampedTop), width: Math.round(clampedW) };
     }
 
+    function portalToBody() {
+      if (card.parentNode !== document.body) {
+        document.body.appendChild(card);
+      }
+    }
+
+    function restoreToDockParent() {
+      if (origParent && card.parentNode !== origParent) {
+        if (origNextSibling && origNextSibling.parentNode === origParent) {
+          origParent.insertBefore(card, origNextSibling);
+        } else {
+          origParent.appendChild(card);
+        }
+      }
+    }
+
     function detachToFloating() {
-      if (isFloating) return;
+      if (isFloating) {
+        portalToBody();
+        return;
+      }
       const rect = card.getBoundingClientRect();
       isFloating = true;
+      portalToBody();
       card.classList.add('is-floating');
       const r = clampRect(rect.left, rect.top, rect.width);
+      const maxH = Math.max(220, window.innerHeight - r.top - 24);
       card.style.left = r.left + 'px';
       card.style.top = r.top + 'px';
       card.style.width = r.width + 'px';
-      card.style.maxHeight = Math.round(window.innerHeight * 0.84) + 'px';
+      card.style.height = '';
+      card.style.maxHeight = maxH + 'px';
       updateButton();
     }
 
@@ -122,6 +159,7 @@
       card.style.width = '';
       card.style.height = '';
       card.style.maxHeight = '';
+      restoreToDockParent();
       updateButton();
     }
 
@@ -131,10 +169,12 @@
       }
       isFloating = true;
       isExpanded50 = true;
+      portalToBody();
       card.classList.add('is-floating', 'is-expanded-50');
       const targetW = Math.round(Math.max(340, Math.min(window.innerWidth * 0.50, 760)));
-      const targetMaxH = Math.round(window.innerHeight * 0.84);
-      const r = clampRect(16, 68, targetW);
+      const safeTop = getTopClearance();
+      const targetMaxH = Math.max(260, Math.round(window.innerHeight - safeTop - 24));
+      const r = clampRect(16, safeTop, targetW);
       card.style.left = r.left + 'px';
       card.style.top = r.top + 'px';
       card.style.width = r.width + 'px';
@@ -145,11 +185,8 @@
 
     expandBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (isExpanded50) {
-        restoreDocked();
-      } else {
-        expandTo50();
-      }
+      if (isExpanded50) restoreDocked();
+      else expandTo50();
     });
 
     header.addEventListener('dblclick', (e) => {
@@ -158,56 +195,82 @@
       else expandTo50();
     });
 
-    // Arrastre por el encabezado (mouse + táctil)
+    // Arrastre libre por el encabezado (listeners en window + stopPropagation)
     let dragState = null;
-    header.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest('button')) return;
-      e.preventDefault();
+
+    function startDrag(clientX, clientY, pointerId) {
       detachToFloating();
       const rect = card.getBoundingClientRect();
       dragState = {
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
+        pointerId,
+        startX: clientX,
+        startY: clientY,
         origLeft: rect.left,
         origTop: rect.top,
         width: rect.width,
       };
       card.classList.add('is-dragging');
-      try { header.setPointerCapture(e.pointerId); } catch (_) {}
-    });
+    }
 
-    header.addEventListener('pointermove', (e) => {
-      if (!dragState || e.pointerId !== dragState.pointerId) return;
-      const nx = dragState.origLeft + (e.clientX - dragState.startX);
-      const ny = dragState.origTop + (e.clientY - dragState.startY);
+    function moveDrag(clientX, clientY) {
+      if (!dragState) return;
+      const nx = dragState.origLeft + (clientX - dragState.startX);
+      const ny = dragState.origTop + (clientY - dragState.startY);
       const r = clampRect(nx, ny, dragState.width);
       card.style.left = r.left + 'px';
       card.style.top = r.top + 'px';
-    });
+      const maxH = Math.max(220, window.innerHeight - r.top - 16);
+      const curMaxH = parseInt(card.style.maxHeight || '0', 10);
+      if (curMaxH > maxH) card.style.maxHeight = maxH + 'px';
+    }
 
-    function endDrag(e) {
-      if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
-      try { header.releasePointerCapture(dragState.pointerId); } catch (_) {}
+    function endDrag() {
+      if (!dragState) return;
       dragState = null;
       card.classList.remove('is-dragging');
     }
-    header.addEventListener('pointerup', endDrag);
-    header.addEventListener('pointercancel', endDrag);
+
+    header.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.target.closest('button')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      startDrag(e.clientX, e.clientY, e.pointerId);
+    });
+
+    header.addEventListener('mousedown', (e) => {
+      if (e.button !== 0 || e.target.closest('button')) return;
+      e.stopPropagation();
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (dragState && (dragState.pointerId == null || e.pointerId === dragState.pointerId)) {
+        moveDrag(e.clientX, e.clientY);
+      }
+      if (resizeState && (resizeState.pointerId == null || e.pointerId === resizeState.pointerId)) {
+        moveResize(e.clientX, e.clientY);
+      }
+    }, { passive: true });
+
+    window.addEventListener('mousemove', (e) => {
+      if (dragState) moveDrag(e.clientX, e.clientY);
+      if (resizeState) moveResize(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('pointerup', () => { endDrag(); endResize(); });
+    window.addEventListener('pointercancel', () => { endDrag(); endResize(); });
+    window.addEventListener('mouseup', () => { endDrag(); endResize(); });
 
     // Redimensionamiento manual desde esquina inferior derecha
     let resizeState = null;
-    resizeHandle.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
-      e.preventDefault();
-      e.stopPropagation();
+
+    function startResize(clientX, clientY, pointerId) {
       detachToFloating();
       const rect = card.getBoundingClientRect();
       resizeState = {
-        pointerId: e.pointerId,
-        startX: e.clientX,
-        startY: e.clientY,
+        pointerId,
+        startX: clientX,
+        startY: clientY,
         origW: rect.width,
         origH: rect.height,
         left: rect.left,
@@ -217,31 +280,40 @@
       card.classList.remove('is-expanded-50');
       card.classList.add('is-resizing');
       updateButton();
-      try { resizeHandle.setPointerCapture(e.pointerId); } catch (_) {}
-    });
+    }
 
-    resizeHandle.addEventListener('pointermove', (e) => {
-      if (!resizeState || e.pointerId !== resizeState.pointerId) return;
+    function moveResize(clientX, clientY) {
+      if (!resizeState) return;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const dx = e.clientX - resizeState.startX;
-      const dy = e.clientY - resizeState.startY;
+      const dx = clientX - resizeState.startX;
+      const dy = clientY - resizeState.startY;
       const maxW = Math.min(Math.round(vw * 0.85), Math.round(vw - resizeState.left - 8));
       const newW = Math.round(Math.max(220, Math.min(resizeState.origW + dx, maxW)));
       const maxH = Math.min(Math.round(vh * 0.88), Math.round(vh - resizeState.top - 8));
       const newH = Math.round(Math.max(180, Math.min(resizeState.origH + dy, maxH)));
       card.style.width = newW + 'px';
       card.style.maxHeight = newH + 'px';
-    });
+      card.style.height = newH + 'px';
+    }
 
-    function endResize(e) {
-      if (!resizeState || (e && e.pointerId !== resizeState.pointerId)) return;
-      try { resizeHandle.releasePointerCapture(resizeState.pointerId); } catch (_) {}
+    function endResize() {
+      if (!resizeState) return;
       resizeState = null;
       card.classList.remove('is-resizing');
     }
-    resizeHandle.addEventListener('pointerup', endResize);
-    resizeHandle.addEventListener('pointercancel', endResize);
+
+    resizeHandle.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      startResize(e.clientX, e.clientY, e.pointerId);
+    });
+
+    resizeHandle.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+    });
 
     // Ajuste al cambiar tamaño del navegador
     window.addEventListener('resize', () => {
@@ -254,7 +326,7 @@
       card.style.left = r.left + 'px';
       card.style.top = r.top + 'px';
       card.style.width = r.width + 'px';
-      const maxH = Math.round(window.innerHeight * 0.86);
+      const maxH = Math.max(220, Math.round(window.innerHeight - r.top - 16));
       const curMaxH = parseInt(card.style.maxHeight || '0', 10);
       if (isExpanded50 || !curMaxH || curMaxH > maxH) {
         card.style.maxHeight = maxH + 'px';
