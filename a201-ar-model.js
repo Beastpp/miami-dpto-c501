@@ -892,9 +892,8 @@ export function createA201FlatModel(THREE) {
 
   // Cocina + Lavandería + Baño Visita + Ducto
   addWall(wallsGroup, 0.00, 3.36, 11.26, 11.42);                      // Muro Norte Cocina / Sur Sala (vano puerta x=3.36..4.22)
-  addWall(wallsGroup, 0.00, 0.15, 11.26, 12.12);                      // Muro Oeste Lav tramo Norte
-  addWindowSegment(wallsGroup, 0.00, 0.15, 12.12, 13.34, 0.85, WALL_H, 2); // Ventana Sistema Nova Lavandería/Cocina
-  addWall(wallsGroup, 0.00, 0.15, 13.34, 14.27);                      // Muro Oeste Lav tramo Sur
+  addWall(wallsGroup, 0.00, 0.15, 11.26, 11.51);                      // Pilastra estructural Norte Lavandería (0.25 m CAD)
+  addCelosia(wallsGroup, 0.00, 0.15, 11.51, 14.02, 0.04, WALL_H);     // Celosía aluminio negro piso-a-techo Lavandería (2.51 m CAD, sin vidrio)
   addWall(wallsGroup, 0.00, 5.88, 14.02, 14.27);                      // Muro Sur estructural
   addWall(wallsGroup, 0.92, 1.04, 11.42, 12.12);                      // Murete divisor Lavarropa / Lavadero
   addWall(wallsGroup, 4.22, 4.34, 11.38, 14.02);                      // Muro Cocina / Baño Visita
@@ -1046,8 +1045,6 @@ export function createA201FlatModel(THREE) {
   addZocalo(wallsGroup, 4.34, 4.94, 12.165, 12.179, 0.07, mats.zocaloSPC);        // Sur Foyer tramo Norte B-V
 
   // Cocina-Lavandería Cerámico Marfil h = 10 cm (tramos libres de muebles)
-  addZocalo(wallsGroup, 0.151, 0.165, 11.42, 12.12, 0.10, mats.zocaloMarfil);
-  addZocalo(wallsGroup, 0.151, 0.165, 13.34, 14.02, 0.10, mats.zocaloMarfil);
   addZocalo(wallsGroup, 4.205, 4.219, 11.42, 14.02, 0.10, mats.zocaloMarfil);
 
   // =========================================================================

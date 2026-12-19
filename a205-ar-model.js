@@ -228,6 +228,19 @@ export function createA205FlatModel(THREE) {
     addBox(parent, cx - 0.010, cx + 0.010, 0.14, 1.01, z0 + 0.01, z1 - 0.01, mats.glass);
     addBox(parent, cx - 0.022, cx + 0.022, 1.01, 1.05, z0, z1, mats.novaRail);
   }
+  // Celosía de aluminio negro piso-a-techo (Lavandería sin vidrio, según CAD y fachada)
+  function addCelosia(parent, x0, x1, z0, z1, y0 = 0.04, y1 = WALL_H) {
+    const cx = (x0 + x1) * 0.5;
+    addBox(parent, cx - 0.04, cx + 0.04, y0, y1, z0, z0 + 0.04, mats.darkFrame);
+    addBox(parent, cx - 0.04, cx + 0.04, y0, y1, z1 - 0.04, z1, mats.darkFrame);
+    addBox(parent, cx - 0.04, cx + 0.04, y0, y0 + 0.04, z0, z1, mats.darkFrame);
+    addBox(parent, cx - 0.04, cx + 0.04, y1 - 0.04, y1, z0, z1, mats.darkFrame);
+    const slats = 18;
+    for (let i = 1; i < slats; i++) {
+      const sy = y0 + ((y1 - y0) * i) / slats;
+      addBox(parent, cx - 0.035, cx + 0.035, sy - 0.018, sy + 0.018, z0 + 0.04, z1 - 0.04, mats.darkFrame);
+    }
+  }
   function addWallTilePanel(parent, x0, x1, y0, y1, z0, z1, mat, tileW = 0.81, tileH = 0.856) {
     const w = Math.max(0.005, x1 - x0), h = Math.max(0.005, y1 - y0), d = Math.max(0.005, z1 - z0);
     const geo = new THREE.BoxGeometry(w, h, d), uv = geo.attributes.uv, uZ = d / tileW, vY = h / tileH, uX = w / tileW;
@@ -479,9 +492,8 @@ export function createA205FlatModel(THREE) {
   // 2. MUROS, TABIQUES, DUCTOS, BALCONES Y VENTANAS SISTEMA NOVA
   // =========================================================================
   addWall(wallsGroup, 0.00, 5.82, 0.00, 0.18);                        // Norte estructural
-  addWall(wallsGroup, 0.00, 0.14, 0.18, 0.50);
-  addWindowSegment(wallsGroup, 0.00, 0.14, 0.50, 2.30, 0.85, WALL_H, 2); // Ventana Lavandería Vista Calle
-  addWall(wallsGroup, 0.00, 0.14, 2.30, 2.62);
+  addCelosia(wallsGroup, 0.00, 0.14, 0.18, 2.37, 0.04, WALL_H);     // Celosía aluminio negro piso-a-techo Lavandería (2.19 m CAD, sin vidrio)
+  addWall(wallsGroup, 0.00, 0.14, 2.37, 2.62);                        // Pilastra estructural Sur Lavandería (0.25 m CAD)
   addWall(wallsGroup, 0.00, 3.48, 2.48, 2.62);                        // Sur Cocina (vano puerta 3.48..4.24)
   addWall(wallsGroup, 0.92, 1.02, 1.80, 2.48);                        // Murete divisor Lavarropa / Lavadero
   addWall(wallsGroup, 4.24, 4.36, 0.18, 2.55);                        // Cocina / B-V
@@ -660,7 +672,6 @@ export function createA205FlatModel(THREE) {
   addZocalo(wallsGroup, 0.98, 4.66, 11.681, 11.695, 0.07, mats.zocaloSPC); // Norte Dorm 1
   addZocalo(wallsGroup, 4.78, 5.40, 12.535, 12.549, 0.07, mats.zocaloSPC); // Retorno Norte clóset E D1
   addZocalo(wallsGroup, 0.98, 4.78, 14.365, 14.379, 0.07, mats.zocaloSPC); // Sur Dorm 1
-  addZocalo(wallsGroup, 0.141, 0.155, 0.18, 0.50, 0.10, mats.zocaloMarfil);// Cocina-Lav tramo N
   addZocalo(wallsGroup, 4.225, 4.239, 0.18, 2.48, 0.10, mats.zocaloMarfil);// Cocina Este
 
   // =========================================================================
