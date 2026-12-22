@@ -728,6 +728,7 @@
       proto.__decal360Patched = true;
       proto.updateProjectionMatrix = function () {
         if (this.near === 1 && this.far === 1100 && typeof this.fov === 'number') {
+          window.__decal360Cam = this;
           var rawFov = this.fov;
           // Lente arquitectónico natural: 68° -> 52° (recto ~35mm), rango 36°..60°
           var mapped = 36 + ((Math.max(38, Math.min(85, rawFov)) - 38) / (85 - 38)) * (60 - 36);
@@ -754,8 +755,90 @@
     apply();
   }
 
+  // Cono radar 360° (triangulito de ángulo de visión) dentro del minimapa #minimapDotsLayer
+  var ROOM_PLAN_BASE_DEG = {
+    lobby: 90,       // Frente inicial -> Este (+X Parque Privado)
+    ascensores: 0,   // Frente inicial -> Norte (-Z Ascensor TK)
+    gimnasio: 270    // Frente inicial -> Oeste (-X Ventanal Jardín)
+  };
+
+  function installMinimapFovRadar() {
+    if (window.__decalFovRadarInstalled) return;
+    window.__decalFovRadarInstalled = true;
+
+    var lastActiveRoomKey = '';
+    var roomBaseWorldDeg = null;
+    var tmpDir = null;
+
+    function getOrCreateCone(layer) {
+      var cone = document.getElementById('minimapFovCone');
+      if (!cone) {
+        cone = document.createElement('div');
+        cone.id = 'minimapFovCone';
+        cone.className = 'minimap-fov-cone';
+        cone.setAttribute('aria-hidden', 'true');
+        cone.innerHTML =
+          '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs><radialGradient id="decalFovGrad" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.78"/>' +
+          '<stop offset="55%" stop-color="#38bdf8" stop-opacity="0.34"/>' +
+          '<stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>' +
+          '</radialGradient></defs>' +
+          '<path d="M50,50 L24,6 A52,52 0 0,1 76,6 Z" fill="url(#decalFovGrad)"/>' +
+          '<line x1="50" y1="50" x2="26" y2="9" stroke="rgba(56,189,248,0.85)" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<line x1="50" y1="50" x2="74" y2="9" stroke="rgba(56,189,248,0.85)" stroke-width="1.6" stroke-linecap="round"/>' +
+          '</svg>';
+        layer.insertBefore(cone, layer.firstChild);
+      } else if (cone.parentNode !== layer) {
+        layer.insertBefore(cone, layer.firstChild);
+      }
+      return cone;
+    }
+
+    function tick() {
+      try {
+        var inRoom = document.body && document.body.classList.contains('mode-room');
+        var layer = document.getElementById('minimapDotsLayer');
+        var activeDot = layer ? layer.querySelector('.is-active') : null;
+        var cam = window.__decal360Cam;
+
+        if (!inRoom || !layer || !activeDot || !cam || !window.THREE) {
+          var existing = document.getElementById('minimapFovCone');
+          if (existing) existing.style.display = 'none';
+        } else {
+          var cone = getOrCreateCone(layer);
+          cone.style.display = 'block';
+          cone.style.left = activeDot.style.left || (activeDot.offsetLeft + activeDot.offsetWidth / 2) + 'px';
+          cone.style.top = activeDot.style.top || (activeDot.offsetTop + activeDot.offsetHeight / 2) + 'px';
+
+          if (!tmpDir) tmpDir = new window.THREE.Vector3();
+          cam.getWorldDirection(tmpDir);
+          var worldDeg = Math.atan2(tmpDir.z, tmpDir.x) * (180 / Math.PI);
+
+          var roomId = (activeDot.dataset && activeDot.dataset.roomId) ||
+            (document.querySelector('.dock-btn.is-active') && document.querySelector('.dock-btn.is-active').getAttribute('data-target')) ||
+            (document.getElementById('roomHeaderName') ? document.getElementById('roomHeaderName').textContent : '') || '';
+
+          if (roomId !== lastActiveRoomKey) {
+            lastActiveRoomKey = roomId;
+            roomBaseWorldDeg = worldDeg;
+          }
+
+          var basePlanDeg = Object.prototype.hasOwnProperty.call(ROOM_PLAN_BASE_DEG, roomId)
+            ? ROOM_PLAN_BASE_DEG[roomId]
+            : 0;
+          var finalDeg = basePlanDeg + (worldDeg - (roomBaseWorldDeg !== null ? roomBaseWorldDeg : worldDeg));
+          cone.style.transform = 'translate(-50%, -50%) rotate(' + finalDeg.toFixed(1) + 'deg)';
+        }
+      } catch (_) {}
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   function init() {
     patch360ArchitecturalLens();
+    installMinimapFovRadar();
     patchSilverHighlightColors();
     installAdvisorRouting();
 
