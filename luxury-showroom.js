@@ -744,8 +744,8 @@
         var origLoad = window.THREE.TextureLoader.prototype.load;
         window.THREE.TextureLoader.prototype.__decalTexPatched = true;
         window.THREE.TextureLoader.prototype.load = function (url, onLoad, onProg, onErr) {
-          if (typeof url === 'string' && url.indexOf('p1-lobby-360.webp') !== -1 && url.indexOf('?v=6') === -1) {
-            url = url.split('?')[0] + '?v=6';
+          if (typeof url === 'string' && url.indexOf('p1-lobby-360.webp') !== -1 && url.indexOf('?v=9') === -1) {
+            url = url.split('?')[0] + '?v=9';
           }
           return origLoad.call(this, url, onLoad, onProg, onErr);
         };
