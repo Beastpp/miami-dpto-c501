@@ -256,15 +256,24 @@
 
       if (role === 'client') {
         ensureCommercialMinimap();
-        // En Modo Cliente, iniciar el panel lateral de la Maqueta 3D colapsado (80%+ libre)
-        var tc = document.getElementById('towersInfoCard');
-        var tbtn = document.getElementById('btnToggleTowersCard');
-        if (tc && !tc.classList.contains('is-collapsed') && tbtn) {
-          tbtn.click();
-        }
-        // Preseleccionar pestaña Buscador para que al abrir el cliente filtre directo
-        var searchTab = document.querySelector('.towers-card-tab[data-card-tab="search"]');
-        if (searchTab) searchTab.click();
+        // En Modo Cliente, colapsar siempre el panel lateral de la Maqueta 3D (80%+ pantalla libre)
+        var collapseCard = function () {
+          var tc = document.getElementById('towersInfoCard');
+          var tbtn = document.getElementById('btnToggleTowersCard');
+          if (tc) {
+            tc.classList.add('is-collapsed');
+            if (tbtn) {
+              tbtn.setAttribute('aria-expanded', 'false');
+              var lbl = tbtn.querySelector('.collapse-label');
+              if (lbl) lbl.textContent = 'Filtrar dptos.';
+            }
+          }
+          // Preseleccionar pestaña Buscador para que al abrir el cliente filtre directo
+          var searchTab = document.querySelector('.towers-card-tab[data-card-tab="search"]');
+          if (searchTab) searchTab.click();
+        };
+        collapseCard();
+        setTimeout(collapseCard, 350);
       }
       syncClientNav();
     }, 320);

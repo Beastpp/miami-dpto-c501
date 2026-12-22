@@ -184,11 +184,52 @@ body[data-role="client"] .glass-btn {
 }
 
 body[data-role="client"] .plan-title-sheet {
-  background: rgba(11, 17, 28, 0.84) !important;
+  background: rgba(11, 17, 28, 0.88) !important;
   border: 1px solid var(--lux-border) !important;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-radius: 16px !important;
+  color: #f8f5ee !important;
+}
+
+body[data-role="client"] .plan-title-sheet .sheet-unit,
+body[data-role="client"] .plan-title-sheet .sheet-count-copy strong,
+body[data-role="client"] .plan-title-sheet .sheet-area-breakdown strong {
+  color: #ffffff !important;
+}
+
+body[data-role="client"] .plan-title-sheet .sheet-area-big {
+  color: #f3d48c !important;
+}
+
+body[data-role="client"] .plan-title-sheet .sheet-meta-lines span,
+body[data-role="client"] .plan-title-sheet .sheet-micro-label,
+body[data-role="client"] .plan-title-sheet .sheet-count-copy span,
+body[data-role="client"] .plan-title-sheet .sheet-area-breakdown span,
+body[data-role="client"] .plan-title-sheet .sheet-m2-icon,
+body[data-role="client"] .plan-title-sheet .sheet-count-item svg {
+  color: rgba(248, 245, 238, 0.72) !important;
+  stroke: rgba(214, 178, 106, 0.82);
+}
+
+body[data-role="client"] .plan-title-sheet .sheet-area-breakdown {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(214, 178, 106, 0.22) !important;
+}
+
+body[data-role="client"] .plan-title-sheet .sheet-divider {
+  background: rgba(214, 178, 106, 0.24) !important;
+}
+
+body[data-role="client"] .plan-title-sheet .panel-min-btn {
+  background: rgba(255, 255, 255, 0.09) !important;
+  color: #f8f5ee !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+/* En Modo Cliente ocultar "Volver al Plano 3D" redundante en Maqueta 3D (ya existe la barra de 3 vistas) */
+body[data-role="client"].mode-towers #btnBackToPlan {
+  display: none !important;
 }
 
 /* En Modo Cliente ocultar "Ver en Torres" redundante de la barra inferior dentro de Plano 3D */
@@ -427,16 +468,38 @@ body.mode-towers .complex-locator-card {
 
   .complex-locator-card {
     width: 100%;
-    max-width: 218px;
+    max-width: 210px;
+    position: static !important;
   }
 
-  body.mode-plan .side-rail-stack {
-    right: 8px;
-    max-width: 196px;
+  body[data-role="client"].mode-plan .plan-title-sheet {
+    display: none !important;
+  }
+
+  body[data-role="client"].mode-plan .side-rail-stack {
+    position: fixed !important;
+    top: auto !important;
+    left: 10px !important;
+    right: auto !important;
+    bottom: 66px !important;
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    max-width: 214px !important;
+    width: auto !important;
+    z-index: 36 !important;
+  }
+
+  body[data-role="client"].mode-plan .side-rail-stack .minimap-card {
+    position: static !important;
+    margin: 0 !important;
+    width: 186px !important;
   }
 
   body.mode-plan .complex-locator-card.is-collapsed {
-    max-width: 180px;
+    max-width: 204px;
+    width: auto !important;
   }
 
   .complex-locator-card.is-ar-widget {
