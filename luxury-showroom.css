@@ -1,0 +1,454 @@
+/* ============================================================================
+ * luxury-showroom.css — Estética Lujo Showroom (Modo Cliente vs. Modo Asesor)
+ * + Mini-Localizador Vectorial Gris Difuminado / Dpto. en ROJO + Piso
+ * Proyecto MIAMI · DECAL Properties S.A.C.
+ * ============================================================================ */
+
+:root {
+  --lux-bg: rgba(11, 17, 28, 0.86);
+  --lux-gold: #d6b26a;
+  --lux-gold-deep: #b88f42;
+  --lux-ivory: #f8f5ee;
+  --lux-border: rgba(214, 178, 106, 0.28);
+  --lux-red: #ef4444;
+}
+
+/* ----------------------------------------------------------------------------
+ * 1. NAVEGACIÓN MINIMALISTA CLIENTE (3 Vistas) + DÍA/ATARDECER + TOGGLE ASESOR
+ * ---------------------------------------------------------------------------- */
+.client-main-nav {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(11, 17, 28, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+}
+
+.client-nav-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: rgba(248, 245, 238, 0.72);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.client-nav-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.client-nav-btn.is-active {
+  color: #0b1220;
+  background: linear-gradient(135deg, #e5c685 0%, #c89f52 100%);
+  box-shadow: 0 4px 14px rgba(214, 178, 106, 0.34);
+}
+
+.btn-client-lighting,
+.btn-admin-preview {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(11, 17, 28, 0.78);
+  color: var(--lux-ivory);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  white-space: nowrap;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-client-lighting:hover,
+.btn-admin-preview:hover {
+  border-color: var(--lux-gold);
+  background: rgba(20, 29, 46, 0.92);
+}
+
+.btn-client-lighting.is-sunset {
+  border-color: rgba(251, 146, 60, 0.55);
+  color: #fed7aa;
+  background: rgba(44, 24, 16, 0.84);
+}
+
+.btn-admin-preview {
+  border-color: rgba(214, 178, 106, 0.45);
+  color: #f3d99d;
+}
+
+body.is-real-admin .btn-admin-preview {
+  display: inline-flex;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. REGLAS EXCLUSIVAS MODO CLIENTE (body[data-role="client"]) — LUJO LIMPIO
+ * ---------------------------------------------------------------------------- */
+body[data-role="client"] .client-main-nav {
+  display: inline-flex;
+}
+
+body[data-role="client"] .btn-client-lighting {
+  display: inline-flex;
+}
+
+/* Ocultar paneles técnicos y exceso de botones en Modo Cliente */
+body[data-role="client"] #unitSwitcher,
+body[data-role="client"] #btnMobileDirToggle,
+body[data-role="client"] #unitDirectoryCard,
+body[data-role="client"] #solarLabPanel,
+body[data-role="client"] #towersSubnav,
+body[data-role="client"] #planHint,
+body[data-role="client"] #btnSwitch2DMode,
+body[data-role="client"] .towers-card-tab[data-card-tab="controls"],
+body[data-role="client"] #towersTabControls,
+body[data-role="client"] .panel-drag-handle,
+body[data-role="client"] .minimap-drag-grip,
+body[data-role="client"] #btnExpandMinimap,
+body[data-role="client"] #minimapResizeHandle,
+body[data-role="client"] #btnOpenCompare,
+body[data-role="client"] #btnOpenCompare2,
+body[data-role="client"] #btnBannerCompare,
+body[data-role="client"] #btnOpenArC501[hidden] {
+  display: none !important;
+}
+
+/* En Modo Cliente ocultar la barra inferior solo en Maqueta 3D (más aire) */
+body[data-role="client"].mode-towers .bottom-dock {
+  display: none !important;
+}
+
+/* En Modo Cliente el card lateral de Maqueta 3D tiene solo 2 pestañas */
+body[data-role="client"].mode-towers .towers-card-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+/* Estética Luxury de la barra superior y botón dorado principal */
+body[data-role="client"] .topbar {
+  background: linear-gradient(180deg, rgba(8, 12, 20, 0.88) 0%, rgba(8, 12, 20, 0.42) 82%, transparent 100%);
+  border-bottom: none;
+  padding: 10px 18px;
+}
+
+body[data-role="client"] .brand-badge {
+  background: rgba(11, 17, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+body[data-role="client"] .brand-stage-pill {
+  background: rgba(214, 178, 106, 0.18);
+  color: #f3d99d;
+  border: 1px solid rgba(214, 178, 106, 0.40);
+}
+
+body[data-role="client"] #btnOpenQuoteTop {
+  background: linear-gradient(135deg, #e5c685 0%, #c09446 100%) !important;
+  color: #0b1220 !important;
+  border: 1px solid rgba(255, 236, 190, 0.45) !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 8px 24px rgba(214, 178, 106, 0.28) !important;
+  letter-spacing: 0.03em;
+}
+
+body[data-role="client"] #btnOpenQuoteTop:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+body[data-role="client"] .glass-btn {
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(11, 17, 28, 0.76);
+}
+
+body[data-role="client"] .plan-title-sheet {
+  background: rgba(11, 17, 28, 0.84) !important;
+  border: 1px solid var(--lux-border) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 16px !important;
+}
+
+/* En Modo Cliente ocultar "Ver en Torres" redundante de la barra inferior dentro de Plano 3D */
+body[data-role="client"].mode-plan .bottom-dock {
+  background: rgba(11, 17, 28, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* En Modo Asesor ocultar controles exclusivos de Cliente */
+body[data-role="admin"] .client-main-nav,
+body[data-role="admin"] .btn-client-lighting {
+  display: none !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. MINI-LOCALIZADOR DEL COMPLEJO (GRIS DIFUMINADO + DPTO. EN ROJO + PISO)
+ * ---------------------------------------------------------------------------- */
+.complex-locator-card {
+  width: 248px;
+  border-radius: 14px;
+  background: var(--lux-bg);
+  border: 1px solid var(--lux-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.44);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--lux-ivory);
+  overflow: hidden;
+  pointer-events: auto;
+  flex-shrink: 0;
+  font-family: 'Montserrat', system-ui, sans-serif;
+}
+
+/* Oculto cuando ya estamos en Maqueta 3D completa o en modo locked */
+body.sec-locked .complex-locator-card,
+body.mode-towers .complex-locator-card {
+  display: none !important;
+}
+
+.mloc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 7px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.mloc-head-copy {
+  min-width: 0;
+}
+
+.mloc-kicker {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  color: var(--lux-gold);
+  text-transform: uppercase;
+}
+
+.mloc-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mloc-min-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mloc-min-btn:hover {
+  border-color: var(--lux-gold);
+}
+
+.complex-locator-card.is-collapsed .mloc-body {
+  display: none;
+}
+
+.mloc-visual {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 8px 4px;
+}
+
+.mloc-svg {
+  flex: 1 1 auto;
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+  background: rgba(6, 10, 18, 0.55);
+}
+
+.mloc-red-unit {
+  animation: mlocPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes mlocPulse {
+  0%, 100% { fill: #ef4444; }
+  50% { fill: #f87171; }
+}
+
+.mloc-floors {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.mloc-floor {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border-radius: 3px;
+  color: rgba(203, 213, 225, 0.45);
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.mloc-floor.is-active {
+  color: #ffffff;
+  background: #ef4444;
+  border-color: #fecaca;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.55);
+}
+
+.mloc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 10px 8px;
+}
+
+.mloc-meta {
+  font-size: 9px;
+  color: rgba(226, 232, 240, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mloc-action {
+  appearance: none;
+  border: 1px solid rgba(214, 178, 106, 0.35);
+  background: rgba(214, 178, 106, 0.12);
+  color: #f3d99d;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.mloc-action:hover {
+  background: rgba(214, 178, 106, 0.24);
+}
+
+/* Widget flotante dentro de las 16 páginas AR */
+.complex-locator-card.is-ar-widget {
+  position: fixed;
+  right: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 9990;
+  width: 256px;
+}
+
+.complex-locator-card.is-ar-widget.is-collapsed {
+  width: auto;
+  max-width: 210px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. RESPONSIVO MÓVIL (<= 820px) — CERO SOLAPAMIENTOS EN 390×844
+ * ---------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  body[data-role="client"] .topbar {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 10px;
+  }
+
+  body[data-role="client"] .client-main-nav {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  body[data-role="client"] .client-nav-btn {
+    flex: 1 1 0;
+    padding: 6px 8px;
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+    text-align: center;
+  }
+
+  body[data-role="client"] .btn-client-lighting {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  body[data-role="client"] .brand-sub {
+    display: none;
+  }
+
+  .btn-admin-preview {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 10px;
+  }
+
+  .complex-locator-card {
+    width: 100%;
+    max-width: 218px;
+  }
+
+  body.mode-plan .side-rail-stack {
+    right: 8px;
+    max-width: 196px;
+  }
+
+  body.mode-plan .complex-locator-card.is-collapsed {
+    max-width: 180px;
+  }
+
+  .complex-locator-card.is-ar-widget {
+    width: 184px;
+    right: 8px;
+    bottom: max(68px, calc(env(safe-area-inset-bottom) + 60px));
+  }
+}
+
+@media (max-width: 1180px) and (min-width: 821px) {
+  .client-nav-btn {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+}

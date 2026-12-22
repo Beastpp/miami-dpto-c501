@@ -1392,3 +1392,51 @@ export function createFirstPersonController(THREE, camera, controls, domElement,
     },
   };
 }
+
+// ============================================================================
+// AUTO-MONTAJE MINI-LOCALIZADOR DEL COMPLEJO (GRIS DIFUMINADO + DPTO. EN ROJO)
+// EN TODAS LAS PÁGINAS AR DE PROYECTO MIAMI
+// ============================================================================
+(function mountMiamiArLocator() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  const fname = (window.location.pathname || '').split('/').pop() || '';
+  if (!/^ar-/i.test(fname)) return;
+  if (document.getElementById('miamiArLocator')) return;
+
+  if (!document.querySelector('link[href*="luxury-showroom.css"]')) {
+    const lnk = document.createElement('link');
+    lnk.rel = 'stylesheet';
+    lnk.href = './luxury-showroom.css?v=1';
+    document.head.appendChild(lnk);
+  }
+
+  const doRender = () => {
+    if (!window.MiamiComplexLocator || document.getElementById('miamiArLocator')) return;
+    const card = document.createElement('aside');
+    card.id = 'miamiArLocator';
+    card.className = 'complex-locator-card is-ar-widget';
+    if (window.innerWidth <= 820) card.classList.add('is-collapsed');
+    card.setAttribute('aria-label', 'Ubicación del departamento en el complejo');
+    document.body.appendChild(card);
+    window.MiamiComplexLocator.render(card, fname, {
+      uid: 'ar',
+      isAr: true,
+      actionLabel: 'Complejo 3D →',
+    });
+  };
+
+  if (window.MiamiComplexLocator) {
+    doRender();
+  } else {
+    let sc = document.querySelector('script[src*="miami-locator.js"]');
+    if (!sc) {
+      sc = document.createElement('script');
+      sc.src = './miami-locator.js?v=1';
+      sc.async = true;
+      sc.onload = doRender;
+      document.head.appendChild(sc);
+    } else {
+      sc.addEventListener('load', doRender, { once: true });
+    }
+  }
+})();
