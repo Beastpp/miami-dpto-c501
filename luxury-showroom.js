@@ -466,14 +466,46 @@
     apply();
   }
 
+  function findUnitDirBtn(uid) {
+    if (!uid) return null;
+    var btn = document.querySelector('.dir-unit-btn[data-unit="' + uid + '"]');
+    if (btn) return btn;
+    var allTab = document.querySelector('.dir-tab-btn[data-dir-tower="all"]');
+    if (allTab && !allTab.classList.contains('is-active')) {
+      allTab.click();
+      btn = document.querySelector('.dir-unit-btn[data-unit="' + uid + '"]');
+      if (btn) return btn;
+    }
+    return null;
+  }
+
+  function isDirectoryReady() {
+    return document.querySelectorAll('.dir-unit-btn[data-unit]').length > 0;
+  }
+
+  function partitionFeaturedUnits() {
+    var valid = [];
+    var unavailable = [];
+    featuredUnits.forEach(function (uid) {
+      if (findUnitDirBtn(uid)) valid.push(uid);
+      else unavailable.push(uid);
+    });
+    return { valid: valid, unavailable: unavailable };
+  }
+
   function formatUnitCode(id) {
     return String(id || '').toUpperCase();
   }
 
-  function syncFeaturedBannerText() {
+  function syncFeaturedBannerText(validCount) {
+    var count = typeof validCount === 'number' ? validCount : partitionFeaturedUnits().valid.length;
     var bannerText = document.getElementById('towersFilterBannerText');
     if (bannerText && featuredUnits.length && !featuredDismissed) {
-      bannerText.textContent = featuredUnits.length + (featuredUnits.length === 1 ? ' opción recomendada resaltada en plata brillante' : ' opciones recomendadas resaltadas en plata brillante');
+      if (count <= 0) {
+        bannerText.textContent = 'Las opciones del enlace ya no están disponibles';
+      } else {
+        bannerText.textContent = count + (count === 1 ? ' opción recomendada resaltada en plata brillante' : ' opciones recomendadas resaltadas en plata brillante');
+      }
     }
   }
 
@@ -489,9 +521,10 @@
     var attempts = 0;
     var tryApply = function () {
       if (featuredDismissed) return;
-      if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setHighlightedUnits === 'function') {
-        window.MiamiTowers3D.setHighlightedUnits(featuredUnits.slice());
-        syncFeaturedBannerText();
+      if (isDirectoryReady() && window.MiamiTowers3D && typeof window.MiamiTowers3D.setHighlightedUnits === 'function') {
+        var split = partitionFeaturedUnits();
+        window.MiamiTowers3D.setHighlightedUnits(split.valid);
+        syncFeaturedBannerText(split.valid.length);
         return;
       }
       if (++attempts < 40) setTimeout(tryApply, 150);
@@ -503,23 +536,46 @@
   }
 
   function readUnitLabelMeta(id) {
-    var btn = document.querySelector('[data-unit="' + id + '"]');
+    var btn = findUnitDirBtn(id);
     var code = formatUnitCode(id);
-    if (!btn) return { code: code, sub: '' };
-    var txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-    var mArea = txt.match(/(\d+(?:\.\d+)?\s*m²)/i);
-    var mDorm = txt.match(/(\d+\s*D)/i);
+    if (!btn) return { available: false, code: code, sub: 'No disponible' };
+    var areaEl = btn.querySelector('.dir-unit-area');
+    var areaText = areaEl ? areaEl.textContent.replace(/\s+/g, ' ').trim() : '';
+    var titleTxt = (btn.getAttribute('title') || '').replace(/\s+/g, ' ').trim();
+    var mArea = areaText ? [areaText] : (titleTxt.match(/(\d+(?:\.\d+)?\s*m²)/i) || (btn.textContent || '').match(/(\d+(?:\.\d+)?\s*m²)/i));
+    var mDorm = titleTxt.match(/(\d+)\s*Dorm\.?/i);
     var parts = [];
-    if (mArea) parts.push(mArea[1]);
-    if (mDorm) parts.push(mDorm[1].replace(/\s*/g, ''));
-    return { code: code, sub: parts.join(' · ') };
+    if (mArea && mArea[0]) parts.push(mArea[0].trim());
+    if (mDorm && mDorm[1]) parts.push(mDorm[1] + 'D');
+    return { available: true, code: code, sub: parts.join(' · ') };
   }
 
   function mountFeaturedDock() {
-    if (!featuredUnits.length || featuredDismissed || document.getElementById('decalFeaturedDock')) {
+    if (!featuredUnits.length || featuredDismissed) {
       syncFeaturedDockVisibility();
       return;
     }
+    var existing = document.getElementById('decalFeaturedDock');
+    if (existing) {
+      syncFeaturedDockVisibility();
+      return;
+    }
+    // Esperar brevemente si el directorio aún no termina de montar para evitar falsos "No disponible"
+    if (!isDirectoryReady()) {
+      var waits = 0;
+      var waitTimer = setInterval(function () {
+        if (featuredDismissed || document.getElementById('decalFeaturedDock')) {
+          clearInterval(waitTimer);
+          return;
+        }
+        if (isDirectoryReady() || ++waits >= 30) {
+          clearInterval(waitTimer);
+          mountFeaturedDock();
+        }
+      }, 150);
+      return;
+    }
+
     var dock = document.createElement('aside');
     dock.id = 'decalFeaturedDock';
     dock.className = 'decal-featured-dock';
@@ -556,8 +612,21 @@
       var meta = readUnitLabelMeta(uid);
       var chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = 'dfd-chip';
       chip.setAttribute('data-featured-unit', uid);
+
+      if (!meta.available) {
+        chip.className = 'dfd-chip is-unavailable';
+        chip.disabled = true;
+        chip.setAttribute('aria-disabled', 'true');
+        chip.title = meta.code + ' ya no está disponible en la Maqueta 3D';
+        chip.innerHTML =
+          '<strong>' + meta.code + '</strong>' +
+          '<small>No disponible</small>';
+        list.appendChild(chip);
+        return;
+      }
+
+      chip.className = 'dfd-chip';
       chip.innerHTML =
         '<strong>' + meta.code + '</strong>' +
         (meta.sub ? '<small>' + meta.sub + '</small>' : '');
@@ -572,13 +641,18 @@
         }
       });
       chip.addEventListener('click', function () {
+        var dirBtn = findUnitDirBtn(uid);
+        if (!dirBtn) return;
         if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setExternalHoverUnit === 'function') {
           window.MiamiTowers3D.setExternalHoverUnit(null);
         }
-        var dirBtn = document.querySelector('[data-unit="' + uid + '"]');
-        if (dirBtn) dirBtn.click();
-        var planBtn = document.querySelector('.dock-btn[data-target="plan"]');
-        if (planBtn) planBtn.click();
+        dirBtn.click();
+        setTimeout(function () {
+          if (document.body.classList.contains('mode-towers')) {
+            var planBtn = document.querySelector('.dock-btn[data-target="plan"]');
+            if (planBtn) planBtn.click();
+          }
+        }, 80);
       });
       list.appendChild(chip);
     });
