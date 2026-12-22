@@ -8,10 +8,10 @@
 (function () {
   'use strict';
 
-  var ROLE_KEY = 'dcl_m501_role';
-  var REAL_ROLE_KEY = 'dcl_m501_real_role';
-  var ADVISOR_KEY = 'dcl_m501_advisor';
-  var OK_KEY = 'dcl_m501_ok';
+  var ROLE_STORE = 'dcl_m501_role';
+  var REAL_ROLE_STORE = 'dcl_m501_real_role';
+  var ADVISOR_STORE = 'dcl_m501_advisor';
+  var OK_STORE = 'dcl_m501_ok';
 
   // Solo hashes SHA-256 (jamás claves en texto plano)
   var ADMIN_ROLE_HASH = '1670074448047f435dff7cdffe57ff2064a28638d66eb6cac94518aa4f2237ea';
@@ -103,7 +103,7 @@
       var p = String(param).toLowerCase().trim();
       if (ADVISORS[p]) return ADVISORS[p];
     }
-    var stored = safeGet(ADVISOR_KEY);
+    var stored = safeGet(ADVISOR_STORE);
     return ADVISORS[stored] || ADVISORS.jose;
   }
 
@@ -203,9 +203,9 @@
 
   function setRole(role, realRole) {
     document.body.dataset.role = role;
-    safeSet(ROLE_KEY, role);
-    if (realRole) safeSet(REAL_ROLE_KEY, realRole);
-    var effectiveReal = realRole || safeGet(REAL_ROLE_KEY) || role;
+    safeSet(ROLE_STORE, role);
+    if (realRole) safeSet(REAL_ROLE_STORE, realRole);
+    var effectiveReal = realRole || safeGet(REAL_ROLE_STORE) || role;
     document.body.classList.toggle('is-real-admin', effectiveReal === 'admin');
     var toggleBtn = document.getElementById('btnAdminPreviewToggle');
     if (toggleBtn) {
@@ -232,18 +232,18 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       var advId = (h === PABLO_HASH) ? 'pablo' : 'sergio';
-      safeSet(OK_KEY, '1');
-      safeSet(ADVISOR_KEY, advId);
+      safeSet(OK_STORE, '1');
+      safeSet(ADVISOR_STORE, advId);
       setRole('client', 'client');
       window.location.reload();
       return;
     }
 
     if (h === ADMIN_ROLE_HASH) {
-      safeSet(ADVISOR_KEY, 'jose');
+      safeSet(ADVISOR_STORE, 'jose');
       setRole('admin', 'admin');
     } else {
-      safeSet(ADVISOR_KEY, 'jose');
+      safeSet(ADVISOR_STORE, 'jose');
       setRole('client', 'client');
     }
   }, true);
@@ -473,12 +473,12 @@
     // Si entró con ?asesor=pablo|sergio guardar en sesión
     var urlAdv = new URLSearchParams(window.location.search).get('asesor');
     if (urlAdv && ADVISORS[String(urlAdv).toLowerCase()]) {
-      safeSet(ADVISOR_KEY, String(urlAdv).toLowerCase());
+      safeSet(ADVISOR_STORE, String(urlAdv).toLowerCase());
     }
 
     var hasVipToken = new URLSearchParams(window.location.search).has('p');
-    var storedRole = hasVipToken ? 'client' : (safeGet(ROLE_KEY) || 'client');
-    var storedReal = hasVipToken ? 'client' : (safeGet(REAL_ROLE_KEY) || storedRole);
+    var storedRole = hasVipToken ? 'client' : (safeGet(ROLE_STORE) || 'client');
+    var storedReal = hasVipToken ? 'client' : (safeGet(REAL_ROLE_STORE) || storedRole);
     setRole(storedRole, storedReal);
 
     mountClientNav();
