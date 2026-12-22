@@ -765,7 +765,7 @@
     if (t.indexOf('pet') !== -1) return 270;
     if (t.indexOf('sum') !== -1) return 90;
     if (t.indexOf('piscina') !== -1) return 0;
-    if (t.indexOf('parrilla') !== -1) return 90;
+    if (t.indexOf('parrilla') !== -1) return 270;
     return 0;
   }
 
