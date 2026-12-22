@@ -537,3 +537,153 @@ body.mode-room .complex-locator-card {
   color: #ffffff;
   font-weight: 700;
 }
+
+/* ----------------------------------------------------------------------------
+ * 5. TARJETA "TUS OPCIONES RECOMENDADAS" (?destacar=...) — PLATA BRILLANTE
+ * ---------------------------------------------------------------------------- */
+.decal-featured-dock {
+  position: fixed;
+  left: 16px;
+  bottom: 84px;
+  z-index: 42;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(11, 17, 28, 0.88);
+  border: 1px solid rgba(241, 245, 249, 0.34);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 18px rgba(241, 245, 249, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  color: #f1f5f9;
+}
+
+body[data-role="client"].mode-towers .decal-featured-dock {
+  bottom: 20px;
+}
+
+.decal-featured-dock[hidden] {
+  display: none !important;
+}
+
+.dfd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dfd-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.dfd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  box-shadow: 0 0 10px rgba(241, 245, 249, 0.9);
+  flex-shrink: 0;
+}
+
+.dfd-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f1f5f9;
+  white-space: nowrap;
+}
+
+.dfd-clear {
+  appearance: none;
+  border: 1px solid rgba(241, 245, 249, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 232, 240, 0.88);
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.dfd-clear:hover {
+  background: rgba(241, 245, 249, 0.16);
+  border-color: rgba(241, 245, 249, 0.55);
+  color: #ffffff;
+}
+
+.dfd-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dfd-chip {
+  appearance: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(241, 245, 249, 0.30);
+  background: linear-gradient(135deg, rgba(241, 245, 249, 0.16) 0%, rgba(148, 163, 184, 0.10) 100%);
+  color: #ffffff;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dfd-chip strong {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #f8fafc;
+}
+
+.dfd-chip small {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: rgba(226, 232, 240, 0.80);
+  white-space: nowrap;
+}
+
+.dfd-chip:hover {
+  transform: translateY(-1px);
+  border-color: #ffffff;
+  background: linear-gradient(135deg, rgba(241, 245, 249, 0.28) 0%, rgba(203, 213, 225, 0.18) 100%);
+  box-shadow: 0 0 14px rgba(241, 245, 249, 0.32);
+}
+
+@media (max-width: 768px) {
+  .decal-featured-dock {
+    left: 10px;
+    right: 10px;
+    bottom: 72px;
+    max-width: none;
+    padding: 9px 10px;
+  }
+
+  body[data-role="client"].mode-towers .decal-featured-dock {
+    bottom: 14px;
+  }
+
+  .dfd-list {
+    gap: 6px;
+  }
+
+  .dfd-chip {
+    flex: 1 1 calc(33.33% - 6px);
+    min-width: 82px;
+    align-items: center;
+    padding: 6px 8px;
+  }
+}

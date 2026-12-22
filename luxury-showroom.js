@@ -419,6 +419,175 @@
     }
   }
 
+  function getFeaturedUnitsFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var raw = params.get('destacar') || params.get('units') || params.get('opciones') || '';
+    if (!raw) return [];
+    var seen = {};
+    var list = [];
+    raw.split(',').forEach(function (part) {
+      var id = String(part || '').trim().toLowerCase();
+      if (!id || !/^[a-d]-\d{3}$/.test(id) || seen[id]) return;
+      seen[id] = true;
+      list.push(id);
+    });
+    return list.slice(0, 6);
+  }
+
+  var featuredUnits = getFeaturedUnitsFromUrl();
+  var featuredDismissed = false;
+  var silverPatchDone = false;
+
+  function patchSilverHighlightColors() {
+    if (!featuredUnits.length || silverPatchDone) return;
+    var attempts = 0;
+    var apply = function () {
+      if (silverPatchDone) return;
+      if (!window.THREE || !window.THREE.Color || !window.THREE.Color.prototype) {
+        if (++attempts < 40) setTimeout(apply, 100);
+        return;
+      }
+      if (window.THREE.Color.prototype.__decalSilverPatched) {
+        silverPatchDone = true;
+        return;
+      }
+      var origSetHex = window.THREE.Color.prototype.setHex;
+      window.THREE.Color.prototype.__decalSilverPatched = true;
+      window.THREE.Color.prototype.setHex = function (hex, colorSpace) {
+        if (featuredUnits.length && !featuredDismissed) {
+          if (hex === 0x38bdf8) hex = 0xf1f5f9;
+          else if (hex === 0x0284c7) hex = 0xdbe4f0;
+          else if (hex === 0xe0f2fe) hex = 0xffffff;
+        }
+        return origSetHex.call(this, hex, colorSpace);
+      };
+      silverPatchDone = true;
+    };
+    apply();
+  }
+
+  function formatUnitCode(id) {
+    return String(id || '').toUpperCase();
+  }
+
+  function syncFeaturedBannerText() {
+    var bannerText = document.getElementById('towersFilterBannerText');
+    if (bannerText && featuredUnits.length && !featuredDismissed) {
+      bannerText.textContent = featuredUnits.length + (featuredUnits.length === 1 ? ' opción recomendada resaltada en plata brillante' : ' opciones recomendadas resaltadas en plata brillante');
+    }
+  }
+
+  function syncFeaturedDockVisibility() {
+    var dock = document.getElementById('decalFeaturedDock');
+    if (!dock) return;
+    var show = featuredUnits.length > 0 && !featuredDismissed && document.body.classList.contains('mode-towers') && !document.body.classList.contains('sec-locked');
+    dock.hidden = !show;
+  }
+
+  function applyFeaturedHighlightWithRetry() {
+    if (!featuredUnits.length || featuredDismissed) return;
+    var attempts = 0;
+    var tryApply = function () {
+      if (featuredDismissed) return;
+      if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setHighlightedUnits === 'function') {
+        window.MiamiTowers3D.setHighlightedUnits(featuredUnits.slice());
+        syncFeaturedBannerText();
+        return;
+      }
+      if (++attempts < 40) setTimeout(tryApply, 150);
+    };
+    tryApply();
+    // Re-aplicar brevemente por si runUnitFinder() inicial limpia el Set al montar
+    setTimeout(tryApply, 900);
+    setTimeout(tryApply, 1800);
+  }
+
+  function readUnitLabelMeta(id) {
+    var btn = document.querySelector('[data-unit="' + id + '"]');
+    var code = formatUnitCode(id);
+    if (!btn) return { code: code, sub: '' };
+    var txt = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+    var mArea = txt.match(/(\d+(?:\.\d+)?\s*m²)/i);
+    var mDorm = txt.match(/(\d+\s*D)/i);
+    var parts = [];
+    if (mArea) parts.push(mArea[1]);
+    if (mDorm) parts.push(mDorm[1].replace(/\s*/g, ''));
+    return { code: code, sub: parts.join(' · ') };
+  }
+
+  function mountFeaturedDock() {
+    if (!featuredUnits.length || featuredDismissed || document.getElementById('decalFeaturedDock')) {
+      syncFeaturedDockVisibility();
+      return;
+    }
+    var dock = document.createElement('aside');
+    dock.id = 'decalFeaturedDock';
+    dock.className = 'decal-featured-dock';
+    dock.setAttribute('aria-label', 'Tus opciones recomendadas');
+
+    var head = document.createElement('div');
+    head.className = 'dfd-head';
+    head.innerHTML =
+      '<div class="dfd-title-wrap">' +
+        '<span class="dfd-dot" aria-hidden="true"></span>' +
+        '<span class="dfd-title">Tus opciones recomendadas</span>' +
+      '</div>';
+
+    var clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.className = 'dfd-clear';
+    clearBtn.textContent = 'Ver todo ✕';
+    clearBtn.addEventListener('click', function () {
+      featuredDismissed = true;
+      dock.hidden = true;
+      if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setHighlightedUnits === 'function') {
+        window.MiamiTowers3D.setHighlightedUnits([]);
+      }
+      if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setExternalHoverUnit === 'function') {
+        window.MiamiTowers3D.setExternalHoverUnit(null);
+      }
+    });
+    head.appendChild(clearBtn);
+    dock.appendChild(head);
+
+    var list = document.createElement('div');
+    list.className = 'dfd-list';
+    featuredUnits.forEach(function (uid) {
+      var meta = readUnitLabelMeta(uid);
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'dfd-chip';
+      chip.setAttribute('data-featured-unit', uid);
+      chip.innerHTML =
+        '<strong>' + meta.code + '</strong>' +
+        (meta.sub ? '<small>' + meta.sub + '</small>' : '');
+      chip.addEventListener('mouseenter', function () {
+        if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setExternalHoverUnit === 'function') {
+          window.MiamiTowers3D.setExternalHoverUnit(uid);
+        }
+      });
+      chip.addEventListener('mouseleave', function () {
+        if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setExternalHoverUnit === 'function') {
+          window.MiamiTowers3D.setExternalHoverUnit(null);
+        }
+      });
+      chip.addEventListener('click', function () {
+        if (window.MiamiTowers3D && typeof window.MiamiTowers3D.setExternalHoverUnit === 'function') {
+          window.MiamiTowers3D.setExternalHoverUnit(null);
+        }
+        var dirBtn = document.querySelector('[data-unit="' + uid + '"]');
+        if (dirBtn) dirBtn.click();
+        var planBtn = document.querySelector('.dock-btn[data-target="plan"]');
+        if (planBtn) planBtn.click();
+      });
+      list.appendChild(chip);
+    });
+    dock.appendChild(list);
+
+    document.body.appendChild(dock);
+    syncFeaturedDockVisibility();
+  }
+
   var postUnlockDone = false;
   function onUnlocked() {
     if (postUnlockDone) return;
@@ -440,6 +609,12 @@
       } else {
         var tDock = document.querySelector('.dock-btn[data-target="towers"]');
         if (tDock && !document.body.classList.contains('mode-towers')) tDock.click();
+        var mTab = document.querySelector('#towersSubnav [data-towers-tab="model3d"]');
+        if (mTab) mTab.click();
+        if (featuredUnits.length) {
+          mountFeaturedDock();
+          applyFeaturedHighlightWithRetry();
+        }
       }
 
       if (role === 'client') {
@@ -507,6 +682,7 @@
 
   function init() {
     patch360ArchitecturalLens();
+    patchSilverHighlightColors();
     installAdvisorRouting();
 
     // Si entró con ?asesor=pablo|sergio guardar en sesión
@@ -526,6 +702,7 @@
 
     var obs = new MutationObserver(function () {
       syncClientNav();
+      syncFeaturedDockVisibility();
       if (document.body.dataset.role === 'client') ensureCommercialMinimap();
       if (!document.body.classList.contains('sec-locked')) onUnlocked();
     });
