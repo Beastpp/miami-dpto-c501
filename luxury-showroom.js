@@ -256,7 +256,9 @@
 
       if (role === 'client') {
         ensureCommercialMinimap();
-        // En Modo Cliente, colapsar siempre el panel lateral de la Maqueta 3D (80%+ pantalla libre)
+        // Preseleccionar pestaña Buscador ANTES de colapsar (evita que el click burbujee y reabra la tarjeta!)
+        var searchTab = document.querySelector('.towers-card-tab[data-card-tab="search"]');
+        if (searchTab) searchTab.click();
         var collapseCard = function () {
           var tc = document.getElementById('towersInfoCard');
           var tbtn = document.getElementById('btnToggleTowersCard');
@@ -268,9 +270,6 @@
               if (lbl) lbl.textContent = 'Filtrar dptos.';
             }
           }
-          // Preseleccionar pestaña Buscador para que al abrir el cliente filtre directo
-          var searchTab = document.querySelector('.towers-card-tab[data-card-tab="search"]');
-          if (searchTab) searchTab.click();
         };
         collapseCard();
         setTimeout(collapseCard, 350);
