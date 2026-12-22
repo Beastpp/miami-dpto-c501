@@ -109,9 +109,10 @@
     if (!raw) return 'c-501';
     var s = String(raw).trim().toLowerCase().replace(/\s+/g, '');
     if (UNIT_COORDS[s]) return s;
-    // ar-a-p1.html -> a-p1, ar-c501.html -> c-501, C501 -> c-501
+    // ar-a-p1.html -> a-p1, ar-c501.html -> c-501, C501 -> c-501, P1-A -> a-p1
     s = s.replace(/^ar-/, '').replace(/\.html$/, '');
     if (UNIT_COORDS[s]) return s;
+    if (s === 'p1-a' || s === 'p1a' || s === 'planta1' || s === 'areascomunes') return 'a-p1';
     var m = s.match(/^([abcd])(\d{3}|-?p1)$/);
     if (m) {
       var cand = m[1] + '-' + m[2].replace(/^-/, '');

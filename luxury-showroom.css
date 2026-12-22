@@ -227,8 +227,9 @@ body[data-role="client"] .plan-title-sheet .panel-min-btn {
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
 }
 
-/* En Modo Cliente ocultar "Volver al Plano 3D" redundante en Maqueta 3D (ya existe la barra de 3 vistas) */
-body[data-role="client"].mode-towers #btnBackToPlan {
+/* En Modo Cliente ocultar "Volver al Plano 3D" redundante en Maqueta 3D y en Visor 360° (ya existe la barra de 3 vistas) */
+body[data-role="client"].mode-towers #btnBackToPlan,
+body[data-role="client"].mode-room #btnBackToPlan {
   display: none !important;
 }
 
@@ -262,9 +263,10 @@ body[data-role="admin"] .btn-client-lighting {
   font-family: 'Montserrat', system-ui, sans-serif;
 }
 
-/* Oculto cuando ya estamos en Maqueta 3D completa o en modo locked */
+/* Oculto cuando ya estamos en Maqueta 3D completa, en visor 360° o en modo locked */
 body.sec-locked .complex-locator-card,
-body.mode-towers .complex-locator-card {
+body.mode-towers .complex-locator-card,
+body.mode-room .complex-locator-card {
   display: none !important;
 }
 

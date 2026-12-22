@@ -278,7 +278,35 @@
     }, 320);
   }
 
+  function patch360ArchitecturalLens() {
+    var attempts = 0;
+    var apply = function () {
+      if (!window.THREE || !window.THREE.PerspectiveCamera || window.THREE.PerspectiveCamera.prototype.__decal360Patched) {
+        if (++attempts < 40) setTimeout(apply, 150);
+        return;
+      }
+      var proto = window.THREE.PerspectiveCamera.prototype;
+      var orig = proto.updateProjectionMatrix;
+      proto.__decal360Patched = true;
+      proto.updateProjectionMatrix = function () {
+        // Solo afecta la cámara esférica 360° (near=1, far=1100 en bundle.min.js)
+        if (this.near === 1 && this.far === 1100 && typeof this.fov === 'number') {
+          var rawFov = this.fov;
+          // Lente arquitectónico natural: 68° (ultra-angular) -> 52° (recto 35mm), rango 36°..60°
+          var mapped = 36 + ((Math.max(38, Math.min(85, rawFov)) - 38) / (85 - 38)) * (60 - 36);
+          this.fov = mapped;
+          var res = orig.call(this);
+          this.fov = rawFov;
+          return res;
+        }
+        return orig.call(this);
+      };
+    };
+    apply();
+  }
+
   function init() {
+    patch360ArchitecturalLens();
     // Si entró con token VIP (?p=) siempre es Cliente
     var hasVipToken = new URLSearchParams(window.location.search).has('p');
     var storedRole = hasVipToken ? 'client' : (safeGet(ROLE_KEY) || 'client');
