@@ -766,6 +766,13 @@
     if (t.indexOf('sum') !== -1) return 90;
     if (t.indexOf('piscina') !== -1) return 0;
     if (t.indexOf('parrilla') !== -1) return 270;
+    if (t.indexOf('baño principal') !== -1 || t.indexOf('b-p') !== -1) return 180;
+    if (t.indexOf('baño secundario') !== -1 || t.indexOf('b-2') !== -1) return 0;
+    if (t.indexOf('visita') !== -1 || t.indexOf('b-v') !== -1) return 270;
+    if (t.indexOf('balcón') !== -1 || t.indexOf('balcon') !== -1) return 270;
+    if (t.indexOf('cocina') !== -1) return 270;
+    if (t.indexOf('sala') !== -1) return 270;
+    if (t.indexOf('dormitorio') !== -1) return 270;
     return 0;
   }
 
