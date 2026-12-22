@@ -517,3 +517,23 @@ body.mode-room .complex-locator-card {
     font-size: 10px;
   }
 }
+
+/* Badge elegante de Asesor Asignado dentro del Modal de Cotización */
+.advisor-assigned-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #f3d99d;
+  background: rgba(214, 178, 106, 0.14);
+  border: 1px solid rgba(214, 178, 106, 0.36);
+  letter-spacing: 0.02em;
+}
+.advisor-assigned-pill strong {
+  color: #ffffff;
+  font-weight: 700;
+}

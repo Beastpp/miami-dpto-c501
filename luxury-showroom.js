@@ -1,7 +1,8 @@
 /* ============================================================================
- * luxury-showroom.js — Dos Perfiles (Cliente vs. Asesor) + Estética Lujo
+ * luxury-showroom.js — Dos Perfiles (Cliente vs. Asesor) + Multi-Asesor por PIN
+ * (José Luis / Pablo Jara / Sergio Guillén) + Estética Lujo + Lente 360° 52°
  * + Mini-Localizador del Complejo en ROJO + Botón Día / Atardecer
- * Sin claves en texto plano (solo hash SHA-256 del rol administrador).
+ * Sin claves en texto plano (solo hashes SHA-256).
  * Proyecto MIAMI · DECAL Properties S.A.C.
  * ============================================================================ */
 (function () {
@@ -9,9 +10,42 @@
 
   var ROLE_KEY = 'dcl_m501_role';
   var REAL_ROLE_KEY = 'dcl_m501_real_role';
-  var ADMIN_ROLE_HASH = '1670074448047f435dff7cdffe57ff2064a28638d66eb6cac94518aa4f2237ea';
+  var ADVISOR_KEY = 'dcl_m501_advisor';
+  var OK_KEY = 'dcl_m501_ok';
 
-  // SHA-256 puro en JS para validar el rol sin exponer claves en texto plano
+  // Solo hashes SHA-256 (jamás claves en texto plano)
+  var ADMIN_ROLE_HASH = '1670074448047f435dff7cdffe57ff2064a28638d66eb6cac94518aa4f2237ea';
+  var PABLO_HASH      = '13c7caf4e47eaa23e3b570ce7cb55bbb6582db58ef0363e3dc321e65f9f4ad3e';
+  var SERGIO_HASH     = '557384d7d2bf0ffb47652c6bebf63f546bed38c08203a28f3185eab2893a10a1';
+
+  var BASE_WA = '51922342926';
+  var ADVISORS = {
+    jose: {
+      id: 'jose',
+      name: 'José Luis Leguía',
+      shortName: 'José Luis',
+      phone: '+51 922 342 926',
+      phoneLocal: '922 342 926',
+      wa: '51922342926'
+    },
+    pablo: {
+      id: 'pablo',
+      name: 'Pablo Jara',
+      shortName: 'Pablo Jara',
+      phone: '+51 983 467 032',
+      phoneLocal: '983 467 032',
+      wa: '51983467032'
+    },
+    sergio: {
+      id: 'sergio',
+      name: 'Sergio Guillén',
+      shortName: 'Sergio Guillén',
+      phone: '+51 994 263 188',
+      phoneLocal: '994 263 188',
+      wa: '51994263188'
+    }
+  };
+
   function sha256(ascii) {
     function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
     var m = Math.pow, maxW = m(2, 32), i, j, res = '';
@@ -63,12 +97,114 @@
     try { sessionStorage.setItem(key, val); } catch (_) {}
   }
 
+  function getActiveAdvisor() {
+    var param = new URLSearchParams(window.location.search).get('asesor');
+    if (param) {
+      var p = String(param).toLowerCase().trim();
+      if (ADVISORS[p]) return ADVISORS[p];
+    }
+    var stored = safeGet(ADVISOR_KEY);
+    return ADVISORS[stored] || ADVISORS.jose;
+  }
+
+  function rewriteWaUrl(url, adv) {
+    if (!url || !adv || adv.id === 'jose') return url;
+    var s = String(url);
+    if (s.indexOf(BASE_WA) === -1 && s.indexOf('wa.me/') === -1 && s.indexOf('api.whatsapp.com') === -1) return s;
+    return s
+      .replace(/51922342926/g, adv.wa)
+      .replace(/Jos%C3%A9%20Luis%20Legu%C3%ADa/gi, encodeURIComponent(adv.name))
+      .replace(/Jos%C3%A9%20Luis/gi, encodeURIComponent(adv.shortName))
+      .replace(/Jose%20Luis/gi, encodeURIComponent(adv.shortName))
+      .replace(/José Luis Leguía/g, adv.name)
+      .replace(/José Luis/g, adv.shortName);
+  }
+
+  function rewriteContactText(str, adv) {
+    if (!str || !adv || adv.id === 'jose') return str;
+    return String(str)
+      .replace(/\+51\s*922\s*342\s*926/g, adv.phone)
+      .replace(/922\s*342\s*926/g, adv.phoneLocal)
+      .replace(/51922342926/g, adv.wa)
+      .replace(/José Luis Leguía Cerrón/g, adv.name)
+      .replace(/José Luis Leguía/g, adv.name)
+      .replace(/José Luis/g, adv.shortName);
+  }
+
+  function applyAdvisorToDom() {
+    var adv = getActiveAdvisor();
+    document.body.dataset.advisor = adv.id;
+
+    // 1. Enlaces wa.me / tel: en toda la página (gate, drawer, modal, etc.)
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var href = a.getAttribute('href') || '';
+      if (adv.id !== 'jose') {
+        var nextHref = rewriteWaUrl(href, adv).replace(/tel:\+?51922342926/gi, 'tel:+' + adv.wa);
+        if (nextHref !== href) a.setAttribute('href', nextHref);
+        if (/\+?51\s*922\s*342\s*926|922\s*342\s*926|José Luis/.test(a.textContent || '')) {
+          a.textContent = rewriteContactText(a.textContent, adv);
+        }
+      }
+    });
+
+    // 2. Textos de error / teléfono dentro del gate o modal
+    var gateErr = document.getElementById('secPinError');
+    if (gateErr && adv.id !== 'jose' && /922/.test(gateErr.textContent || '')) {
+      gateErr.textContent = rewriteContactText(gateErr.textContent, adv);
+    }
+
+    // 3. Badge elegante del asesor asignado dentro del modal de cotización
+    var qModal = document.getElementById('quoteModal');
+    if (qModal) {
+      var headerDiv = qModal.querySelector('.modal-header > div') || qModal.querySelector('.modal-card');
+      if (headerDiv) {
+        var pill = document.getElementById('advisorAssignedPill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'advisorAssignedPill';
+          pill.className = 'advisor-assigned-pill';
+          headerDiv.appendChild(pill);
+        }
+        pill.innerHTML = 'Asesor asignado: <strong>' + adv.name + '</strong> · ' + adv.phone;
+      }
+    }
+  }
+
+  var routingInstalled = false;
+  function installAdvisorRouting() {
+    if (routingInstalled) return;
+    routingInstalled = true;
+
+    // Interceptar window.open (usado por formulario de Cotizar / Visita)
+    var origOpen = window.open;
+    if (typeof origOpen === 'function') {
+      window.open = function (url, target, features) {
+        var adv = getActiveAdvisor();
+        var nextUrl = rewriteWaUrl(url, adv);
+        return origOpen.call(window, nextUrl, target, features);
+      };
+    }
+
+    // Interceptar copiar resumen al portapapeles
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      var origWrite = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = function (text) {
+        return origWrite(rewriteContactText(text, getActiveAdvisor()));
+      };
+    }
+
+    applyAdvisorToDom();
+    document.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('#btnOpenQuoteTop, #btnToggleSpecs, #drawerWaLink')) {
+        setTimeout(applyAdvisorToDom, 60);
+      }
+    });
+  }
+
   function setRole(role, realRole) {
     document.body.dataset.role = role;
     safeSet(ROLE_KEY, role);
-    if (realRole) {
-      safeSet(REAL_ROLE_KEY, realRole);
-    }
+    if (realRole) safeSet(REAL_ROLE_KEY, realRole);
     var effectiveReal = realRole || safeGet(REAL_ROLE_KEY) || role;
     document.body.classList.toggle('is-real-admin', effectiveReal === 'admin');
     var toggleBtn = document.getElementById('btnAdminPreviewToggle');
@@ -77,26 +213,39 @@
     }
   }
 
-  function hasExplicitUnitParam() {
-    var p = new URLSearchParams(window.location.search);
-    return Boolean(p.get('unit') || p.get('dpto') || p.get('vista') === 'plano');
-  }
-
   function getExplicitUnitId() {
     var p = new URLSearchParams(window.location.search);
     var raw = p.get('unit') || p.get('dpto');
     return raw ? String(raw).trim().toLowerCase() : '';
   }
 
-  // Interceptar envío del PIN en fase capture ANTES de que bundle.min.js limpie el gate
+  // Interceptar envío del PIN en fase capture ANTES de bundle.min.js
   document.addEventListener('submit', function (e) {
     var form = e.target;
     if (!form || form.id !== 'secPinForm') return;
     var input = document.getElementById('secPinInput');
     if (!input) return;
     var clean = String(input.value || '').trim().toUpperCase();
-    var isAdmin = sha256('DECAL_ROLE_V1|' + clean) === ADMIN_ROLE_HASH;
-    setRole(isAdmin ? 'admin' : 'client', isAdmin ? 'admin' : 'client');
+    var h = sha256('DECAL_ROLE_V1|' + clean);
+
+    if (h === PABLO_HASH || h === SERGIO_HASH) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var advId = (h === PABLO_HASH) ? 'pablo' : 'sergio';
+      safeSet(OK_KEY, '1');
+      safeSet(ADVISOR_KEY, advId);
+      setRole('client', 'client');
+      window.location.reload();
+      return;
+    }
+
+    if (h === ADMIN_ROLE_HASH) {
+      safeSet(ADVISOR_KEY, 'jose');
+      setRole('admin', 'admin');
+    } else {
+      safeSet(ADVISOR_KEY, 'jose');
+      setRole('client', 'client');
+    }
   }, true);
 
   function mountClientNav() {
@@ -238,6 +387,7 @@
 
     mountClientNav();
     mountComplexLocator();
+    applyAdvisorToDom();
 
     var role = document.body.dataset.role || 'client';
     var explicitId = getExplicitUnitId();
@@ -249,14 +399,13 @@
         var planBtn = document.querySelector('.dock-btn[data-target="plan"]');
         if (planBtn) planBtn.click();
       } else {
-        // Inicio limpio en Maqueta 3D de las 4 Torres (como Vinode/Kozielska)
         var tDock = document.querySelector('.dock-btn[data-target="towers"]');
         if (tDock && !document.body.classList.contains('mode-towers')) tDock.click();
       }
 
       if (role === 'client') {
         ensureCommercialMinimap();
-        // Preseleccionar pestaña Buscador ANTES de colapsar (evita que el click burbujee y reabra la tarjeta!)
+        // Preseleccionar pestaña Buscador ANTES de colapsar (evita que el click burbujee y reabra)
         var searchTab = document.querySelector('.towers-card-tab[data-card-tab="search"]');
         if (searchTab) searchTab.click();
         var collapseCard = function () {
@@ -275,6 +424,7 @@
         setTimeout(collapseCard, 350);
       }
       syncClientNav();
+      applyAdvisorToDom();
     }, 320);
   }
 
@@ -289,10 +439,9 @@
       var orig = proto.updateProjectionMatrix;
       proto.__decal360Patched = true;
       proto.updateProjectionMatrix = function () {
-        // Solo afecta la cámara esférica 360° (near=1, far=1100 en bundle.min.js)
         if (this.near === 1 && this.far === 1100 && typeof this.fov === 'number') {
           var rawFov = this.fov;
-          // Lente arquitectónico natural: 68° (ultra-angular) -> 52° (recto 35mm), rango 36°..60°
+          // Lente arquitectónico natural: 68° -> 52° (recto ~35mm), rango 36°..60°
           var mapped = 36 + ((Math.max(38, Math.min(85, rawFov)) - 38) / (85 - 38)) * (60 - 36);
           this.fov = mapped;
           var res = orig.call(this);
@@ -301,13 +450,32 @@
         }
         return orig.call(this);
       };
+
+      // Cache-buster automático para p1-lobby-360.webp reparado (sin costura)
+      if (window.THREE.TextureLoader && !window.THREE.TextureLoader.prototype.__decalTexPatched) {
+        var origLoad = window.THREE.TextureLoader.prototype.load;
+        window.THREE.TextureLoader.prototype.__decalTexPatched = true;
+        window.THREE.TextureLoader.prototype.load = function (url, onLoad, onProg, onErr) {
+          if (typeof url === 'string' && url.indexOf('p1-lobby-360.webp') !== -1 && url.indexOf('?v=5') === -1) {
+            url = url.split('?')[0] + '?v=5';
+          }
+          return origLoad.call(this, url, onLoad, onProg, onErr);
+        };
+      }
     };
     apply();
   }
 
   function init() {
     patch360ArchitecturalLens();
-    // Si entró con token VIP (?p=) siempre es Cliente
+    installAdvisorRouting();
+
+    // Si entró con ?asesor=pablo|sergio guardar en sesión
+    var urlAdv = new URLSearchParams(window.location.search).get('asesor');
+    if (urlAdv && ADVISORS[String(urlAdv).toLowerCase()]) {
+      safeSet(ADVISOR_KEY, String(urlAdv).toLowerCase());
+    }
+
     var hasVipToken = new URLSearchParams(window.location.search).has('p');
     var storedRole = hasVipToken ? 'client' : (safeGet(ROLE_KEY) || 'client');
     var storedReal = hasVipToken ? 'client' : (safeGet(REAL_ROLE_KEY) || storedRole);
@@ -315,8 +483,8 @@
 
     mountClientNav();
     mountComplexLocator();
+    applyAdvisorToDom();
 
-    // Observar cambios de vista / subtab / desbloqueo
     var obs = new MutationObserver(function () {
       syncClientNav();
       if (document.body.dataset.role === 'client') ensureCommercialMinimap();
