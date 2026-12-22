@@ -135,6 +135,23 @@
     var adv = getActiveAdvisor();
     document.body.dataset.advisor = adv.id;
 
+    // 0. Etiqueta de Asesor Comercial y enlace WhatsApp en la Ficha del Dpto. (#specsDrawer)
+    document.querySelectorAll('.advisor-row span').forEach(function (sp) {
+      sp.innerHTML = 'Asesor Comercial: <strong>' + adv.name + '</strong>';
+    });
+    var drawerWa = document.getElementById('drawerWaLink');
+    if (drawerWa) {
+      var curHref = drawerWa.getAttribute('href') || '';
+      if (adv.id !== 'jose') {
+        var updHref = rewriteWaUrl(curHref, adv);
+        if (updHref !== curHref) drawerWa.setAttribute('href', updHref);
+      }
+      var expectedWaText = 'WhatsApp ' + adv.phone;
+      if ((drawerWa.textContent || '').trim() !== expectedWaText) {
+        drawerWa.textContent = expectedWaText;
+      }
+    }
+
     // 1. Enlaces wa.me / tel: en toda la página (gate, drawer, modal, etc.)
     document.querySelectorAll('a[href]').forEach(function (a) {
       var href = a.getAttribute('href') || '';
@@ -194,9 +211,31 @@
     }
 
     applyAdvisorToDom();
+
+    // Re-aplicar asesor cuando bundle.min.js reescribe #drawerWaLink al cambiar de unidad
+    var waObserverInstalled = false;
+    var patchingWa = false;
+    function attachWaObserver() {
+      if (waObserverInstalled) return;
+      var drawerWaEl = document.getElementById('drawerWaLink');
+      if (!drawerWaEl) return;
+      waObserverInstalled = true;
+      new MutationObserver(function () {
+        if (patchingWa) return;
+        patchingWa = true;
+        try {
+          applyAdvisorToDom();
+        } finally {
+          setTimeout(function () { patchingWa = false; }, 0);
+        }
+      }).observe(drawerWaEl, { attributes: true, attributeFilter: ['href'], childList: true, characterData: true });
+    }
+    attachWaObserver();
+    setTimeout(attachWaObserver, 400);
+
     document.addEventListener('click', function (ev) {
-      if (ev.target && ev.target.closest && ev.target.closest('#btnOpenQuoteTop, #btnToggleSpecs, #drawerWaLink')) {
-        setTimeout(applyAdvisorToDom, 60);
+      if (ev.target && ev.target.closest && ev.target.closest('#btnOpenQuoteTop, #btnToggleSpecs, #drawerWaLink, [data-unit]')) {
+        setTimeout(function () { attachWaObserver(); applyAdvisorToDom(); }, 80);
       }
     });
   }
@@ -456,8 +495,8 @@
         var origLoad = window.THREE.TextureLoader.prototype.load;
         window.THREE.TextureLoader.prototype.__decalTexPatched = true;
         window.THREE.TextureLoader.prototype.load = function (url, onLoad, onProg, onErr) {
-          if (typeof url === 'string' && url.indexOf('p1-lobby-360.webp') !== -1 && url.indexOf('?v=5') === -1) {
-            url = url.split('?')[0] + '?v=5';
+          if (typeof url === 'string' && url.indexOf('p1-lobby-360.webp') !== -1 && url.indexOf('?v=6') === -1) {
+            url = url.split('?')[0] + '?v=6';
           }
           return origLoad.call(this, url, onLoad, onProg, onErr);
         };
