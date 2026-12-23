@@ -755,17 +755,89 @@
     apply();
   }
 
-  // Cono radar 360° (triangulito de ángulo de visión) dentro del minimapa #minimapDotsLayer
+  // Cono radar 360° (triangulito de ángulo de visión) calibrado 1:1 con cada plano acotado/comercial
+  // Convención CSS rotate(deg) sobre plano 2D: 0° = Arriba (Norte/-Z), 90° = Derecha (Este/+X Parque), 180° = Abajo (Sur/+Z), 270° = Izquierda (Oeste/-X Calle)
+  var ROOM_BASE_YAW_ACOTADO = {
+    'P1-A': {
+      lobby: 90, ascensores: 0, gimnasio: 270, coworking: 270,
+      petspa: 270, sum: 0, piscina: 0, parrilla: 270, parque: 0,
+    },
+    'A-201': {
+      sala: 270, cocina: 270, balcon: 270, bv: 180,
+      dormitorio: 0, bano: 180, dorm2: 270, dorm3: 270, bano2: 180,
+    },
+    'A-202': {
+      sala: 90, cocina: 90, dormitorio: 90, bano: 270, bv: 180,
+    },
+    'A-203': {
+      sala: 90, cocina: 90, dormitorio: 90, bano: 0, dorm2: 90, bano2: 90,
+    },
+    'A-204': {
+      sala: 90, cocina: 90, dormitorio: 90, bano: 270,
+    },
+    'A-205': {
+      sala: 270, cocina: 270, balcon: 270, bv: 180,
+      dormitorio: 270, bano: 0, dorm2: 270, dorm3: 270, bano2: 0,
+    },
+    'A-305': {
+      sala: 270, cocina: 270, balcon: 270, bv: 180,
+      dormitorio: 270, bano: 0, dorm2: 270, dorm3: 270, bano2: 0,
+    },
+    'A-405': {
+      sala: 270, cocina: 270, balcon: 270, bv: 180,
+      dormitorio: 270, bano: 0, dorm2: 270, dorm3: 270, bano2: 0,
+    },
+    'A-501': {
+      sala: 270, cocina: 270, balcon: 270, bv: 180,
+      dormitorio: 0, bano: 180, dorm2: 270, dorm3: 270, bano2: 180,
+      estar: 270, terraza: 270, bano_azotea: 0, lavanderia: 180,
+    },
+    'A-502': {
+      sala: 90, cocina: 90, dormitorio: 90, bano: 0, bv: 180,
+      estar: 180, terraza: 90, bano_azotea: 270, lavanderia: 0,
+    },
+    'A-503': {
+      sala: 90, cocina: 90, dormitorio: 90, bano: 0, dorm2: 90, bano2: 90,
+      estar: 0, terraza: 90, bv: 0, lavanderia: 0,
+    },
+    'A-504': {
+      sala: 90, cocina: 90, dormitorio: 90, bano: 180,
+      terraza: 90, estar: 0, lavanderia: 0, bv: 270,
+    },
+  };
+
+  // Rotación horaria adicional cuando el minimapa está en modo Plano Comercial vs Plano Acotado
+  var COMMERCIAL_PLAN_ROTATION_DEG = {
+    'A-501': 270,
+    'A-502': 90,
+    'A-503': 90,
+    'A-504': 90,
+  };
+
+  function getPlanBaseDeg(unitCode, roomId, title, isCommercial) {
+    var uKey = String(unitCode || '').trim().toUpperCase();
+    var rKey = String(roomId || '').trim().toLowerCase();
+    if (uKey && rKey && ROOM_BASE_YAW_ACOTADO[uKey] && typeof ROOM_BASE_YAW_ACOTADO[uKey][rKey] === 'number') {
+      var deg = ROOM_BASE_YAW_ACOTADO[uKey][rKey];
+      if (isCommercial && typeof COMMERCIAL_PLAN_ROTATION_DEG[uKey] === 'number') {
+        deg += COMMERCIAL_PLAN_ROTATION_DEG[uKey];
+      }
+      return ((deg % 360) + 360) % 360;
+    }
+    return getPlanBaseDegByTitle(title);
+  }
+
   function getPlanBaseDegByTitle(title) {
     var t = String(title || '').toLowerCase();
-    if (t.indexOf('lobby') !== -1) return 90;        // Frente u=0.5 -> Este (+X Parque Privado)
-    if (t.indexOf('ascensor') !== -1) return 0;      // Frente u=0.5 -> Norte (-Z Ascensor TK)
-    if (t.indexOf('gimnasio') !== -1) return 270;    // Frente u=0.5 -> Oeste (-X Ventanal Jardín)
+    if (t.indexOf('lobby') !== -1) return 90;
+    if (t.indexOf('ascensor') !== -1) return 0;
+    if (t.indexOf('gimnasio') !== -1) return 270;
     if (t.indexOf('coworking') !== -1) return 270;
     if (t.indexOf('pet') !== -1) return 270;
-    if (t.indexOf('sum') !== -1) return 90;
+    if (t.indexOf('sum') !== -1) return 0;
     if (t.indexOf('piscina') !== -1) return 0;
     if (t.indexOf('parrilla') !== -1) return 270;
+    if (t.indexOf('parque') !== -1) return 0;
     if (t.indexOf('baño principal') !== -1 || t.indexOf('b-p') !== -1) return 180;
     if (t.indexOf('baño secundario') !== -1 || t.indexOf('b-2') !== -1) return 0;
     if (t.indexOf('visita') !== -1 || t.indexOf('b-v') !== -1) return 270;
@@ -780,7 +852,7 @@
     if (window.__decalFovRadarInstalled) return;
     window.__decalFovRadarInstalled = true;
 
-    var lastRoomTitle = '';
+    var lastRoomKey = '';
     var roomBaseWorldDeg = null;
     var roomChangedAt = 0;
     var tmpDir = null;
@@ -820,7 +892,7 @@
         if (!inRoom || !layer || !activeDot || !cam || !window.THREE) {
           var existing = document.getElementById('minimapFovCone');
           if (existing) existing.style.display = 'none';
-          lastRoomTitle = '';
+          lastRoomKey = '';
           roomBaseWorldDeg = null;
         } else {
           var cone = getOrCreateCone(layer);
@@ -832,21 +904,27 @@
           cam.getWorldDirection(tmpDir);
           var worldDeg = Math.atan2(tmpDir.z, tmpDir.x) * (180 / Math.PI);
 
+          var unitEl = document.getElementById('minimapUnit');
+          var unitCode = unitEl ? (unitEl.textContent || '').trim() : '';
+          var activeDock = document.querySelector('button.dock-btn.is-active');
+          var roomId = activeDock ? (activeDock.getAttribute('data-target') || '') : '';
           var headerEl = document.getElementById('roomHeaderName') || document.getElementById('minimapActiveLabel');
           var roomTitle = headerEl ? (headerEl.textContent || '').trim() : '';
+          var frameEl = document.getElementById('minimapFrame');
+          var isCommercial = !(frameEl && frameEl.classList.contains('mode-technical'));
 
-          if (roomTitle !== lastRoomTitle) {
-            lastRoomTitle = roomTitle;
+          var roomKey = unitCode + ':' + (roomId || roomTitle);
+          if (roomKey !== lastRoomKey) {
+            lastRoomKey = roomKey;
             roomBaseWorldDeg = worldDeg;
             roomChangedAt = performance.now();
-          } else if (performance.now() - roomChangedAt < 220) {
+          } else if (performance.now() - roomChangedAt < 180) {
             // Re-fijar el ángulo base justo después de que bundle.min.js resetee la cámara del nuevo ambiente
             roomBaseWorldDeg = worldDeg;
           }
 
-          var basePlanDeg = getPlanBaseDegByTitle(roomTitle);
+          var basePlanDeg = getPlanBaseDeg(unitCode, roomId, roomTitle, isCommercial);
           var finalDeg = basePlanDeg + (worldDeg - (roomBaseWorldDeg !== null ? roomBaseWorldDeg : worldDeg));
-          // Normalizar a [0, 360) para lectura limpia
           finalDeg = ((finalDeg % 360) + 360) % 360;
           cone.style.transform = 'translate(-50%, -50%) rotate(' + finalDeg.toFixed(1) + 'deg)';
         }
