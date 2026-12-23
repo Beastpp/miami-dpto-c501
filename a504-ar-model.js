@@ -6,7 +6,7 @@ import { createProFurniture } from './ar-furniture-pro.js';
 //   - N1: Foyer, Sala-Comedor, Kitchenette U (FDV + microondas, sin alto sobre refri),
 //     Escalera CAD pasos 1..7 + piso SPC libre, Dorm 1 + clóset c/tabique + B-P doble mampara.
 //   - N2 Azotea: Terraza 3.31×2.63 + Jardín E (+30 cm) + Estar Porcelanato Gris +
-//     B-V medio baño (1.5B oficial) + Lavandería abierta (Amazonas + Lavadora) + Jardín Sur.
+//     B-V baño completo (2 baños oficiales) + Lavandería abierta (Amazonas + Lavadora) + Jardín Sur.
 // =============================================================================
 
 const WALL_H = 2.48;
@@ -909,14 +909,14 @@ export function createA504DuplexModel(THREE) {
   addZocalo(level1Group, 6.615, 6.629, 8.95, 9.35, 0.07, mats.zocaloSPC);
 
   // =========================================================================
-  // NIVEL 2 AZOTEA (TERRAZA 3.31×2.63 + ESTAR + LAVANDERÍA + B-V MEDIO BAÑO + JARDÍN)
+  // NIVEL 2 AZOTEA (TERRAZA 3.31×2.63 + ESTAR + LAVANDERÍA + B-V BAÑO COMPLETO + JARDÍN)
   // =========================================================================
   addBox(level2Group, 2.45, 6.75, -0.14, 0.00, 0.00, 2.90, mats.slabEdge);  // Terraza Norte
   addBox(level2Group, 1.43, 6.75, -0.14, 0.00, 2.85, 5.56, mats.slabEdge);  // Sala Estar N2
   addBox(level2Group, 1.43, 2.60, -0.14, 0.00, 5.56, 6.58, mats.slabEdge);  // Hall West escalera (pozo 2.60..5.75 abierto!)
   addBox(level2Group, 5.75, 6.75, -0.14, 0.00, 5.56, 6.58, mats.slabEdge);  // Losa desembarco escalera N2
   addBox(level2Group, 1.43, 6.75, -0.14, 0.00, 6.58, 7.75, mats.slabEdge);  // Hall + Lavandería N
-  addBox(level2Group, 2.18, 6.75, -0.14, 0.00, 7.65, 9.55, mats.slabEdge);  // B-V + Jardín Sur
+  addBox(level2Group, 1.43, 6.75, -0.14, 0.00, 7.65, 9.55, mats.slabEdge);  // B-V completo + Jardín Sur
 
   // Pisos 100% Porcelanato Gris 60x60 en TODA N2
   addFloorBox(level2Group, 2.57, 5.93, 0.00, 0.015, 0.16, 2.85, mats.greyTile, 2.40, 2.40);  // Terraza (3.31 × 2.63)
@@ -924,7 +924,7 @@ export function createA504DuplexModel(THREE) {
   addFloorBox(level2Group, 1.56, 2.60, 0.00, 0.015, 5.45, 6.58, mats.greyTile, 2.40, 2.40);  // Hall escalera
   addFloorBox(level2Group, 5.75, 6.63, 0.00, 0.015, 5.56, 6.58, mats.greyTile, 2.40, 2.40);  // Desembarco escalera N2
   addFloorBox(level2Group, 1.56, 6.63, 0.00, 0.015, 6.58, 7.95, mats.greyTile, 2.40, 2.40);  // Acceso B-V + Lavandería
-  addFloorBox(level2Group, 2.30, 3.70, 0.00, 0.015, 7.65, 9.40, mats.greyTile, 2.40, 2.40);  // B-V Medio Baño N2
+  addFloorBox(level2Group, 1.56, 3.70, 0.00, 0.015, 7.68, 9.40, mats.greyTile, 2.40, 2.40);  // B-V Baño Completo N2
 
   // Jardines Elevados +30 cm + Baranda Única N-S H=1.20 CAD
   addFloorBox(level2Group, 6.03, 6.63, 0.00, 0.24, 0.15, 2.85, mats.grass, 2.60, 2.60);     // Jardinera Este Terraza (0.60 m)
@@ -939,20 +939,23 @@ export function createA504DuplexModel(THREE) {
   addWall(level2Group, 1.43, 2.57, 2.85, 2.98);
   addWindowSegment(level2Group, 2.57, 6.50, 2.85, 2.97, 0.04, WALL_H, 4, true); // Mampara continua Estar -> Terraza + Área Verde
   addWall(level2Group, 6.50, 6.75, 2.78, 3.03);                 // Columna estructural SE Terraza (0.25 m CAD)
-  addWall(level2Group, 1.43, 1.56, 2.85, 7.68);
+  addWall(level2Group, 1.43, 1.56, 2.85, 9.55);
   addWall(level2Group, 6.63, 6.75, 3.03, 3.15);
   addWindowSegment(level2Group, 6.63, 6.75, 3.15, 6.30, 0.85, WALL_H, 2); // Ventana Este Sala Estar N2 (3.18 m CAD)
   addWall(level2Group, 6.63, 6.75, 6.30, 9.55);
-  addWall(level2Group, 2.18, 6.75, 9.40, 9.55);
+  addWall(level2Group, 1.43, 6.75, 9.40, 9.55);
 
-  // B-V Medio Baño Azotea (1.5 Baños oficial: SIN ducha, muro ducto cerrado W 0.70×1.00)
-  addWall(level2Group, 1.43, 2.30, 7.55, 7.68);
-  addWall(level2Group, 2.18, 2.30, 7.55, 9.55);                 // Muro Oeste B-V (cierra nicho exterior W)
+  // B-V Baño Completo Azotea (2 baños oficiales: CON ducha en extremo Oeste, alineado con Baño 1 N1)
+  addWall(level2Group, 1.43, 2.38, 7.65, 7.78);                 // Muro Norte ducha B-V
   addWall(level2Group, 3.70, 3.82, 7.65, 9.40);                 // Muro Este B-V
-  addWall(level2Group, 3.12, 3.82, 7.65, 7.78);                 // Muro Norte B-V (vano puerta 2.30..3.12)
-  addDoor(level2Group, 2.34, 7.72, 0.68, -Math.PI / 2);         // Puerta B-V abre 90° Sur pegada muro W
+  addWall(level2Group, 3.12, 3.82, 7.65, 7.78);                 // Muro Norte Este B-V (vano puerta 2.38..3.12)
+  addDoor(level2Group, 2.40, 7.74, 0.68, -Math.PI / 2);         // Puerta B-V abre 90° Sur junto al paño fijo de ducha
+  addWallTilePanel(level2Group, 1.56, 1.576, 0.02, WALL_H - 0.04, 7.78, 9.40, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level2Group, 1.56, 2.38, 0.02, WALL_H - 0.04, 7.78, 7.796, mats.bathWallTile, 1.20, 1.20);
+  addWallTilePanel(level2Group, 1.56, 3.70, 0.02, WALL_H - 0.04, 9.384, 9.40, mats.bathWallTile, 1.20, 1.20);
   addWallTilePanel(level2Group, 3.684, 3.70, 0.02, WALL_H - 0.04, 7.78, 9.40, mats.bathWallTile, 1.20, 1.20);
-  addWallTilePanel(level2Group, 2.30, 3.70, 0.02, WALL_H - 0.04, 9.384, 9.40, mats.bathWallTile, 1.20, 1.20);
+  addBox(level2Group, 2.26, 2.34, 0.016, 0.095, 7.78, 9.40, mats.greyTile);
+  addDetailedShowerX(level2Group, 2.30, 7.79, 9.38, 1.58, 8.58, "W"); // Ducha doble mampara + regadera en muro Oeste
   addDetailedVanity(level2Group, 3.44, 8.20, 0.58, -Math.PI / 2, true);
   addDetailedToilet(level2Group, 3.395, 8.95, -Math.PI / 2);
 
@@ -995,9 +998,9 @@ export function createA504DuplexModel(THREE) {
   addZocalo(level2Group, 2.60, 5.75, 5.435, 5.449, 0.10, mats.zocaloGris);
   addZocalo(level2Group, 2.60, 6.63, 6.581, 6.595, 0.10, mats.zocaloGris);
 
-  // Techo N2 SOLO sobre Sala Estar + Hall + B-V Medio Baño
+  // Techo N2 SOLO sobre Sala Estar + Hall + B-V Baño Completo
   addBox(roofGroup, 1.43, 6.75, WALL_H + 0.01, WALL_H + 0.09, 2.85, 5.58, mats.roofGlass);
-  addBox(roofGroup, 2.18, 3.82, WALL_H + 0.01, WALL_H + 0.09, 7.65, 9.55, mats.roofGlass);
+  addBox(roofGroup, 1.43, 3.82, WALL_H + 0.01, WALL_H + 0.09, 7.65, 9.55, mats.roofGlass);
 
   // Rótulos CAD
   const l1 = [
@@ -1013,7 +1016,7 @@ export function createA504DuplexModel(THREE) {
     ["TERRAZA", "3.31 × 2.63 m", 4.30, 1.85, 1.50],
     ["SALA DE ESTAR N2", "5.02 × 2.29 m", 4.10, 1.85, 4.20],
     ["LAVANDERÍA N2", "2.80 × 1.40 m", 5.05, 1.75, 7.15],
-    ["B-V N2", "1.45 × 1.75 m", 3.00, 1.75, 8.55],
+    ["BAÑO COMPLETO N2", "2.25 × 1.45 m", 2.75, 1.75, 8.55],
   ];
   for (const [t, d, lx, ly, lz] of l2) {
     const sp = makeRoomLabelSprite(THREE, t, d); sp.position.set(px(lx), ly, pz(lz)); labels2.add(sp);
