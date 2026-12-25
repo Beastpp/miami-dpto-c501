@@ -2,8 +2,8 @@ import * as THREE from 'three';
 
 /**
  * Maqueta General 3D del Proyecto MIAMI (DECAL Properties S.A.C.)
- * - 4 Torres (A Kendall, B Brickell, C Keybiscayne, D Wynwood) de 5 pisos
- * - Parque Central Privado (+400 m², CERO juegos infantiles)
+ * - 4 Torres (A Kendall, B Brickell, C Keybiscayne, D Wynwood) con balcones, celosías y jardines en azotea
+ * - Parque Central Privado (+400 m², fuente circular, bancas de madera, adoquines, CERO juegos infantiles)
  * - Piscina Techada + Zona de Parrillas al Este de Torre A
  * - Hero Intro orbital + Selección con halo y cono de vista + Seamless Dive & Floor-Peel
  */
@@ -11,15 +11,32 @@ export function createMaquetaGeneral(scene, specs, onSelectUnit) {
   const group = new THREE.Group();
   group.name = 'MaquetaGeneralMiami';
 
-  const brickMat = new THREE.MeshStandardMaterial({ color: 0x9b5a3c, roughness: 0.78, metalness: 0.04 });
-  const slabMat = new THREE.MeshStandardMaterial({ color: 0x262a30, roughness: 0.55, metalness: 0.25 });
+  const texLoader = new THREE.TextureLoader();
+  const woodTex = texLoader.load('assets/textures-4k/melamina_madera_18mm_albedo.webp');
+  woodTex.wrapS = THREE.RepeatWrapping;
+  woodTex.wrapT = THREE.RepeatWrapping;
+  woodTex.repeat.set(4, 1);
+  woodTex.colorSpace = THREE.SRGBColorSpace;
+
+  const grassTex = texLoader.load('assets/textures-4k/cesped_natural_c501_albedo.webp');
+  grassTex.wrapS = THREE.RepeatWrapping;
+  grassTex.wrapT = THREE.RepeatWrapping;
+  grassTex.repeat.set(6, 3);
+  grassTex.colorSpace = THREE.SRGBColorSpace;
+
+  const brickMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0xb56d49, roughness: 0.72, metalness: 0.04 });
+  const slabMat = new THREE.MeshStandardMaterial({ color: 0x262a30, roughness: 0.48, metalness: 0.30 });
+  const louverMat = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.40, metalness: 0.45 });
   const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0x9fd0ea, roughness: 0.06, metalness: 0.05, transmission: 0.55, transparent: true, opacity: 0.72, ior: 1.52,
+    color: 0xaad4eb, roughness: 0.06, metalness: 0.05, transmission: 0.58, transparent: true, opacity: 0.72, ior: 1.52,
     emissive: new THREE.Color(0xffcf86), emissiveIntensity: 0.0,
   });
-  const grassMat = new THREE.MeshStandardMaterial({ color: 0x3f5d24, roughness: 0.92, metalness: 0.0 });
-  const paverMat = new THREE.MeshStandardMaterial({ color: 0x8e9399, roughness: 0.84, metalness: 0.0 });
+  const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, color: 0xffffff, roughness: 0.90, metalness: 0.0 });
+  const hedgeMat = new THREE.MeshStandardMaterial({ color: 0x2c5c24, roughness: 0.88, metalness: 0.0 });
+  const paverMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.82, metalness: 0.0 });
   const baseMat = new THREE.MeshStandardMaterial({ color: 0xd6d2c9, roughness: 0.88, metalness: 0.0 });
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0xb8b2a6, roughness: 0.78, metalness: 0.02 });
+  const benchWoodMat = new THREE.MeshStandardMaterial({ color: 0x9a643b, roughness: 0.58, metalness: 0.02 });
   const waterMat = new THREE.MeshPhysicalMaterial({
     color: 0x2fa8c4, roughness: 0.08, transmission: 0.5, ior: 1.33,
     emissive: new THREE.Color(0x168aad), emissiveIntensity: 0.0,
@@ -31,7 +48,7 @@ export function createMaquetaGeneral(scene, specs, onSelectUnit) {
   lot.receiveShadow = true;
   group.add(lot);
 
-  // Parque Central Privado (+400 m², SIN juegos infantiles)
+  // Parque Central Privado (+400 m², adoquines, fuente circular, bancas; SIN juegos infantiles)
   const park = new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.04, 10.6), grassMat);
   park.position.set(2.0, 0.02, 0.8);
   park.receiveShadow = true;
@@ -42,21 +59,48 @@ export function createMaquetaGeneral(scene, specs, onSelectUnit) {
   pathWalk.receiveShadow = true;
   group.add(pathWalk);
 
-  // Palmeras estilizadas en Parque Privado
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5340, roughness: 0.9 });
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e6b2a, roughness: 0.85 });
-  for (const [px, pz] of [[-7.5, 2.6], [-1.0, -1.8], [5.8, 2.8], [11.5, -1.2]]) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.20, 4.2, 10), trunkMat);
-    trunk.position.set(px, 2.1, pz);
-    trunk.castShadow = true;
-    group.add(trunk);
-    const crown = new THREE.Mesh(new THREE.ConeGeometry(1.45, 1.4, 8), leafMat);
-    crown.position.set(px, 4.5, pz);
-    crown.castShadow = true;
-    group.add(crown);
+  // Fuente circular de piedra en centro del Parque Privado
+  const fountainRim = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.45, 0.38, 28), stoneMat);
+  fountainRim.position.set(1.5, 0.19, 0.8);
+  fountainRim.castShadow = true;
+  group.add(fountainRim);
+  const fountainWater = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.32, 24), waterMat);
+  fountainWater.position.set(1.5, 0.22, 0.8);
+  group.add(fountainWater);
+
+  // Bancas de madera en sendero del parque
+  for (const [bx, bz] of [[-4.5, 2.2], [7.5, -0.6]]) {
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.12, 0.55), benchWoodMat);
+    seat.position.set(bx, 0.44, bz);
+    seat.castShadow = true;
+    group.add(seat);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.44, 0.48), slabMat);
+    legL.position.set(bx - 0.72, 0.22, bz);
+    const legR = legL.clone();
+    legR.position.x = bx + 0.72;
+    group.add(legL, legR);
   }
 
-  // Helper de Torre de 5 pisos con bandas grafito + ladrillo terracota + vidrios
+  // Palmeras realistas con penacho de frondas curvas
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b5340, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e6b2a, roughness: 0.82 });
+  for (const [px, pz] of [[-7.5, 2.6], [-1.5, -1.8], [5.8, 2.8], [11.5, -1.2]]) {
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.21, 4.4, 10), trunkMat);
+    trunk.position.set(px, 2.2, pz);
+    trunk.castShadow = true;
+    group.add(trunk);
+    for (let f = 0; f < 7; f++) {
+      const ang = (f * Math.PI * 2) / 7;
+      const frond = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 0.34), leafMat);
+      frond.position.set(px + Math.cos(ang) * 0.75, 4.35, pz + Math.sin(ang) * 0.75);
+      frond.rotation.y = -ang;
+      frond.rotation.z = -0.28;
+      frond.castShadow = true;
+      group.add(frond);
+    }
+  }
+
+  // Helper de Torre de 5 pisos con balcones volados, celosías y jardinera verde superior
   const FLOOR_H = 2.65;
   const towerUpperGroups = [];
   function buildTower(name, cx, cz, w, d) {
@@ -67,20 +111,37 @@ export function createMaquetaGeneral(scene, specs, onSelectUnit) {
       flGroup.userData.floor = fl + 1;
       const yBase = fl * FLOOR_H;
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(w, FLOOR_H - 0.26, d), brickMat.clone());
-      body.position.set(cx, yBase + (FLOOR_H - 0.26) / 2, cz);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, FLOOR_H - 0.24, d), brickMat.clone());
+      body.position.set(cx, yBase + (FLOOR_H - 0.24) / 2, cz);
       body.castShadow = true;
       body.receiveShadow = true;
       flGroup.add(body);
 
-      const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.14, 0.26, d + 0.14), slabMat);
-      band.position.set(cx, yBase + FLOOR_H - 0.13, cz);
+      // Losa volada + baranda cristal en balcones
+      const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.32, 0.24, d + 0.32), slabMat);
+      band.position.set(cx, yBase + FLOOR_H - 0.12, cz);
       band.castShadow = true;
       flGroup.add(band);
 
-      const win = new THREE.Mesh(new THREE.BoxGeometry(w - 0.4, FLOOR_H - 0.7, d + 0.04), glassMat);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(w - 0.35, FLOOR_H - 0.65, d + 0.06), glassMat);
       win.position.set(cx, yBase + FLOOR_H * 0.48, cz);
       flGroup.add(win);
+
+      // Celosias verticales oscuras en fachada
+      const numLouvers = w > d ? 5 : 4;
+      for (let lv = 0; lv < numLouvers; lv++) {
+        const lx = w > d ? cx - w * 0.38 + lv * (w * 0.19) : cx + (w * 0.5 + 0.04) * (lv % 2 === 0 ? 1 : -1);
+        const lz = w > d ? cz + (d * 0.5 + 0.04) * (lv % 2 === 0 ? 1 : -1) : cz - d * 0.35 + lv * (d * 0.23);
+        const louver = new THREE.Mesh(new THREE.BoxGeometry(0.16, FLOOR_H - 0.24, 0.16), louverMat);
+        louver.position.set(lx, yBase + (FLOOR_H - 0.24) / 2, lz);
+        flGroup.add(louver);
+      }
+
+      if (fl === 4) {
+        const roofHedge = new THREE.Mesh(new THREE.BoxGeometry(w - 0.5, 0.55, d - 0.5), hedgeMat);
+        roofHedge.position.set(cx, yBase + FLOOR_H + 0.27, cz);
+        flGroup.add(roofHedge);
+      }
 
       tg.add(flGroup);
       if (fl >= 3) towerUpperGroups.push(flGroup);
@@ -89,7 +150,6 @@ export function createMaquetaGeneral(scene, specs, onSelectUnit) {
     return tg;
   }
 
-  // Ubicacion real de las 4 Torres segun Planta Maestra
   buildTower('Torre_A_Kendall', -21.0, 0.0, 10.5, 22.0);
   buildTower('Torre_B_Brickell', -1.5, -8.5, 24.0, 7.2);
   buildTower('Torre_C_Keybiscayne', 21.0, 0.0, 10.5, 22.0);
@@ -128,7 +188,6 @@ export function createMaquetaGeneral(scene, specs, onSelectUnit) {
   c501Box.userData.unitId = 'C-501';
   group.add(c501Box);
 
-  // Cono de vista arquitectonico de C-501 hacia interior/parque
   const coneGeo = new THREE.ConeGeometry(3.2, 8.5, 24, 1, true);
   coneGeo.rotateZ(Math.PI / 2);
   const coneMat = new THREE.MeshBasicMaterial({
@@ -163,14 +222,12 @@ export function createMaquetaGeneral(scene, specs, onSelectUnit) {
 
     const step = (now) => {
       diveProgress = Math.min(1, (now - t0) / durationMs);
-      // Cubic-bezier easeInOut
       const t = diveProgress < 0.5
         ? 4 * diveProgress * diveProgress * diveProgress
         : 1 - Math.pow(-2 * diveProgress + 2, 3) / 2;
 
       camera.position.lerpVectors(startPos, endPos, t);
       controls.target.lerpVectors(startTgt, endTgt, t);
-      // Floor-peel suave de pisos superiores
       for (const fg of towerUpperGroups) {
         fg.position.y = t * 2.2;
         fg.traverse((ch) => {
