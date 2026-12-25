@@ -299,7 +299,8 @@
     nav.innerHTML =
       '<button type="button" class="client-nav-btn is-active" data-cnav="towers">Complejo 3D</button>' +
       '<button type="button" class="client-nav-btn" data-cnav="plan">Plano 3D</button>' +
-      '<button type="button" class="client-nav-btn" data-cnav="amenities">Áreas Comunes</button>';
+      '<button type="button" class="client-nav-btn" data-cnav="amenities">Áreas Comunes</button>' +
+      '<a class="client-nav-btn" id="btnOpenPbr4k" href="pbr-walkthrough.html" style="text-decoration:none">PBR 4K</a>';
     topbar.insertBefore(nav, right);
 
     nav.addEventListener('click', function (ev) {
@@ -681,10 +682,20 @@
         var planBtn = document.querySelector('.dock-btn[data-target="plan"]');
         if (planBtn) planBtn.click();
       } else {
-        var tDock = document.querySelector('.dock-btn[data-target="towers"]');
-        if (tDock && !document.body.classList.contains('mode-towers')) tDock.click();
-        var mTab = document.querySelector('#towersSubnav [data-towers-tab="model3d"]');
-        if (mTab) mTab.click();
+        var attempts = 0;
+        var ensureMaquetaStart = function () {
+          attempts++;
+          var tDock = document.querySelector('.dock-btn[data-target="towers"]');
+          if (tDock && !document.body.classList.contains('mode-towers')) tDock.click();
+          var mTab = document.querySelector('#towersSubnav [data-towers-tab="model3d"]');
+          if (mTab && !mTab.classList.contains('is-active')) mTab.click();
+          if ((!tDock || !document.body.classList.contains('mode-towers')) && attempts < 20) {
+            setTimeout(ensureMaquetaStart, 100);
+          } else {
+            syncClientNav();
+          }
+        };
+        ensureMaquetaStart();
         if (featuredUnits.length) {
           mountFeaturedDock();
           applyFeaturedHighlightWithRetry();
